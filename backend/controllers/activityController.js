@@ -18,6 +18,7 @@ const StockAdjustment = require("../models/StockAdjustment");
 const Transport = require("../models/Transport");
 const { usedForOf } = require("../utils/diesel");
 const { serializeSale } = require("./salesController");
+const { applyCreatorFilter, hasSection } = require("../middleware/staffAccess");
 
 const toNumber = (value) => {
   const parsed = Number(value);
@@ -50,6 +51,214 @@ const itemsText = (items) => (items || [])
   .map((item) => `${qty(item.quantity)}${item.unit ? ` ${item.unit}` : ""} ${item.productName || ""}`.trim())
   .join(", ");
 
+// Which part of the app each kind of entry belongs to (a staff login sees only the parts given to it).
+// Cash / bank transfers and transport entries are the owner's only.
+const SECTION_OF = {
+  sale: "sales", saleReturn: "sales", boulder: "boulder", dumpIn: "boulder", dumpOut: "boulder",
+  purchase: "purchases", purchaseReturn: "purchases", receipt: "receipts", payment: "payments",
+  expense: "expenses", materialUsed: "materialUsed", stockAdjustment: "materialUsed", meterReading: "meterReadings",
+};
+
+/**
+ * Every entry made from `from` to `to`, newest first. For a staff login only what it may see:
+ * its sections, whose entries (seeEntriesOf) and nothing older than its history limit.
+ */
+const collectActivity = async (req, from, to) => {
+  const userId = req.userId;
+  const staff = Boolean(req.employee);
+  const start = staff && req.visibilityBoundary && req.visibilityBoundary > from ? req.visibilityBoundary : from;
+  // The list query for one kind of entry; a kind the staff login may not see matches nothing
+  const within = (field, type) => {
+    if (staff && (!SECTION_OF[type] || !hasSection(req, SECTION_OF[type]))) return { _id: null };
+    const query = { userId, [field]: { $gte: start, $lte: to } };
+    return staff ? applyCreatorFilter(req, query) : query;
+  };
+
+  let [
+    sales, boulders, purchases, receipts, payments, expenses, materialUsed, meterReadings,
+    dumpMoves, saleReturns, purchaseReturns, adjustments, transfers, transports,
+  ] = await Promise.all([
+    Sales.find(within("saleDate", "sale")).populate("partyId", "name").lean(),
+    Boulder.find(within("boulderDate", "boulder")).populate("partyId", "name").lean(),
+    Purchase.find(within("purchaseDate", "purchase")).populate("party", "name").lean(),
+    Receipt.find(within("receiptDate", "receipt")).populate("party", "name").populate("account", "name").lean(),
+    Payment.find(within("paymentDate", "payment")).populate("party", "name").populate("account", "name").lean(),
+    Expense.find(within("expenseDate", "expense")).populate("party", "name").populate("expenseGroup", "name").lean(),
+    MaterialUsed.find(within("usedDate", "materialUsed")).lean(),
+    MeterReading.find(within("readingDate", "meterReading")).lean(),
+    DumpMovement.find(within("movementDate", "dumpIn")).lean(),
+    SaleReturn.find(within("voucherDate", "saleReturn")).populate("party", "name").lean(),
+    PurchaseReturn.find(within("voucherDate", "purchaseReturn")).populate("party", "name").lean(),
+    StockAdjustment.find(within("voucherDate", "stockAdjustment")).lean(),
+    AccountTransfer.find(within("transferDate", "transfer")).populate("fromAccount", "name").populate("toAccount", "name").lean(),
+    Transport.find({ ...within("entryDate", "transport"), source: "manual" }).populate("partyId", "name").lean(),
+  ]);
+
+  // Who did it: "owner", "admin", or "staff:<id>". Entries saved before this was recorded have no person.
+  const personKey = (doc) => {
+    const by = doc.createdBy;
+    if (!by?.kind) return "";
+    return by.kind === "staff" ? `staff:${by.id}` : by.kind;
+  };
+  // Activity Center's "by person" filter
+  const byFilter = staff ? "" : String(req.query.by || "").trim();
+  const keep = (list) => (byFilter ? list.filter((doc) => personKey(doc) === byFilter) : list);
+  [
+    sales, boulders, purchases, receipts, payments, expenses, materialUsed, meterReadings,
+    dumpMoves, saleReturns, purchaseReturns, adjustments, transfers, transports,
+  ] = [
+    sales, boulders, purchases, receipts, payments, expenses, materialUsed, meterReadings,
+    dumpMoves, saleReturns, purchaseReturns, adjustments, transfers, transports,
+  ].map(keep);
+
+  const person = (actor) => (actor?.kind ? { kind: actor.kind, id: actor.id, name: actor.name } : null);
+  const base = (type, doc, date) => ({
+    id: doc._id,
+    type,
+    date: date || doc.createdAt,
+    createdAt: doc.createdAt,
+    by: person(doc.createdBy),
+    editedBy: person(doc.updatedBy),
+    editedAt: doc.updatedByAt || null,
+  });
+
+  const items = [
+    ...sales.map((sale) => ({
+      ...base("sale", sale, sale.saleDate),
+      title: sale.partyId?.name || "Sale",
+      detail: join([
+        sale.invoiceNumber,
+        String(sale.stoneSize || "").toUpperCase(),
+        sale.pricingMode === "per_cubic_meter" ? `${qty(sale.cubicMeterQty)} cft` : tons(sale.netWeight),
+        // Billed by volume but also weighed: the weight too
+        sale.pricingMode === "per_cubic_meter" && toNumber(sale.netWeight) > 0 ? tons(sale.netWeight) : "",
+        sale.vehicleNo,
+        sale.dispatchLocation,
+        dueText(sale.totalAmount, sale.paidAmount),
+      ]),
+      amount: toNumber(sale.totalAmount),
+      weightKg: toNumber(sale.netWeight),
+    })),
+    ...boulders.map((boulder) => ({
+      ...base("boulder", boulder, boulder.boulderDate),
+      // Own boulder has no supplier: its vehicle names it instead
+      title: (boulder.ownBoulder ? boulder.vehicleNo : "") || boulder.partyId?.name || boulder.partyName || boulder.vehicleNo || "Boulder",
+      detail: join([
+        boulder.vehicleNo,
+        boulder.entryMode === "bulk" ? `${qty(boulder.tripCount)} trips` : "",
+        tons(boulder.netWeight),
+      ]),
+      amount: toNumber(boulder.amount),
+      weightKg: toNumber(boulder.netWeight),
+    })),
+    ...purchases.map((purchase) => ({
+      ...base("purchase", purchase, purchase.purchaseDate),
+      title: purchase.party?.name || "Purchase",
+      detail: join([
+        number("PUR", purchase.purchaseNumber),
+        purchase.fillVehicleNo ? `Pump fill → ${purchase.fillVehicleNo}` : "",
+        itemsText(purchase.items),
+        purchase.supplierInvoice ? `Bill ${purchase.supplierInvoice}` : "",
+        dueText(purchase.totalAmount, purchase.paidAmount),
+      ]),
+      amount: toNumber(purchase.totalAmount),
+    })),
+    ...receipts.map((receipt) => ({
+      ...base("receipt", receipt, receipt.receiptDate),
+      title: receipt.party?.name || "Money received",
+      detail: join([
+        number("REC", receipt.receiptNumber),
+        receipt.account?.name || receipt.method,
+        receipt.receiptSource && receipt.receiptSource !== "manual" ? "Paid with sale" : "",
+        receipt.notes,
+      ]),
+      amount: toNumber(receipt.amount),
+    })),
+    ...payments.map((payment) => ({
+      ...base("payment", payment, payment.paymentDate),
+      title: payment.party?.name || "Money paid",
+      detail: join([
+        payment.paymentNumber,
+        payment.account?.name || payment.method,
+        payment.paymentSource && payment.paymentSource !== "manual" ? "Paid with purchase" : "",
+        payment.notes,
+      ]),
+      amount: toNumber(payment.amount),
+    })),
+    ...expenses.map((expense) => ({
+      ...base("expense", expense, expense.expenseDate),
+      title: expense.expenseGroup?.name || "Expense",
+      detail: join([expense.party?.name, expense.notes, expense.method]),
+      amount: toNumber(expense.amount),
+    })),
+    // A pump fill's issue is already shown by its purchase
+    ...materialUsed.filter((entry) => !entry.purchase).map((entry) => {
+      const usedFor = usedForOf(entry);
+      return {
+        ...base("materialUsed", entry, entry.usedDate),
+        title: entry.materialTypeName || "Material issued",
+        detail: join([usedFor === "dg" ? "DG Set" : usedFor === "vehicle" ? entry.vehicleNo : "Plant / Other", entry.notes]),
+        qty: toNumber(entry.usedQty),
+        unit: entry.unit || "",
+      };
+    }),
+    ...meterReadings.map((reading) => {
+      const closed = reading.closingReading !== null && reading.closingReading !== undefined;
+      return {
+        ...base("meterReading", reading, reading.readingDate),
+        title: reading.machine === "dg" ? "DG Set" : reading.vehicleNo || "Vehicle",
+        detail: join([
+          closed ? `${qty(reading.openingReading)} → ${qty(reading.closingReading)}` : `Opening ${qty(reading.openingReading)} · running`,
+          reading.notes,
+        ]),
+        qty: closed ? toNumber(reading.closingReading) - toNumber(reading.openingReading) : null,
+        unit: reading.meterUnit,
+      };
+    }),
+    ...dumpMoves.map((move) => ({
+      ...base(move.type === "to_hopper" ? "dumpOut" : "dumpIn", move, move.movementDate),
+      title: move.vehicleNo || (move.type === "to_hopper" ? "Dump to hopper" : "Boulder to dump"),
+      detail: join([ move.entryMode === "bulk" ? `${qty(move.trips)} trips` : "", move.notes]),
+      qty: toNumber(move.weight) / 1000,
+      unit: "ton",
+    })),
+    ...saleReturns.map((entry) => ({
+      ...base("saleReturn", entry, entry.voucherDate),
+      title: entry.party?.name || "Sale return",
+      detail: join([entry.voucherNumber, itemsText(entry.items), entry.notes]),
+      amount: toNumber(entry.totalAmount),
+    })),
+    ...purchaseReturns.map((entry) => ({
+      ...base("purchaseReturn", entry, entry.voucherDate),
+      title: entry.party?.name || "Purchase return",
+      detail: join([entry.voucherNumber, itemsText(entry.items), entry.notes]),
+      amount: toNumber(entry.totalAmount),
+    })),
+    ...adjustments.map((entry) => ({
+      ...base("stockAdjustment", entry, entry.voucherDate),
+      title: entry.stockItemName || "Stock adjustment",
+      detail: join([entry.adjustmentType === "add" ? "Added" : "Reduced", entry.reason, entry.notes]),
+      qty: (entry.adjustmentType === "add" ? 1 : -1) * toNumber(entry.quantity),
+      unit: entry.unit || "",
+    })),
+    ...transfers.map((entry) => ({
+      ...base("transfer", entry, entry.transferDate),
+      title: `${entry.fromAccount?.name || "-"} → ${entry.toAccount?.name || "-"}`,
+      detail: entry.notes || "",
+      amount: toNumber(entry.amount),
+    })),
+    ...transports.map((entry) => ({
+      ...base("transport", entry, entry.entryDate),
+      title: entry.partyId?.name || entry.vehicleNo || "Transport",
+      detail: join([entry.entryNumber, entry.vehicleNo, entry.location, entry.notes]),
+      amount: toNumber(entry.amount),
+      direction: entry.direction,
+    })),
+  ].sort((a, b) => (new Date(b.date) - new Date(a.date)) || (new Date(b.createdAt) - new Date(a.createdAt)));
+
+  return { items, sales, boulders, receipts, payments, expenses, purchases };
+};
+
 /**
  * Activity Center: every entry made in the period, newest first.
  * Each item: { id, type, date, createdAt, title, detail, amount?, qty? } — the page groups them by day.
@@ -59,190 +268,8 @@ const getActivity = async (req, res) => {
   const userId = req.userId;
   const from = dayBoundary(req.query.from, false);
   const to = dayBoundary(req.query.to || req.query.from, true);
-  const within = (field) => ({ userId, [field]: { $gte: from, $lte: to } });
-
   try {
-    let [
-      sales, boulders, purchases, receipts, payments, expenses, materialUsed, meterReadings,
-      dumpMoves, saleReturns, purchaseReturns, adjustments, transfers, transports,
-    ] = await Promise.all([
-      Sales.find(within("saleDate")).populate("partyId", "name").lean(),
-      Boulder.find(within("boulderDate")).populate("partyId", "name").lean(),
-      Purchase.find(within("purchaseDate")).populate("party", "name").lean(),
-      Receipt.find(within("receiptDate")).populate("party", "name").populate("account", "name").lean(),
-      Payment.find(within("paymentDate")).populate("party", "name").populate("account", "name").lean(),
-      Expense.find(within("expenseDate")).populate("party", "name").populate("expenseGroup", "name").lean(),
-      MaterialUsed.find(within("usedDate")).lean(),
-      MeterReading.find(within("readingDate")).lean(),
-      DumpMovement.find(within("movementDate")).lean(),
-      SaleReturn.find(within("voucherDate")).populate("party", "name").lean(),
-      PurchaseReturn.find(within("voucherDate")).populate("party", "name").lean(),
-      StockAdjustment.find(within("voucherDate")).lean(),
-      AccountTransfer.find(within("transferDate")).populate("fromAccount", "name").populate("toAccount", "name").lean(),
-      Transport.find({ ...within("entryDate"), source: "manual" }).populate("partyId", "name").lean(),
-    ]);
-
-    // Who did it: "owner", "admin", or "staff:<id>". Entries saved before this was recorded have no person.
-    const personKey = (doc) => {
-      const by = doc.createdBy;
-      if (!by?.kind) return "";
-      return by.kind === "staff" ? `staff:${by.id}` : by.kind;
-    };
-    const byFilter = String(req.query.by || "").trim();
-    const keep = (list) => (byFilter ? list.filter((doc) => personKey(doc) === byFilter) : list);
-    [
-      sales, boulders, purchases, receipts, payments, expenses, materialUsed, meterReadings,
-      dumpMoves, saleReturns, purchaseReturns, adjustments, transfers, transports,
-    ] = [
-      sales, boulders, purchases, receipts, payments, expenses, materialUsed, meterReadings,
-      dumpMoves, saleReturns, purchaseReturns, adjustments, transfers, transports,
-    ].map(keep);
-
-    const person = (actor) => (actor?.kind ? { kind: actor.kind, id: actor.id, name: actor.name } : null);
-    const base = (type, doc, date) => ({
-      id: doc._id,
-      type,
-      date: date || doc.createdAt,
-      createdAt: doc.createdAt,
-      by: person(doc.createdBy),
-      editedBy: person(doc.updatedBy),
-      editedAt: doc.updatedByAt || null,
-    });
-
-    const items = [
-      ...sales.map((sale) => ({
-        ...base("sale", sale, sale.saleDate),
-        title: sale.partyId?.name || "Sale",
-        detail: join([
-          sale.invoiceNumber,
-          String(sale.stoneSize || "").toUpperCase(),
-          sale.pricingMode === "per_cubic_meter" ? `${qty(sale.cubicMeterQty)} cft` : tons(sale.netWeight),
-          // Billed by volume but also weighed: the weight too
-          sale.pricingMode === "per_cubic_meter" && toNumber(sale.netWeight) > 0 ? tons(sale.netWeight) : "",
-          sale.vehicleNo,
-          sale.dispatchLocation,
-          dueText(sale.totalAmount, sale.paidAmount),
-        ]),
-        amount: toNumber(sale.totalAmount),
-        weightKg: toNumber(sale.netWeight),
-      })),
-      ...boulders.map((boulder) => ({
-        ...base("boulder", boulder, boulder.boulderDate),
-        // Own boulder has no supplier: its vehicle names it instead
-        title: (boulder.ownBoulder ? boulder.vehicleNo : "") || boulder.partyId?.name || boulder.partyName || boulder.vehicleNo || "Boulder",
-        detail: join([
-          boulder.vehicleNo,
-          boulder.entryMode === "bulk" ? `${qty(boulder.tripCount)} trips` : "",
-          tons(boulder.netWeight),
-        ]),
-        amount: toNumber(boulder.amount),
-        weightKg: toNumber(boulder.netWeight),
-      })),
-      ...purchases.map((purchase) => ({
-        ...base("purchase", purchase, purchase.purchaseDate),
-        title: purchase.party?.name || "Purchase",
-        detail: join([
-          number("PUR", purchase.purchaseNumber),
-          purchase.fillVehicleNo ? `Pump fill → ${purchase.fillVehicleNo}` : "",
-          itemsText(purchase.items),
-          purchase.supplierInvoice ? `Bill ${purchase.supplierInvoice}` : "",
-          dueText(purchase.totalAmount, purchase.paidAmount),
-        ]),
-        amount: toNumber(purchase.totalAmount),
-      })),
-      ...receipts.map((receipt) => ({
-        ...base("receipt", receipt, receipt.receiptDate),
-        title: receipt.party?.name || "Money received",
-        detail: join([
-          number("REC", receipt.receiptNumber),
-          receipt.account?.name || receipt.method,
-          receipt.receiptSource && receipt.receiptSource !== "manual" ? "Paid with sale" : "",
-          receipt.notes,
-        ]),
-        amount: toNumber(receipt.amount),
-      })),
-      ...payments.map((payment) => ({
-        ...base("payment", payment, payment.paymentDate),
-        title: payment.party?.name || "Money paid",
-        detail: join([
-          payment.paymentNumber,
-          payment.account?.name || payment.method,
-          payment.paymentSource && payment.paymentSource !== "manual" ? "Paid with purchase" : "",
-          payment.notes,
-        ]),
-        amount: toNumber(payment.amount),
-      })),
-      ...expenses.map((expense) => ({
-        ...base("expense", expense, expense.expenseDate),
-        title: expense.expenseGroup?.name || "Expense",
-        detail: join([expense.party?.name, expense.notes, expense.method]),
-        amount: toNumber(expense.amount),
-      })),
-      // A pump fill's issue is already shown by its purchase
-      ...materialUsed.filter((entry) => !entry.purchase).map((entry) => {
-        const usedFor = usedForOf(entry);
-        return {
-          ...base("materialUsed", entry, entry.usedDate),
-          title: entry.materialTypeName || "Material issued",
-          detail: join([usedFor === "dg" ? "DG Set" : usedFor === "vehicle" ? entry.vehicleNo : "Plant / Other", entry.notes]),
-          qty: toNumber(entry.usedQty),
-          unit: entry.unit || "",
-        };
-      }),
-      ...meterReadings.map((reading) => {
-        const closed = reading.closingReading !== null && reading.closingReading !== undefined;
-        return {
-          ...base("meterReading", reading, reading.readingDate),
-          title: reading.machine === "dg" ? "DG Set" : reading.vehicleNo || "Vehicle",
-          detail: join([
-            closed ? `${qty(reading.openingReading)} → ${qty(reading.closingReading)}` : `Opening ${qty(reading.openingReading)} · running`,
-            reading.notes,
-          ]),
-          qty: closed ? toNumber(reading.closingReading) - toNumber(reading.openingReading) : null,
-          unit: reading.meterUnit,
-        };
-      }),
-      ...dumpMoves.map((move) => ({
-        ...base(move.type === "to_hopper" ? "dumpOut" : "dumpIn", move, move.movementDate),
-        title: move.vehicleNo || (move.type === "to_hopper" ? "Dump to hopper" : "Boulder to dump"),
-        detail: join([ move.entryMode === "bulk" ? `${qty(move.trips)} trips` : "", move.notes]),
-        qty: toNumber(move.weight) / 1000,
-        unit: "ton",
-      })),
-      ...saleReturns.map((entry) => ({
-        ...base("saleReturn", entry, entry.voucherDate),
-        title: entry.party?.name || "Sale return",
-        detail: join([entry.voucherNumber, itemsText(entry.items), entry.notes]),
-        amount: toNumber(entry.totalAmount),
-      })),
-      ...purchaseReturns.map((entry) => ({
-        ...base("purchaseReturn", entry, entry.voucherDate),
-        title: entry.party?.name || "Purchase return",
-        detail: join([entry.voucherNumber, itemsText(entry.items), entry.notes]),
-        amount: toNumber(entry.totalAmount),
-      })),
-      ...adjustments.map((entry) => ({
-        ...base("stockAdjustment", entry, entry.voucherDate),
-        title: entry.stockItemName || "Stock adjustment",
-        detail: join([entry.adjustmentType === "add" ? "Added" : "Reduced", entry.reason, entry.notes]),
-        qty: (entry.adjustmentType === "add" ? 1 : -1) * toNumber(entry.quantity),
-        unit: entry.unit || "",
-      })),
-      ...transfers.map((entry) => ({
-        ...base("transfer", entry, entry.transferDate),
-        title: `${entry.fromAccount?.name || "-"} → ${entry.toAccount?.name || "-"}`,
-        detail: entry.notes || "",
-        amount: toNumber(entry.amount),
-      })),
-      ...transports.map((entry) => ({
-        ...base("transport", entry, entry.entryDate),
-        title: entry.partyId?.name || entry.vehicleNo || "Transport",
-        detail: join([entry.entryNumber, entry.vehicleNo, entry.location, entry.notes]),
-        amount: toNumber(entry.amount),
-        direction: entry.direction,
-      })),
-    ].sort((a, b) => (new Date(b.date) - new Date(a.date)) || (new Date(b.createdAt) - new Date(a.createdAt)));
-
+    const { items, sales, boulders, receipts, payments, expenses, purchases } = await collectActivity(req, from, to);
     const sum = (list, pick) => list.reduce((total, item) => total + toNumber(pick(item)), 0);
     // Everyone who can make entries in this account, for the "by person" filter
     const staff = await Employee.find({ ownerId: userId }).select("name isActive").sort({ name: 1 }).lean();
@@ -268,6 +295,28 @@ const getActivity = async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({ message: "Failed to load activity", error: error.message });
+  }
+};
+
+/**
+ * GET /reports/activity/mine?from=&to= (staff home): the entries this staff login may see in the period,
+ * never older than its history limit. mine: added by this login (so it may edit it when allowed). No totals.
+ */
+const getMyActivity = async (req, res) => {
+  if (!req.employee) return res.status(403).json({ message: "Only for staff logins" });
+  const from = dayBoundary(req.query.from, false);
+  const to = dayBoundary(req.query.to || req.query.from, true);
+  try {
+    const { items } = await collectActivity(req, from, to);
+    const myId = String(req.employee._id);
+    return res.json({
+      from: req.visibilityBoundary && req.visibilityBoundary > from ? req.visibilityBoundary : from,
+      to,
+      oldest: req.visibilityBoundary || null,
+      items: items.map((item) => ({ ...item, mine: item.by?.kind === "staff" && String(item.by.id) === myId })),
+    });
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to load your entries", error: error.message });
   }
 };
 
@@ -303,6 +352,36 @@ const accountName = async (userId, id) => {
   if (!id) return "";
   const account = await Bank.findOne({ _id: id, userId }).select("name").lean();
   return account?.name || "";
+};
+
+// Each kind of entry's model and date, to check a staff login may open it
+const ENTRY_MODELS = {
+  sale: [Sales, "saleDate"], saleReturn: [SaleReturn, "voucherDate"], boulder: [Boulder, "boulderDate"],
+  dumpIn: [DumpMovement, "movementDate"], dumpOut: [DumpMovement, "movementDate"], purchase: [Purchase, "purchaseDate"],
+  purchaseReturn: [PurchaseReturn, "voucherDate"], receipt: [Receipt, "receiptDate"], payment: [Payment, "paymentDate"],
+  expense: [Expense, "expenseDate"], materialUsed: [MaterialUsed, "usedDate"], stockAdjustment: [StockAdjustment, "voucherDate"],
+  meterReading: [MeterReading, "readingDate"],
+};
+
+// A staff login opens only an entry its own lists would show; it may edit it only when it added it and has the edit right
+const staffEntryAccess = async (req, res, next) => {
+  if (!req.employee) return next();
+  const { type, id } = req.params;
+  const model = ENTRY_MODELS[type];
+  const deny = () => res.status(403).json({ message: "You cannot open this entry." });
+  if (!model || !hasSection(req, SECTION_OF[type]) || !mongoose.Types.ObjectId.isValid(id)) return deny();
+  const [Model, dateField] = model;
+  const query = applyCreatorFilter(req, { _id: id, userId: req.userId });
+  if (req.visibilityBoundary) query[dateField] = { $gte: req.visibilityBoundary };
+  try {
+    const entry = await Model.findOne(query).select("createdBy").lean();
+    if (!entry) return deny();
+    req.staffMayEdit = Boolean(req.employee.permissions?.edit)
+      && entry.createdBy?.kind === "staff" && String(entry.createdBy.id) === String(req.employee._id);
+    return next();
+  } catch {
+    return deny();
+  }
 };
 
 /**
@@ -620,10 +699,15 @@ const getActivityEntry = async (req, res) => {
       return res.status(400).json({ message: "Unknown entry type" });
     }
 
+    // Staff: only their own entries, and only with the edit right
+    if (req.employee && !req.staffMayEdit) {
+      editable = false;
+      lockedHint = "";
+    }
     return res.json({ type, id, title, fields: clean(fields), record, editable, lockedHint });
   } catch (error) {
     return res.status(500).json({ message: "Failed to load entry", error: error.message });
   }
 };
 
-module.exports = { getActivity, getActivityEntry };
+module.exports = { getActivity, getMyActivity, getActivityEntry, staffEntryAccess };

@@ -3,6 +3,8 @@ import apiClient from '../utils/api';
 import { toast } from 'react-toastify';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { STAFF_SECTIONS, allSectionsOn } from '../utils/staffAccess';
+import FormPopup from './FormPopup';
+import FormSection from './FormSection';
 
 const MAX_STAFF = 5;
 
@@ -29,6 +31,7 @@ export default function EmployeeManagement() {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -46,7 +49,7 @@ export default function EmployeeManagement() {
     try {
       const response = await apiClient.get('/employees');
       setEmployees(response.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load employees');
     } finally {
       setLoading(false);
@@ -87,8 +90,17 @@ export default function EmployeeManagement() {
     setIsAdding(true);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await saveStaff();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveStaff = async () => {
     if (editingId) {
       try {
         const payload = { ...formData };
@@ -116,7 +128,7 @@ export default function EmployeeManagement() {
       await apiClient.delete(`/employees/${id}`);
       toast.success("Employee removed");
       fetchEmployees();
-    } catch (e) { toast.error("Failed to delete"); }
+    } catch { toast.error("Failed to delete"); }
   };
 
   const handleToggleAccess = (emp) => {
@@ -135,7 +147,7 @@ export default function EmployeeManagement() {
           <h2 className="text-sm font-bold text-slate-900">Staff Logins</h2>
           <p className="text-xs text-slate-500">Up to {MAX_STAFF} logins for your staff. Staff never see the dashboard numbers, reports or cash & bank, and can edit only the entries they added.</p>
         </div>
-        {!isAdding && employees.length < MAX_STAFF && (
+        {employees.length < MAX_STAFF && (
           <button type="button" onClick={() => setIsAdding(true)} className="btn-primary btn-sm shrink-0">
             <Plus size={16} /> Add Staff
           </button>
@@ -143,46 +155,68 @@ export default function EmployeeManagement() {
       </div>
 
       {isAdding && (
-        <form onSubmit={handleSubmit} className="space-y-4 border-b border-slate-100 bg-slate-50 p-4 md:p-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-            <div>
-              <label className="label">Name</label>
-              <input type="text" value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} required className="input" />
+        <FormPopup
+          title={editingId ? `Edit Staff · ${formData.name || 'Staff'}` : 'Add Staff'}
+          subtitle="A separate login for your staff. They see only the entry buttons and the entries you allow."
+          maxWidth="max-w-3xl"
+          submitLabel={editingId ? 'Update Staff' : 'Save Staff'}
+          submitDisabled={saving}
+          onSubmit={handleSubmit}
+          onClose={resetForm}
+        >
+          <FormSection number={1} title="Login" tone="blue" hint="Staff sign in on the Staff tab of the login page with this mobile and password.">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div>
+                <label className="label" htmlFor="staff-name">Name</label>
+                <input id="staff-name" type="text" value={formData.name} onChange={e=>setFormData({...formData, name: e.target.value})} required autoFocus className="input" />
+              </div>
+              <div>
+                <label className="label" htmlFor="staff-mobile">Mobile (used to log in)</label>
+                <input
+                  id="staff-mobile"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  title="Enter a 10-digit mobile number"
+                  placeholder="10 digits"
+                  value={formData.mobile}
+                  onChange={e=>setFormData({...formData, mobile: e.target.value.replace(/\D/g, '').slice(0, 10)})}
+                  required
+                  className="input font-mono"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="staff-password">{editingId ? 'New Password' : 'Password'}</label>
+                <input id="staff-password" type="text" placeholder={editingId ? 'Leave blank to keep' : 'Min 6 chars'} value={formData.password} onChange={e=>setFormData({...formData, password: e.target.value})} required={!editingId} autoComplete="new-password" className="input" />
+              </div>
             </div>
-            <div>
-              <label className="label">Mobile (used to log in)</label>
-              <input type="text" value={formData.mobile} onChange={e=>setFormData({...formData, mobile: e.target.value})} required className="input" />
-            </div>
-            <div>
-              <label className="label">{editingId ? "New Password (leave blank to keep)" : "Password"}</label>
-              <input type="text" placeholder="Min 6 chars" value={formData.password} onChange={e=>setFormData({...formData, password: e.target.value})} className="input" />
-            </div>
-            <div>
-              <label className="label">Can see entries from</label>
-              <select value={formData.historyLimitDays} onChange={e=>setFormData({...formData, historyLimitDays: e.target.value})} className="input">
+          </FormSection>
+
+          <FormSection number={2} title="What They Can See" tone="indigo" hint="Their own entries always show. Older entries than this are never sent to them.">
+            <div className="max-w-xs">
+              <label className="label" htmlFor="staff-history">Can see entries from</label>
+              <select id="staff-history" value={formData.historyLimitDays} onChange={e=>setFormData({...formData, historyLimitDays: e.target.value})} className="input">
                 {HISTORY_LIMITS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </div>
-          </div>
-
-          {/* Whose entries show in this login's lists */}
-          <div>
-            <label className="label">Entries they can see</label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {SEE_ENTRIES_OF.map((option) => (
-                <label key={option.value} className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 has-[:checked]:border-primary-300 has-[:checked]:bg-primary-50/50">
-                  <input type="radio" name="seeEntriesOf" value={option.value} checked={(formData.seeEntriesOf || 'all') === option.value} onChange={() => setFormData({ ...formData, seeEntriesOf: option.value })} className="mt-0.5 accent-primary-600" />
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{option.label}</span>
-                    <span className="block text-[11px] text-slate-500">{option.hint}</span>
-                  </span>
-                </label>
-              ))}
+            <div>
+              <label className="label">Entries they can see</label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {SEE_ENTRIES_OF.map((option) => (
+                  <label key={option.value} className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 has-[:checked]:border-primary-300 has-[:checked]:bg-primary-50/50">
+                    <input type="radio" name="seeEntriesOf" value={option.value} checked={(formData.seeEntriesOf || 'all') === option.value} onChange={() => setFormData({ ...formData, seeEntriesOf: option.value })} className="mt-0.5 accent-primary-600" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{option.label}</span>
+                      <span className="block text-[11px] text-slate-500">{option.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
+          </FormSection>
 
-          <div>
-            <label className="label">Allowed to</label>
+          <FormSection number={3} title="Allowed To" tone="amber" hint="They can edit only the entries they added. Deleting is for you only.">
             <div className="flex flex-wrap gap-2">
               <label className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-500">
                 <input type="checkbox" checked={formData.permissions.view} readOnly disabled className="accent-primary-600" /> View
@@ -194,17 +228,20 @@ export default function EmployeeManagement() {
                 <input type="checkbox" checked={formData.permissions.edit} onChange={setPermission('edit')} className="accent-primary-600" /> Edit own entries
               </label>
             </div>
-          </div>
+          </FormSection>
 
-          {/* The parts of the app this login can use */}
-          <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label className="label mb-0">Can work on</label>
-              <div className="flex gap-3 text-xs font-semibold">
+          <FormSection
+            number={4}
+            title="Can Work On"
+            tone="emerald"
+            hint="Only these parts of the app show for this login."
+            action={(
+              <div className="flex shrink-0 gap-3 text-xs font-semibold">
                 <button type="button" className="text-primary-700 hover:underline" onClick={() => setFormData({ ...formData, sections: allSectionsOn() })}>Tick all</button>
                 <button type="button" className="text-slate-500 hover:underline" onClick={() => setFormData({ ...formData, sections: Object.fromEntries(STAFF_SECTIONS.map((section) => [section.key, false])) })}>Clear</button>
               </div>
-            </div>
+            )}
+          >
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {STAFF_SECTIONS.map((section) => (
                 <label key={section.key} className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 has-[:checked]:border-primary-300 has-[:checked]:bg-primary-50/50">
@@ -216,19 +253,14 @@ export default function EmployeeManagement() {
                 </label>
               ))}
             </div>
-          </div>
-
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={resetForm} className="btn-secondary">Cancel</button>
-            <button type="submit" className="btn-primary">{editingId ? 'Update Staff' : 'Save Staff'}</button>
-          </div>
-        </form>
+          </FormSection>
+        </FormPopup>
       )}
 
       {loading ? (
         <p className="px-4 py-8 text-center text-sm text-slate-400">Loading staff...</p>
       ) : employees.length === 0 ? (
-        !isAdding && <p className="px-4 py-8 text-center text-sm text-slate-500">No staff logins yet. Use "Add Staff" to create one.</p>
+        <p className="px-4 py-8 text-center text-sm text-slate-500">No staff logins yet. Use "Add Staff" to create one.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {employees.map(emp => (

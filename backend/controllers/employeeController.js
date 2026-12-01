@@ -22,6 +22,10 @@ const getEmployees = async (req, res) => {
   }
 };
 
+// Staff sign in with their mobile: exactly 10 digits
+const isTenDigits = (value) => /^\d{10}$/.test(String(value || "").trim());
+const TEN_DIGITS_MESSAGE = "Enter a 10-digit mobile number";
+
 // Add a new employee
 const addEmployee = async (req, res) => {
   try {
@@ -35,6 +39,10 @@ const addEmployee = async (req, res) => {
 
     if (!name || !mobile || !password) {
       return res.status(400).json({ success: false, message: "Name, mobile, and password are required" });
+    }
+
+    if (!isTenDigits(mobile)) {
+      return res.status(400).json({ success: false, message: TEN_DIGITS_MESSAGE });
     }
 
     if (password.length < 6) {
@@ -81,6 +89,9 @@ const updateEmployee = async (req, res) => {
 
     if (name) employee.name = name.trim();
     if (mobile) {
+       if (!isTenDigits(mobile)) {
+           return res.status(400).json({ success: false, message: TEN_DIGITS_MESSAGE });
+       }
        // Check if changing to an already taken number
        if (mobile.trim() !== employee.mobile) {
            const existing = await Employee.findOne({ mobile: mobile.trim() });
