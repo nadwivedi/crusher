@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flag, Mountain, Pencil, ShoppingBag, Warehouse } from 'lucide-react';
+import { Flag, Pencil } from 'lucide-react';
 import apiClient from '../utils/api';
 import OpeningStockPopup from './OpeningStockPopup';
 
@@ -10,9 +10,23 @@ const formatDate = (value) => {
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
+// One line of the calculation: sign, what it is, a short note, the tons
+function Line({ sign, label, note, value, strong = false, tone = 'text-slate-800' }) {
+  return (
+    <div className={`flex items-center gap-3 px-4 py-2.5 md:px-5 ${strong ? 'bg-slate-50' : ''}`}>
+      <span className="w-4 shrink-0 text-center text-base font-black text-slate-400">{sign}</span>
+      <div className="min-w-0 flex-1">
+        <p className={`text-sm ${strong ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>{label}</p>
+        {note && <p className="truncate text-[11px] text-slate-400" title={note}>{note}</p>}
+      </div>
+      <p className={`shrink-0 whitespace-nowrap ${strong ? 'text-lg font-black md:text-xl' : 'text-base font-bold'} ${tone}`}>{value}</p>
+    </div>
+  );
+}
+
 /**
- * Boulder page (owner): all the boulder at the site as on today.
- * Opening boulder (set once, when the software was started) + boulder that came in since − material sold since = boulder left.
+ * Boulder page (owner): the boulder left at the site, shown once the opening boulder is set.
+ * Opening + Boulder Crushed (lifetime, since the opening date) = Total; Total − Sales (tons) = Boulder Left.
  * reloadKey: change it to load again (after an entry is added or changed).
  */
 export default function BoulderStockPanel({ reloadKey }) {
@@ -37,53 +51,78 @@ export default function BoulderStockPanel({ reloadKey }) {
   if (!stock) return null;
 
   const opening = stock.opening?.weight > 0 ? stock.opening : null;
-  const since = opening ? ` since ${formatDate(opening.date)}` : '';
   const left = Number(stock.balance || 0);
-  const cells = [
-    { icon: Flag, label: 'Opening Boulder', value: opening ? tons(opening.weight) : 'Not set', hint: opening ? `On ${formatDate(opening.date)}` : 'Set it once, when you start', tone: 'text-slate-800' },
-    { icon: Mountain, label: '+ Boulder In', value: tons(stock.received), hint: `Boulder entries ${tons(stock.receivedFromBoulder)} · Dump ${tons(stock.receivedOnDump)}`, tone: 'text-emerald-700' },
-    { icon: ShoppingBag, label: '− Material Sold', value: tons(stock.sold), hint: `${Number(stock.salesCount || 0).toLocaleString('en-IN')} sales${since}`, tone: 'text-blue-700' },
-    { icon: Warehouse, label: '= Boulder Left', value: tons(left), hint: left < 0 ? 'More sold than boulder: check the opening' : 'At the site now', tone: left < 0 ? 'text-rose-600' : 'text-amber-700' }
-  ];
+  const popup = showOpening && (
+    <OpeningStockPopup
+      endpoint="/boulders/opening"
+      title="Opening Boulder"
+      subtitle="All the boulder at the site when you started using the software"
+      hint="Current stock starts from this on this date: boulder crushed adds to it, material sold takes from it."
+      weightLabel="Opening boulder (ton)"
+      opening={opening}
+      onClose={() => setShowOpening(false)}
+      onSaved={() => { setShowOpening(false); setOwnKey((key) => key + 1); }}
+    />
+  );
 
+  // No opening yet: no stock figures, only the way to set it
+  if (!opening) {
+    return (
+      <section className="panel flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-5">
+        {popup}
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-slate-900">Current Boulder Stock</h2>
+          <p className="text-xs text-slate-500">Enter the opening boulder (the tons you had when you started the software) to see the current stock.</p>
+        </div>
+        <button type="button" className="btn-primary btn-sm shrink-0" onClick={() => setShowOpening(true)}>
+          <Flag size={14} /> Set Opening Boulder
+        </button>
+      </section>
+    );
+  }
+
+  const since = formatDate(opening.date);
   return (
     <section className="panel overflow-hidden">
-      {showOpening && (
-        <OpeningStockPopup
-          endpoint="/boulders/opening"
-          title="Opening Boulder"
-          subtitle="All the boulder at the site (crusher and dump) when you started using the software"
-          hint="Boulder Stock starts from this on this date: boulder that comes in adds to it, material sold takes from it."
-          weightLabel="Boulder at the site (ton)"
-          opening={opening}
-          onClose={() => setShowOpening(false)}
-          onSaved={() => { setShowOpening(false); setOwnKey((key) => key + 1); }}
-        />
-      )}
+      {popup}
       <div className="panel-header flex flex-wrap items-center justify-between gap-2 py-2.5">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-slate-900">Boulder Stock</h2>
-          <p className="text-xs text-slate-500">As on today{since}: opening + boulder in − material sold</p>
+          <h2 className="text-sm font-bold text-slate-900">Current Boulder Stock</h2>
+          <p className="text-xs text-slate-500">As on today · counted from {since}</p>
         </div>
         <button type="button" className="btn-secondary btn-sm shrink-0" onClick={() => setShowOpening(true)}>
-          {opening ? <Pencil size={14} /> : <Flag size={14} className="text-amber-600" />} {opening ? 'Change Opening' : 'Set Opening Boulder'}
+          <Pencil size={14} /> Change Opening
         </button>
       </div>
-      <div className="grid grid-cols-2 divide-slate-100 lg:grid-cols-4 lg:divide-x">
-        {cells.map((cell) => {
-          const CellIcon = cell.icon;
-          return (
-            <div key={cell.label} className="min-w-0 border-b border-slate-100 px-4 py-3 lg:border-b-0">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500"><CellIcon size={13} /> {cell.label}</p>
-              <p className={`mt-0.5 text-lg font-black md:text-xl ${cell.tone}`}>{cell.value}</p>
-              <p className="truncate text-[11px] text-slate-400" title={cell.hint}>{cell.hint}</p>
-            </div>
-          );
-        })}
+      <div className="divide-y divide-slate-100">
+        <Line sign="" label="Opening Boulder" note={`On ${since}${opening.notes ? ` · ${opening.notes}` : ''}`} value={tons(opening.weight)} />
+        <Line
+          sign="+"
+          label="Boulder Crushed (lifetime)"
+          note={`Boulder entries ${tons(stock.crushedFromBoulder)} · Dump to hopper ${tons(stock.crushedFromDump)}`}
+          value={tons(stock.crushed)}
+          tone="text-emerald-700"
+        />
+        <Line sign="=" label="Total Boulder" note="Opening + crushed" value={tons(stock.total)} strong />
+        <Line
+          sign="−"
+          label="Sales"
+          note={`${Number(stock.salesCount || 0).toLocaleString('en-IN')} sales since ${since}`}
+          value={tons(stock.sold)}
+          tone="text-blue-700"
+        />
+        <Line
+          sign="="
+          label="Boulder Left"
+          note={left < 0 ? 'More sold than total boulder: check the opening' : 'Total boulder − sales'}
+          value={tons(left)}
+          strong
+          tone={left < 0 ? 'text-rose-600' : 'text-amber-700'}
+        />
       </div>
       {stock.unweighedSales > 0 && (
-        <p className="border-t border-slate-100 bg-amber-50/60 px-4 py-2 text-[11px] text-amber-800">
-          {stock.unweighedSales} sale{stock.unweighedSales === 1 ? ' was' : 's were'} billed by cft without a weight, so {stock.unweighedSales === 1 ? 'it is' : 'they are'} not counted in Material Sold.
+        <p className="border-t border-slate-100 bg-amber-50/60 px-4 py-2 text-[11px] text-amber-800 md:px-5">
+          {stock.unweighedSales} sale{stock.unweighedSales === 1 ? ' was' : 's were'} billed by cft without a weight, so {stock.unweighedSales === 1 ? 'it is' : 'they are'} not counted in Sales.
         </p>
       )}
     </section>

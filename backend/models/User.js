@@ -159,7 +159,7 @@ const userSchema = new mongoose.Schema(
       notes: { type: String, trim: true, maxlength: 200, default: "" },
     },
     // All the boulder at the site (dump and crusher) when the account started using the app: the date it was counted
-    // and its weight in kg. Boulder Stock = this + boulder that came in since − material sold since.
+    // and its weight in kg. Boulder left = this + boulder crushed since − material sold since.
     openingBoulder: {
       date: { type: Date, default: null },
       weight: { type: Number, default: 0, min: 0 },

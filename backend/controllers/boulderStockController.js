@@ -27,32 +27,34 @@ const sumFrom = async (Model, userId, dateField, weightField, since, extra = {})
 };
 
 /**
- * GET /boulders/stock (owner): the site's boulder stock as on today.
- * Opening boulder (counted on its date) + boulder that came in since (boulder entries and boulder unloaded on the dump)
- * − material sold since (the net weight of the sales) = boulder left. Sales billed by volume without a weight cannot be
- * counted in tons; how many there are is sent too.
+ * GET /boulders/stock (owner): the site's boulder as on today.
+ * Opening boulder (counted on its date) + boulder crushed since (everything fed to the hopper: boulder entries and
+ * dump → hopper) = total; − material sold since (the net weight of the sales) = boulder left. Sales billed by volume
+ * without a weight cannot be counted in tons; how many there are is sent too.
  */
 const getBoulderStock = async (req, res) => {
   try {
     const user = await User.findById(req.userId).select("openingBoulder").lean();
     const opening = readOpening(user);
     const since = opening.weight > 0 && opening.date ? new Date(opening.date) : null;
-    const [boulders, dumped, sold, unweighed] = await Promise.all([
+    const [boulders, fromDump, sold, unweighed] = await Promise.all([
       sumFrom(Boulder, req.userId, "boulderDate", "netWeight", since),
-      sumFrom(DumpMovement, req.userId, "movementDate", "weight", since, { type: "to_dump" }),
+      sumFrom(DumpMovement, req.userId, "movementDate", "weight", since, { type: "to_hopper" }),
       sumFrom(Sales, req.userId, "saleDate", "netWeight", since),
       sumFrom(Sales, req.userId, "saleDate", "netWeight", since, { pricingMode: "per_cubic_meter", netWeight: { $lte: 0 } }),
     ]);
-    const received = boulders.weight + dumped.weight;
+    const crushed = boulders.weight + fromDump.weight;
+    const total = opening.weight + crushed;
     return res.json({
       opening,
-      received,
-      receivedFromBoulder: boulders.weight,
-      receivedOnDump: dumped.weight,
+      crushed,
+      crushedFromBoulder: boulders.weight,
+      crushedFromDump: fromDump.weight,
+      total,
       sold: sold.weight,
       salesCount: sold.count,
       unweighedSales: unweighed.count,
-      balance: opening.weight + received - sold.weight,
+      balance: total - sold.weight,
     });
   } catch (error) {
     return res.status(500).json({ message: "Failed to load boulder stock", error: error.message });
