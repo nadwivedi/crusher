@@ -1,5 +1,6 @@
 const express = require("express");
 const {
+  setOpeningStock,
   getDumpLedger,
   getDumpBalanceSummary,
   createDumpMovement,
@@ -19,6 +20,8 @@ router.use(requireSection("boulder"));
 
 router.get("/ledger", getDumpLedger);
 router.get("/balance", getDumpBalanceSummary);
+// The boulder on the dump when the account started: the owner sets it
+router.put("/opening", ownerOnly, setOpeningStock);
 router.post("/", checkPermission("add"), createDumpMovement);
 router.put("/:id", checkPermission("edit"), ownEntryOnly(DumpMovement, "movementDate"), editDumpMovement);
 router.delete("/:id", ownerOnly, deleteDumpMovement);

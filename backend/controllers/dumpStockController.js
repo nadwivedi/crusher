@@ -6,7 +6,8 @@ const DumpMovement = require("../models/DumpMovement");
 const Vehicle = require("../models/Vehicle");
 const { DUMP_MOVEMENT_TYPES } = require("../models/DumpMovement");
 const { scopedFilter, scopedIdFilter } = require("../utils/ownership");
-const { getDumpBalance, formatTons } = require("../utils/dumpStock");
+const User = require("../models/User");
+const { getDumpBalance, getOpeningStock, formatTons } = require("../utils/dumpStock");
 
 const toNumber = (value) => {
   const parsed = Number(value);
@@ -186,10 +187,19 @@ const getDumpLedger = async (req, res) => {
     const to = parseDay(req.query.to, true);
     const inPeriod = (date) => (!from || date >= from) && (!to || date <= to);
 
-    const [movements, boulders] = await Promise.all([
+    const [found, boulders, opening] = await Promise.all([
       DumpMovement.find(scopedFilter(req)).sort({ movementDate: 1, createdAt: 1 }).lean(),
       Boulder.find(scopedFilter(req)).select("boulderDate createdAt netWeight entryMode tripCount").lean(),
+      getOpeningStock(req.userId),
     ]);
+    // The opening stock is the first row, at the start of its day (an entry of the same day comes after it)
+    let movements = found;
+    if (opening.weight > 0) {
+      const openingDate = new Date(opening.date || 0);
+      const row = { _id: "opening", type: "opening", voucherNumber: "Opening", movementDate: openingDate, weight: opening.weight, notes: opening.notes };
+      const at = found.findIndex((movement) => new Date(movement.movementDate || movement.createdAt) >= openingDate);
+      movements = at === -1 ? [...found, row] : [...found.slice(0, at), row, ...found.slice(at)];
+    }
 
     let directToHopper = 0;
     let directTrips = 0;
@@ -207,7 +217,8 @@ const getDumpLedger = async (req, res) => {
     for (const movement of movements) {
       const date = new Date(movement.movementDate || movement.createdAt);
       const weight = toNumber(movement.weight);
-      const isIn = movement.type === "to_dump";
+      const isOpening = movement.type === "opening";
+      const isIn = movement.type === "to_dump" || isOpening;
       balance += isIn ? weight : -weight;
 
       if (from && date < from) {
@@ -216,7 +227,9 @@ const getDumpLedger = async (req, res) => {
       }
       if (to && date > to) continue;
 
-      if (isIn) {
+      if (isOpening) {
+        // Not boulder dumped in the period: only the stock it starts from
+      } else if (isIn) {
         totals.dumped += weight;
         totals.dumpedTrips += toNumber(movement.trips);
       } else {
@@ -233,6 +246,7 @@ const getDumpLedger = async (req, res) => {
     }
 
     return res.json({
+      openingStock: opening,
       openingBalance,
       closingBalance: rows.length ? rows[rows.length - 1].balance : openingBalance,
       currentBalance: balance,
@@ -249,7 +263,35 @@ const getDumpLedger = async (req, res) => {
   }
 };
 
+/**
+ * PUT /dump-stock/opening { date, weight (kg), notes } (owner): the boulder on the dump when the account started.
+ * weight 0 clears it. Lowering it may not leave less boulder than has already gone to the hopper.
+ */
+const setOpeningStock = async (req, res) => {
+  try {
+    const weight = Math.round(Math.max(0, toNumber(req.body?.weight)) * 1000) / 1000;
+    const date = req.body?.date ? new Date(`${String(req.body.date).slice(0, 10)}T00:00:00.000`) : null;
+    if (weight > 0 && (!date || Number.isNaN(date.getTime()))) return res.status(400).json({ message: "Pick the date of the opening stock" });
+    if (weight > 100000000) return res.status(400).json({ message: "Enter the opening stock in tons" });
+
+    const [balance, current] = await Promise.all([getDumpBalance(req.userId), getOpeningStock(req.userId)]);
+    const balanceAfter = balance - current.weight + weight;
+    if (balanceAfter < -0.5) {
+      return res.status(400).json({ message: `More boulder has gone to the hopper than this. The opening stock must be at least ${formatTons(weight - balanceAfter)} ton.` });
+    }
+
+    const openingBoulderStock = weight > 0
+      ? { date, weight, notes: String(req.body?.notes || "").trim().slice(0, 200) }
+      : { date: null, weight: 0, notes: "" };
+    await User.updateOne({ _id: req.userId }, { $set: { openingBoulderStock } });
+    return res.json({ openingStock: openingBoulderStock });
+  } catch (error) {
+    return res.status(500).json({ message: error.message || "Failed to save the opening stock" });
+  }
+};
+
 module.exports = {
+  setOpeningStock,
   getDumpLedger,
   getDumpBalanceSummary,
   createDumpMovement,

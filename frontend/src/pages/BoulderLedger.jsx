@@ -7,7 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import apiClient from '../utils/api';
 import { useAuth } from '../context/AuthContext';
-import { canDeleteEntries, canEditEntry } from '../utils/staffAccess';
+import { canDeleteEntries, canEditEntry, isStaff } from '../utils/staffAccess';
+import BoulderStockPanel from '../components/BoulderStockPanel';
 import StatCard from '../components/StatCard';
 import Segmented from '../components/Segmented';
 import BoulderEntry from './BoulderEntry/BoulderEntry';
@@ -731,6 +732,8 @@ export default function BoulderLedger() {
         </div>
       ) : (
         <div className={`space-y-3.5 transition-opacity md:space-y-4 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
+          {/* The owner's boulder stock: opening + boulder in − material sold; loads again with the list */}
+          {!isStaff(user) && <BoulderStockPanel reloadKey={boulders} />}
           <section>
             <p className="mb-1.5 truncate px-0.5 text-xs font-semibold text-slate-500">
               Totals for <span className="text-slate-800">{scopeLabel}</span>

@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowDownToLine, ArrowUpFromLine, CalendarClock, CalendarDays, ChevronRight, ClipboardList, Filter, Inbox, Pencil,
+  ArrowDownToLine, ArrowUpFromLine, CalendarClock, CalendarDays, ChevronRight, ClipboardList, Filter, Flag, Inbox, Pencil,
   RefreshCw, Search, Trash2, TrendingDown, TrendingUp, Warehouse, X
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../utils/api';
 import { useAuth } from '../context/AuthContext';
-import { canDeleteEntries, canEditEntry } from '../utils/staffAccess';
+import { canDeleteEntries, canEditEntry, isStaff } from '../utils/staffAccess';
 import { handlePopupFormKeyDown } from '../utils/popupFormKeyboard';
 import StatCard from '../components/StatCard';
 import Segmented from '../components/Segmented';
 import FormPopup from '../components/FormPopup';
 import FormSection from '../components/FormSection';
+import OpeningStockPopup from '../components/OpeningStockPopup';
 import { toLocalDateInput } from '../components/CustomRangePopup';
 import MonthPickerPopup, { getMonthRange, formatMonthLabel } from '../components/MonthPickerPopup';
 import DumpSiteEntry from './BoulderEntry/DumpSiteEntry';
@@ -92,7 +93,9 @@ const getPeriodLabel = ({ preset, fromDate, toDate, month, year }) => {
   return `${formatDate(fromDate)} – ${formatDate(toDate)}`;
 };
 
-const isStockIn = (row) => row.type === 'to_dump';
+// The opening stock row adds to the stock like a Stock In, but is not boulder dumped in the period
+const isOpening = (row) => row.type === 'opening';
+const isStockIn = (row) => row.type === 'to_dump' || isOpening(row);
 
 // How the weight was taken: slip or trips × average (both ways); older hopper entries had only a weight
 const describeWeight = (row) => {
@@ -104,6 +107,9 @@ const describeWeight = (row) => {
 const ton = (kg) => `${formatTon(kg)} T`;
 
 function TypeBadge({ row }) {
+  if (isOpening(row)) {
+    return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200"><Flag size={12} />Opening Stock</span>;
+  }
   return isStockIn(row)
     ? <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200"><ArrowUpFromLine size={12} />Stock In</span>
     : <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-200"><ArrowDownToLine size={12} />Stock Out</span>;
@@ -257,6 +263,9 @@ export default function DumpBoulder() {
   const [view, setView] = useState('entries');
   // { type: 'to_dump' | 'to_hopper', entry? }
   const [popup, setPopup] = useState(null);
+  const [openingStock, setOpeningStock] = useState(null);
+  const [showOpening, setShowOpening] = useState(false);
+  const isOwner = !isStaff(user);
   const { fromDate, toDate } = filters;
 
   // The whole history, oldest first with a running balance; the period is cut from it here
@@ -266,6 +275,7 @@ export default function DumpBoulder() {
     try {
       const response = await apiClient.get('/dump-stock/ledger');
       const rows = Array.isArray(response?.rows) ? response.rows : [];
+      setOpeningStock(response?.openingStock?.weight > 0 ? response.openingStock : null);
       setAllRows(rows.map((row) => {
         const weight = Number(row.weight || 0);
         const current = Number(row.balance || 0);
@@ -285,12 +295,12 @@ export default function DumpBoulder() {
   // Esc leaves the page, unless a popup is open (it closes the popup itself)
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.defaultPrevented || event.key !== 'Escape' || popup || showFilters) return;
+      if (event.defaultPrevented || event.key !== 'Escape' || popup || showFilters || showOpening) return;
       navigate('/');
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, popup, showFilters]);
+  }, [navigate, popup, showFilters, showOpening]);
 
   const currentStock = allRows.length ? allRows[allRows.length - 1].current : 0;
   const lastOut = [...allRows].reverse().find((row) => !isStockIn(row));
@@ -308,7 +318,7 @@ export default function DumpBoulder() {
       if (toDate && row.day > toDate) continue;
       rows.push(row);
     }
-    const stockIn = rows.filter(isStockIn).reduce((sum, row) => sum + row.weight, 0);
+    const stockIn = rows.filter((row) => row.type === 'to_dump').reduce((sum, row) => sum + row.weight, 0);
     const stockOut = rows.filter((row) => !isStockIn(row)).reduce((sum, row) => sum + row.weight, 0);
     return { rows, opening, stockIn, stockOut, closing: rows.length ? rows[rows.length - 1].current : opening };
   }, [allRows, fromDate, toDate]);
@@ -331,7 +341,10 @@ export default function DumpBoulder() {
         };
         map.set(key, item);
       }
-      if (isStockIn(row)) {
+      if (isOpening(row)) {
+        // The month starts from the opening stock
+        item.opening += row.weight;
+      } else if (isStockIn(row)) {
         item.dumped += row.weight;
         item.dumpedCount += 1;
       } else {
@@ -394,7 +407,13 @@ export default function DumpBoulder() {
     { icon: CalendarClock, label: 'Last Used', tone: 'indigo', value: lastOut ? formatDate(lastOut.date) : '—', hint: lastOut ? `${ton(lastOut.weight)} to hopper` : 'Not used yet' }
   ];
 
-  const renderActions = (row) => (canEditEntry(user, row) || canDelete ? (
+  const renderActions = (row) => (isOpening(row) ? (isOwner ? (
+    <div className="flex items-center justify-end">
+      <button type="button" title="Change opening stock" aria-label="Change opening stock" className="icon-btn p-1.5 hover:bg-amber-50 hover:text-amber-700" onClick={() => setShowOpening(true)}>
+        <Pencil size={15} />
+      </button>
+    </div>
+  ) : null) : canEditEntry(user, row) || canDelete ? (
     <div className="flex items-center justify-end">
       {canEditEntry(user, row) && (
         <button type="button" title="Edit" aria-label="Edit" className="icon-btn p-1.5 hover:bg-blue-50 hover:text-blue-600" onClick={() => setPopup({ type: row.type, entry: row })}>
@@ -425,11 +444,26 @@ export default function DumpBoulder() {
       )}
       {popup?.type === 'to_dump' && <DumpSiteEntry editingEntry={popup.entry} onModalFinish={closePopup} />}
       {popup?.type === 'to_hopper' && <DumpToHopper editingEntry={popup.entry} onModalFinish={closePopup} />}
+      {showOpening && (
+        <OpeningStockPopup
+          endpoint="/dump-stock/opening"
+          title="Opening Dump Stock"
+          subtitle="Boulder already lying on the dump when you started using the software"
+          hint="The dump stock starts from this on this date. Stock In / Stock Out entries add to it and take from it."
+          weightLabel="Boulder on the dump (ton)"
+          opening={openingStock}
+          onClose={() => setShowOpening(false)}
+          onSaved={() => { setShowOpening(false); loadLedger(); }}
+        />
+      )}
 
       <div className="page-header gap-2.5">
         <div className="min-w-0">
           <h1 className="page-title">Dump Boulder</h1>
-          <p className="page-subtitle">Site boulder stock ledger · {periodLabel}</p>
+          <p className="page-subtitle">
+            Site boulder stock ledger · {periodLabel}
+            {openingStock && ` · Opening ${ton(openingStock.weight)} on ${formatDate(openingStock.date)}`}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -449,6 +483,17 @@ export default function DumpBoulder() {
               </span>
             )}
           </button>
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => setShowOpening(true)}
+              title="Boulder already on the dump when you started using the software"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50"
+            >
+              <Flag size={17} className="text-amber-600" />
+              <span className="hidden sm:inline">Opening Stock</span>
+            </button>
+          )}
           <button type="button" className="icon-btn shrink-0" title="Refresh" aria-label="Refresh" onClick={loadLedger}>
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
