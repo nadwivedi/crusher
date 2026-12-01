@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, FileDown, Inbox, Scale, ShoppingCart } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, FileDown, IndianRupee, Inbox, Scale, ShoppingCart } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import StatCard from '../components/StatCard';
 import Segmented from '../components/Segmented';
 import PartyStatementPopup from '../components/PartyStatementPopup';
+import BulkRatePopup from '../components/BulkRatePopup';
+import { isStaff } from '../utils/staffAccess';
 import { formatRangeLabel } from '../components/CustomRangePopup';
 import { downloadExcel, getExportFileName } from '../utils/excelExport';
 import { downloadPdf } from '../utils/pdfExport';
@@ -421,6 +423,7 @@ export default function PartyDetail() {
   const [voucherError, setVoucherError] = useState('');
 
   const [showStatement, setShowStatement] = useState(false);
+  const [showBulkRate, setShowBulkRate] = useState(false);
   const [exportingStatement, setExportingStatement] = useState(false);
   const { user } = useAuth();
 
@@ -874,6 +877,16 @@ export default function PartyDetail() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented options={PERIODS} value={period} onChange={choosePeriod} />
+          {!isStaff(user) && party && (
+            <button
+              type="button"
+              onClick={() => setShowBulkRate(true)}
+              title="Put one rate on many sales of this party at once"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+              <IndianRupee size={16} /> Bulk Rate
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowStatement(true)}
@@ -1055,6 +1068,9 @@ export default function PartyDetail() {
         )}
       </section>
 
+      {showBulkRate && party && (
+        <BulkRatePopup party={party} onClose={() => setShowBulkRate(false)} onSaved={() => loadPartyDetails(false)} />
+      )}
       {showStatement && (
         <PartyStatementPopup
           partyName={party?.name}

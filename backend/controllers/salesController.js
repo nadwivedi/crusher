@@ -697,9 +697,106 @@ const deleteSales = async (req, res) => {
   }
 };
 
+// ---------- Bulk rate: the owner prices many sales of a party at once (staff enter the quantity only) ----------
+
+const round2 = (value) => Math.round(toNumber(value) * 100) / 100;
+
+// Tons (net weight) of a per-ton sale, cubic feet of a per-cft sale
+const saleQty = (sale) => (sale.pricingMode === "per_cubic_meter" ? toNumber(sale.cubicMeterQty) : toNumber(sale.netWeight) / 1000);
+
+// The sale's amounts at a new rate, worked out the way the sale form does: material (qty x rate) + royalty,
+// GST on those two for a GST sale, plus the transport charged to the party (no GST on it)
+const amountsAtRate = (sale, rate) => {
+  const material = saleQty(sale) * rate;
+  const royalty = sale.isRoyalty ? toNumber(sale.royaltyAmount) : 0;
+  const gstAmount = sale.isGst ? round2((material + royalty) * toNumber(sale.gstRate) / 100) : 0;
+  const transport = sale.transportMode && sale.transportMode !== "party" ? toNumber(sale.transportCharge) : 0;
+  return { rate, gstAmount, totalAmount: round2(material + royalty + gstAmount + transport) };
+};
+
+/**
+ * GET /sales/rate-entries?partyId=&material=&noRate=1&from=&to= (owner): a party's sales for bulk pricing, newest first.
+ * noRate=1: only sales still without a rate. locked: why a sale cannot be priced here (it has a return).
+ */
+const getRateEntries = async (req, res) => {
+  const { partyId } = req.query;
+  if (!partyId || !mongoose.Types.ObjectId.isValid(partyId)) return res.status(400).json({ message: "Pick a party" });
+  try {
+    const query = { userId: req.userId, partyId };
+    const material = String(req.query.material || "").trim();
+    if (material) query.stoneSize = { $regex: `^${material.replace(/[^a-z0-9]/gi, "\\$&")}$`, $options: "i" };
+    if (req.query.noRate === "1" || req.query.noRate === "true") query.rate = { $in: [0, null] };
+    const from = req.query.from ? new Date(req.query.from) : null;
+    const to = req.query.to ? new Date(req.query.to) : null;
+    if (from && !Number.isNaN(from.getTime())) query.saleDate = { ...(query.saleDate || {}), $gte: from };
+    if (to && !Number.isNaN(to.getTime())) {
+      to.setHours(23, 59, 59, 999);
+      query.saleDate = { ...(query.saleDate || {}), $lte: to };
+    }
+
+    const sales = await Sales.find(query)
+      .select("saleDate createdAt invoiceNumber vehicleNo stoneSize pricingMode netWeight cubicMeterQty rate totalAmount paidAmount type isGst gstRate isRoyalty royaltyAmount transportMode transportCharge createdBy")
+      .sort({ saleDate: -1, createdAt: -1 })
+      .limit(1000)
+      .lean();
+    const returned = await SaleReturn.find({ userId: req.userId, sale: { $in: sales.map((sale) => sale._id) } }).select("sale voucherNumber").lean();
+    const returnOf = new Map(returned.map((entry) => [String(entry.sale), entry.voucherNumber]));
+    return res.json(sales.map((sale) => ({
+      ...sale,
+      qty: saleQty(sale),
+      locked: returnOf.has(String(sale._id)) ? `Has return ${returnOf.get(String(sale._id))}` : "",
+    })));
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to load sales", error: error.message });
+  }
+};
+
+/**
+ * POST /sales/bulk-rate { ids, rate } (owner): sets one rate on the picked sales and works out each total again.
+ * The rate is per ton or per cft, so the picked sales must all be priced the same way.
+ * Money already received on a sale stays; it becomes cash / part paid / credit by the new total.
+ */
+const bulkUpdateRate = async (req, res) => {
+  const ids = [...new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(String))].filter((id) => mongoose.Types.ObjectId.isValid(id));
+  const rate = Number(req.body?.rate);
+  if (!ids.length) return res.status(400).json({ message: "Pick the sales to change" });
+  if (ids.length > 1000) return res.status(400).json({ message: "Pick up to 1000 sales at a time" });
+  if (!Number.isFinite(rate) || rate < 0) return res.status(400).json({ message: "Enter a valid rate" });
+
+  try {
+    const sales = await Sales.find({ _id: { $in: ids }, userId: req.userId });
+    if (!sales.length) return res.status(404).json({ message: "Sales not found" });
+    const modes = new Set(sales.map((sale) => sale.pricingMode || "per_ton"));
+    if (modes.size > 1) return res.status(400).json({ message: "Pick sales of one kind only: per ton or per cft. The rate means a different thing for each." });
+
+    const returned = await SaleReturn.find({ userId: req.userId, sale: { $in: sales.map((sale) => sale._id) } }).select("sale").lean();
+    const hasReturn = new Set(returned.map((entry) => String(entry.sale)));
+
+    let updated = 0;
+    const skipped = [];
+    for (const sale of sales) {
+      if (hasReturn.has(String(sale._id))) {
+        skipped.push({ id: sale._id, invoiceNumber: sale.invoiceNumber, reason: "Has a sale return" });
+        continue;
+      }
+      const next = amountsAtRate(sale, rate);
+      const breakdown = getSalePaymentBreakdown(next.totalAmount, sale.paidAmount);
+      Object.assign(sale, next, { paidAmount: breakdown.paidAmount, type: breakdown.type });
+      await sale.save();
+      await syncSaleAutoReceipts(sale, req.userId);
+      updated += 1;
+    }
+    return res.json({ updated, skipped });
+  } catch (error) {
+    return res.status(400).json({ message: error.message || "Failed to update the rates" });
+  }
+};
+
 module.exports = {
   // The Activity Center returns a sale in the same shape as this list
   serializeSale,
+  getRateEntries,
+  bulkUpdateRate,
   createSales,
   getAllSales,
   getSalesById,

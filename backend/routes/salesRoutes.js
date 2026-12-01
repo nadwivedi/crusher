@@ -6,6 +6,8 @@ const {
   getSaleInvoice,
   editSales,
   deleteSales,
+  getRateEntries,
+  bulkUpdateRate,
 } = require("../controllers/salesController");
 
 const auth = require("../middleware/auth");
@@ -21,6 +23,9 @@ router.use(auth);
 router.use(requireSection("sales"));
 
 router.get("/", getAllSales);
+// Bulk pricing of a party's sales: the owner only
+router.get("/rate-entries", ownerOnly, getRateEntries);
+router.post("/bulk-rate", ownerOnly, bulkUpdateRate);
 router.get("/:id/invoice", getSaleInvoice);
 router.get("/:id", getSalesById);
 router.post("/", checkPermission('add'), createSales);
