@@ -19,23 +19,35 @@ const fmtDate = (value) => {
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
 };
 
-// A sale's total at a new rate, the way the server works it out: material + royalty, GST on those two, plus transport charged
-const totalAtRate = (sale, rate) => {
-  const material = Number(sale.qty || 0) * rate;
-  const royalty = sale.isRoyalty ? Number(sale.royaltyAmount || 0) : 0;
-  const gst = sale.isGst ? round2((material + royalty) * Number(sale.gstRate || 0) / 100) : 0;
-  const transport = sale.transportMode && sale.transportMode !== 'party' ? Number(sale.transportCharge || 0) : 0;
+const MODES = [
+  { key: 'per_ton', label: 'Per Ton', unit: 'ton', qtyUnit: 'T', missing: 'No weight' },
+  { key: 'per_cubic_meter', label: 'Per Cft', unit: 'cft', qtyUnit: 'cft', missing: 'No cft' }
+];
+const modeOf = (key) => MODES.find((item) => item.key === key) || MODES[0];
+const basisOf = (row) => row.pricingMode || 'per_ton';
+
+// What a sale is billed on in a basis: its tons (net weight) per ton, its cubic feet per cft
+const qtyIn = (row, basis) => Number((basis === 'per_cubic_meter' ? row.cft : row.tons) || 0);
+
+// A sale's total at a new rate and basis, the way the server works it out: material + royalty, GST on those two, plus transport charged
+const totalAtRate = (row, rate, basis) => {
+  const material = qtyIn(row, basis) * rate;
+  const royalty = row.isRoyalty ? Number(row.royaltyAmount || 0) : 0;
+  const gst = row.isGst ? round2((material + royalty) * Number(row.gstRate || 0) / 100) : 0;
+  const transport = row.transportMode && row.transportMode !== 'party' ? Number(row.transportCharge || 0) : 0;
   return round2(material + royalty + gst + transport);
 };
 
-const MODES = [
-  { key: 'per_ton', label: 'Per Ton', unit: 'ton', qtyUnit: 'T' },
-  { key: 'per_cubic_meter', label: 'Per Cft', unit: 'cft', qtyUnit: 'cft' }
+const BILLED_FILTERS = [
+  { key: '', label: 'All' },
+  { key: 'per_ton', label: 'Billed Per Ton', shortLabel: 'Per Ton' },
+  { key: 'per_cubic_meter', label: 'Billed Per Cft', shortLabel: 'Per Cft' }
 ];
 
 /**
  * Party page (owner): put one rate on many sales of the party at once. Staff enter the quantity; the owner prices them here.
- * Filter by material, "no rate yet" and dates, tick the sales, type the rate and apply.
+ * Filter by material, "no rate yet", dates and how they are billed now; tick the sales, choose per ton or per cft and the rate.
+ * The picked sales are billed on that basis from then on.
  */
 export default function BulkRatePopup({ party, onClose, onSaved }) {
   const { user } = useAuth();
@@ -43,7 +55,8 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [material, setMaterial] = useState('');
-  const [mode, setMode] = useState('per_ton');
+  const [billed, setBilled] = useState('');
+  const [basis, setBasis] = useState('per_ton');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -66,40 +79,42 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
     return () => { live = false; };
   }, [party._id, noRate, from, to, reloadKey]);
 
-  // Only one way of pricing at a time: a rate per ton and a rate per cft are different numbers
-  const modes = MODES.filter((item) => rows.some((row) => (row.pricingMode || 'per_ton') === item.key));
-  const activeMode = modes.some((item) => item.key === mode) ? mode : (modes[0]?.key || 'per_ton');
-  const modeInfo = MODES.find((item) => item.key === activeMode);
-  const ofMode = rows.filter((row) => (row.pricingMode || 'per_ton') === activeMode);
+  const ofBilled = rows.filter((row) => !billed || basisOf(row) === billed);
 
-  // Material chips: the materials this party's sales have, with how many
+  // Material chips: the materials of these sales, with how many
   const labelOf = useMemo(() => {
     const options = getMaterialOptions(user);
     return (value) => options.find((item) => item.value === String(value || '').toLowerCase())?.label || String(value || '-').toUpperCase();
   }, [user]);
   const materials = useMemo(() => {
     const counts = new Map();
-    ofMode.forEach((row) => {
+    ofBilled.forEach((row) => {
       const key = String(row.stoneSize || '').toLowerCase();
       counts.set(key, (counts.get(key) || 0) + 1);
     });
     return [...counts.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
-  }, [ofMode]);
+  }, [ofBilled]);
   const activeMaterial = materials.some((item) => item.value === material) ? material : '';
-  const shown = ofMode.filter((row) => !activeMaterial || String(row.stoneSize || '').toLowerCase() === activeMaterial);
+  const shown = ofBilled.filter((row) => !activeMaterial || String(row.stoneSize || '').toLowerCase() === activeMaterial);
   const selectable = shown.filter((row) => !row.locked);
   const picked = shown.filter((row) => selected.has(String(row._id)));
   const allPicked = selectable.length > 0 && selectable.every((row) => selected.has(String(row._id)));
 
+  const basisInfo = modeOf(basis);
   const numericRate = rate === '' ? null : Number(rate);
   const rateValid = numericRate !== null && Number.isFinite(numericRate) && numericRate >= 0;
-  const pickedQty = picked.reduce((sum, row) => sum + Number(row.qty || 0), 0);
-  const oldTotal = picked.reduce((sum, row) => sum + Number(row.totalAmount || 0), 0);
-  const newTotal = rateValid ? picked.reduce((sum, row) => sum + totalAtRate(row, numericRate), 0) : null;
+  // Picked sales that have a quantity for the chosen basis; the others are skipped
+  const usable = picked.filter((row) => qtyIn(row, basis) > 0);
+  const missing = picked.length - usable.length;
+  const switching = usable.filter((row) => basisOf(row) !== basis).length;
+  const pickedQty = usable.reduce((sum, row) => sum + qtyIn(row, basis), 0);
+  const oldTotal = usable.reduce((sum, row) => sum + Number(row.totalAmount || 0), 0);
+  const newTotal = rateValid ? usable.reduce((sum, row) => sum + totalAtRate(row, numericRate, basis), 0) : null;
 
-  // The party's own rate for the material, as a start
-  const partyRate = activeMaterial ? getPartyMaterialRate(party, activeMaterial, activeMode) : 0;
+  // The party's own rate for the material in the chosen basis, as a start
+  const partyRate = activeMaterial ? getPartyMaterialRate(party, activeMaterial, basis) : 0;
 
+  const clearPicks = () => setSelected(new Set());
   const toggle = (id) => setSelected((prev) => {
     const next = new Set(prev);
     if (next.has(id)) next.delete(id);
@@ -111,9 +126,11 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
     selectable.forEach((row) => (allPicked ? next.delete(String(row._id)) : next.add(String(row._id))));
     return next;
   });
-  const chooseMaterial = (value) => {
-    setMaterial(value);
-    setSelected(new Set());
+  const chooseBilled = (key) => {
+    setBilled(key);
+    // Pricing the per-cft ones: a per-cft rate is the likely choice
+    if (key) setBasis(key);
+    clearPicks();
   };
 
   const handleSubmit = async () => {
@@ -121,17 +138,27 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
       toast.error('Tick the sales to put the rate on');
       return;
     }
+    if (!usable.length) {
+      toast.error(`None of the picked sales has ${basis === 'per_cubic_meter' ? 'a cft quantity' : 'a weight'}. Choose the other basis.`);
+      return;
+    }
     if (!rateValid) {
       toast.error('Enter the rate');
       return;
     }
-    if (!window.confirm(`Set rate ₹${numericRate} per ${modeInfo.unit} on ${picked.length} sale${picked.length === 1 ? '' : 's'}? New total ${fmtMoney(newTotal)}.`)) return;
+    const lines = [
+      `Set rate ₹${numericRate} per ${basisInfo.unit} on ${usable.length} sale${usable.length === 1 ? '' : 's'}?`,
+      `New total ${fmtMoney(newTotal)}.`,
+      switching ? `${switching} will be billed ${basisInfo.label.toLowerCase()} from now on.` : '',
+      missing ? `${missing} skipped: ${basisInfo.missing.toLowerCase()}.` : ''
+    ].filter(Boolean);
+    if (!window.confirm(lines.join('\n'))) return;
     setSaving(true);
     try {
-      const response = await apiClient.post('/sales/bulk-rate', { ids: picked.map((row) => row._id), rate: numericRate });
-      const skipped = response?.skipped?.length || 0;
+      const response = await apiClient.post('/sales/bulk-rate', { ids: usable.map((row) => row._id), rate: numericRate, pricingMode: basis });
+      const skipped = (response?.skipped?.length || 0) + missing;
       toast.success(`Rate set on ${response?.updated || 0} sale${response?.updated === 1 ? '' : 's'}${skipped ? `, ${skipped} skipped` : ''}`);
-      setSelected(new Set());
+      clearPicks();
       setRate('');
       setReloadKey((key) => key + 1);
       onSaved?.();
@@ -145,41 +172,39 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
   return (
     <FormPopup
       title={`Bulk Rate · ${party?.name || 'Party'}`}
-      subtitle="Tick the sales your staff entered and put the rate on all of them at once. Totals and paid / credit work out again."
+      subtitle="Tick the sales your staff entered, choose per ton or per cft and put the rate on all of them at once."
       maxWidth="max-w-5xl"
-      submitLabel={saving ? 'Saving…' : picked.length ? `Set Rate on ${picked.length}` : 'Set Rate'}
-      submitDisabled={saving || !picked.length || !rateValid}
+      submitLabel={saving ? 'Saving…' : usable.length ? `Set Rate on ${usable.length}` : 'Set Rate'}
+      submitDisabled={saving || !usable.length || !rateValid}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
       <FormSection number={1} title="Find Sales" tone="blue">
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700">
-            <input type="checkbox" checked={noRate} onChange={(event) => { setNoRate(event.target.checked); setSelected(new Set()); }} className="accent-primary-600" />
+            <input type="checkbox" checked={noRate} onChange={(event) => { setNoRate(event.target.checked); clearPicks(); }} className="accent-primary-600" />
             Only sales without a rate
           </label>
           <div>
             <label className="label" htmlFor="bulk-from">From</label>
-            <input id="bulk-from" type="date" className="input" value={from} max={to || undefined} onChange={(event) => { setFrom(event.target.value); setSelected(new Set()); }} />
+            <input id="bulk-from" type="date" className="input" value={from} max={to || undefined} onChange={(event) => { setFrom(event.target.value); clearPicks(); }} />
           </div>
           <div>
             <label className="label" htmlFor="bulk-to">To</label>
-            <input id="bulk-to" type="date" className="input" value={to} min={from || undefined} onChange={(event) => { setTo(event.target.value); setSelected(new Set()); }} />
+            <input id="bulk-to" type="date" className="input" value={to} min={from || undefined} onChange={(event) => { setTo(event.target.value); clearPicks(); }} />
           </div>
-          {modes.length > 1 && (
-            <div>
-              <span className="label">Priced</span>
-              <Segmented options={modes} value={activeMode} onChange={(key) => { setMode(key); setMaterial(''); setSelected(new Set()); }} />
-            </div>
-          )}
+          <div>
+            <span className="label">Billed now</span>
+            <Segmented options={BILLED_FILTERS} value={billed} onChange={chooseBilled} />
+          </div>
         </div>
         {materials.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            <button type="button" onClick={() => chooseMaterial('')} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${!activeMaterial ? 'bg-primary-600 text-white ring-primary-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'}`}>
-              All materials ({ofMode.length})
+            <button type="button" onClick={() => { setMaterial(''); clearPicks(); }} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${!activeMaterial ? 'bg-primary-600 text-white ring-primary-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'}`}>
+              All materials ({ofBilled.length})
             </button>
             {materials.map((item) => (
-              <button key={item.value} type="button" onClick={() => chooseMaterial(item.value)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${activeMaterial === item.value ? 'bg-primary-600 text-white ring-primary-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'}`}>
+              <button key={item.value} type="button" onClick={() => { setMaterial(item.value); clearPicks(); }} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${activeMaterial === item.value ? 'bg-primary-600 text-white ring-primary-600' : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50'}`}>
                 {labelOf(item.value)} ({item.count})
               </button>
             ))}
@@ -202,7 +227,7 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
           <p className="py-6 text-center text-sm text-slate-500">{noRate ? 'No sales without a rate. Untick "Only sales without a rate" to change priced ones.' : 'No sales found for these filters.'}</p>
         ) : (
           <div className={`max-h-[45vh] overflow-auto rounded-lg border border-slate-200 bg-white ${loading ? 'opacity-60' : ''}`}>
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[780px] text-left text-sm">
               <thead className="sticky top-0 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="w-10 px-3 py-2"><input type="checkbox" aria-label="Tick all" checked={allPicked} onChange={toggleAll} className="accent-primary-600" /></th>
@@ -210,8 +235,8 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
                   <th className="px-2 py-2">Slip No</th>
                   <th className="px-2 py-2">Vehicle</th>
                   <th className="px-2 py-2">Material</th>
-                  <th className="px-2 py-2 text-right">Qty</th>
-                  <th className="px-2 py-2 text-right">Rate</th>
+                  <th className="px-2 py-2 text-right">Weight / Cft</th>
+                  <th className="px-2 py-2 text-right">Rate Now</th>
                   <th className="px-2 py-2 text-right">Amount</th>
                   <th className="px-3 py-2 text-right">New Amount</th>
                 </tr>
@@ -220,6 +245,8 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
                 {shown.map((row) => {
                   const id = String(row._id);
                   const isPicked = selected.has(id);
+                  const rowBasis = modeOf(basisOf(row));
+                  const hasQty = qtyIn(row, basis) > 0;
                   return (
                     <tr key={id} className={`${row.locked ? 'opacity-50' : 'cursor-pointer hover:bg-slate-50'} ${isPicked ? 'bg-primary-50/60' : ''}`} onClick={() => !row.locked && toggle(id)}>
                       <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>
@@ -233,10 +260,21 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
                       </td>
                       <td className="whitespace-nowrap px-2 py-2 text-slate-700">{row.vehicleNo || '-'}</td>
                       <td className="px-2 py-2 text-slate-700">{labelOf(row.stoneSize)}</td>
-                      <td className="whitespace-nowrap px-2 py-2 text-right text-slate-700">{fmtQty(row.qty)} {modeInfo.qtyUnit}</td>
-                      <td className="whitespace-nowrap px-2 py-2 text-right">{Number(row.rate) > 0 ? fmtMoney(row.rate) : <span className="badge-orange">No rate</span>}</td>
+                      <td className="whitespace-nowrap px-2 py-2 text-right text-slate-700">
+                        {row.tons > 0 && <span className={`block ${basis === 'per_ton' ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{fmtQty(row.tons)} T</span>}
+                        {row.cft > 0 && <span className={`block ${basis === 'per_cubic_meter' ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{fmtQty(row.cft)} cft</span>}
+                        {!(row.tons > 0) && !(row.cft > 0) && <span className="text-slate-400">—</span>}
+                      </td>
+                      <td className="whitespace-nowrap px-2 py-2 text-right">
+                        {Number(row.rate) > 0
+                          ? <span>{fmtMoney(row.rate)}<span className="text-[11px] text-slate-400"> /{rowBasis.qtyUnit}</span></span>
+                          : <span className="badge-orange">No rate</span>}
+                      </td>
                       <td className="whitespace-nowrap px-2 py-2 text-right text-slate-700">{fmtMoney(row.totalAmount)}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-right font-semibold text-slate-900">{isPicked && rateValid ? fmtMoney(totalAtRate(row, numericRate)) : ''}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right font-semibold">
+                        {isPicked && !hasQty && <span className="text-xs text-rose-600">{basisInfo.missing}</span>}
+                        {isPicked && hasQty && rateValid && <span className="text-slate-900">{fmtMoney(totalAtRate(row, numericRate, basis))}</span>}
+                      </td>
                     </tr>
                   );
                 })}
@@ -246,23 +284,31 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
         )}
       </FormSection>
 
-      <FormSection number={3} title="New Rate" tone="amber" hint="GST, royalty and the transport charged stay as they are on each sale; the total is worked out again. Money already received stays.">
+      <FormSection number={3} title="Sale Basis & Rate" tone="amber" hint="The picked sales are billed on this basis from now on. GST, royalty and the transport charged stay as they are; the total is worked out again. Money already received stays.">
         <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <span className="label">Bill these sales</span>
+            <Segmented options={MODES} value={basis} onChange={setBasis} />
+          </div>
           <div className="w-44">
-            <label className="label" htmlFor="bulk-rate">Rate per {modeInfo.unit}</label>
+            <label className="label" htmlFor="bulk-rate">Rate per {basisInfo.unit}</label>
             <input id="bulk-rate" type="number" inputMode="decimal" min="0" step="any" className="input" value={rate} onChange={(event) => setRate(event.target.value)} placeholder="₹" />
           </div>
           {partyRate > 0 && rate === '' && (
-            <button type="button" className="btn-secondary btn-sm" onClick={() => setRate(String(partyRate))}>Use party rate ₹{partyRate}</button>
+            <button type="button" className="btn-secondary btn-sm" onClick={() => setRate(String(partyRate))}>Use party rate ₹{partyRate}/{basisInfo.qtyUnit}</button>
           )}
-          <div className="min-w-0 flex-1 text-sm text-slate-600">
-            {picked.length ? (
+        </div>
+        <div className="text-sm text-slate-600">
+          {picked.length ? (
+            <>
               <p>
-                <b className="text-slate-900">{picked.length}</b> picked · {fmtQty(pickedQty)} {modeInfo.qtyUnit} · now {fmtMoney(oldTotal)}
+                <b className="text-slate-900">{usable.length}</b> to price · {fmtQty(pickedQty)} {basisInfo.qtyUnit} · now {fmtMoney(oldTotal)}
                 {newTotal !== null && <> → <b className="text-slate-900">{fmtMoney(newTotal)}</b></>}
               </p>
-            ) : <p className="text-slate-400">Tick the sales above.</p>}
-          </div>
+              {switching > 0 && <p className="text-xs text-amber-700">{switching} sale{switching === 1 ? ' is' : 's are'} billed the other way now and will change to {basisInfo.label.toLowerCase()}.</p>}
+              {missing > 0 && <p className="text-xs text-rose-600">{missing} picked sale{missing === 1 ? ' has' : 's have'} {basis === 'per_cubic_meter' ? 'no cft' : 'no weight'} and will be skipped.</p>}
+            </>
+          ) : <p className="text-slate-400">Tick the sales above.</p>}
         </div>
       </FormSection>
     </FormPopup>

@@ -701,17 +701,19 @@ const deleteSales = async (req, res) => {
 
 const round2 = (value) => Math.round(toNumber(value) * 100) / 100;
 
-// Tons (net weight) of a per-ton sale, cubic feet of a per-cft sale
-const saleQty = (sale) => (sale.pricingMode === "per_cubic_meter" ? toNumber(sale.cubicMeterQty) : toNumber(sale.netWeight) / 1000);
+const PRICING_MODES = ["per_ton", "per_cubic_meter"];
 
-// The sale's amounts at a new rate, worked out the way the sale form does: material (qty x rate) + royalty,
-// GST on those two for a GST sale, plus the transport charged to the party (no GST on it)
-const amountsAtRate = (sale, rate) => {
-  const material = saleQty(sale) * rate;
+// What a sale is billed on in a pricing mode: tons (net weight) per ton, cubic feet per cft
+const saleQty = (sale, mode = sale.pricingMode) => (mode === "per_cubic_meter" ? toNumber(sale.cubicMeterQty) : toNumber(sale.netWeight) / 1000);
+
+// The sale's amounts at a new rate (in pricing mode `mode`), worked out the way the sale form does:
+// material (qty x rate) + royalty, GST on those two for a GST sale, plus the transport charged to the party (no GST on it)
+const amountsAtRate = (sale, rate, mode = sale.pricingMode) => {
+  const material = saleQty(sale, mode) * rate;
   const royalty = sale.isRoyalty ? toNumber(sale.royaltyAmount) : 0;
   const gstAmount = sale.isGst ? round2((material + royalty) * toNumber(sale.gstRate) / 100) : 0;
   const transport = sale.transportMode && sale.transportMode !== "party" ? toNumber(sale.transportCharge) : 0;
-  return { rate, gstAmount, totalAmount: round2(material + royalty + gstAmount + transport) };
+  return { rate, pricingMode: mode, gstAmount, totalAmount: round2(material + royalty + gstAmount + transport) };
 };
 
 /**
@@ -744,6 +746,8 @@ const getRateEntries = async (req, res) => {
     return res.json(sales.map((sale) => ({
       ...sale,
       qty: saleQty(sale),
+      tons: toNumber(sale.netWeight) / 1000,
+      cft: toNumber(sale.cubicMeterQty),
       locked: returnOf.has(String(sale._id)) ? `Has return ${returnOf.get(String(sale._id))}` : "",
     })));
   } catch (error) {
@@ -752,8 +756,9 @@ const getRateEntries = async (req, res) => {
 };
 
 /**
- * POST /sales/bulk-rate { ids, rate } (owner): sets one rate on the picked sales and works out each total again.
- * The rate is per ton or per cft, so the picked sales must all be priced the same way.
+ * POST /sales/bulk-rate { ids, rate, pricingMode } (owner): sets one rate on the picked sales and works out each total again.
+ * pricingMode per_ton / per_cubic_meter: what the rate is per; each sale is billed that way from now on (a sale with
+ * no weight for per ton, or no cft for per cft, is skipped). Without it, the picked sales must all be priced the same way.
  * Money already received on a sale stays; it becomes cash / part paid / credit by the new total.
  */
 const bulkUpdateRate = async (req, res) => {
@@ -766,8 +771,9 @@ const bulkUpdateRate = async (req, res) => {
   try {
     const sales = await Sales.find({ _id: { $in: ids }, userId: req.userId });
     if (!sales.length) return res.status(404).json({ message: "Sales not found" });
+    const chosenMode = PRICING_MODES.includes(req.body?.pricingMode) ? req.body.pricingMode : null;
     const modes = new Set(sales.map((sale) => sale.pricingMode || "per_ton"));
-    if (modes.size > 1) return res.status(400).json({ message: "Pick sales of one kind only: per ton or per cft. The rate means a different thing for each." });
+    if (!chosenMode && modes.size > 1) return res.status(400).json({ message: "Pick sales of one kind only: per ton or per cft. The rate means a different thing for each." });
 
     const returned = await SaleReturn.find({ userId: req.userId, sale: { $in: sales.map((sale) => sale._id) } }).select("sale").lean();
     const hasReturn = new Set(returned.map((entry) => String(entry.sale)));
@@ -779,7 +785,12 @@ const bulkUpdateRate = async (req, res) => {
         skipped.push({ id: sale._id, invoiceNumber: sale.invoiceNumber, reason: "Has a sale return" });
         continue;
       }
-      const next = amountsAtRate(sale, rate);
+      const mode = chosenMode || sale.pricingMode || "per_ton";
+      if (saleQty(sale, mode) <= 0) {
+        skipped.push({ id: sale._id, invoiceNumber: sale.invoiceNumber, reason: mode === "per_cubic_meter" ? "No cft on the sale" : "No weight on the sale" });
+        continue;
+      }
+      const next = amountsAtRate(sale, rate, mode);
       const breakdown = getSalePaymentBreakdown(next.totalAmount, sale.paidAmount);
       Object.assign(sale, next, { paidAmount: breakdown.paidAmount, type: breakdown.type });
       await sale.save();
