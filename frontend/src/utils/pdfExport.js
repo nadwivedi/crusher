@@ -60,30 +60,9 @@ const drawLine = (doc, text, x, y, sizePt, bold) => {
   doc.addImage(image.dataUrl, 'PNG', x, middle - image.height / 2, image.width, image.height);
 };
 
-/**
- * Download rows as a printable A4 PDF table, landscape unless orientation is 'portrait'.
- * Takes the same columns, rows and totals as downloadExcel; a column with pdf: false is left out to fit the page.
- * title and the subtitle line (or lines) are printed above the table on the first page.
- */
-export const downloadPdf = async ({ fileName, title, subtitle, columns, rows, totals, orientation = 'landscape' }) => {
-  // Loaded only when someone exports, so it stays out of the app's first load
-  const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
-
+// One table of the PDF, its top at startY
+const drawTable = (doc, autoTable, { columns, rows, totals }, startY) => {
   const pdfColumns = columns.filter((column) => column.pdf !== false);
-  const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  drawLine(doc, title, 8, 12, 14, true);
-  const subtitleLines = [].concat(subtitle || []).filter(Boolean);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(90);
-  subtitleLines.forEach((line, index) => drawLine(doc, line, 8, 17.5 + index * 4.5, 9, false));
-  doc.setTextColor(0);
-
   const foot = totals
     ? [pdfColumns.map((column, index) => {
       const value = totals[column.key];
@@ -98,7 +77,7 @@ export const downloadPdf = async ({ fileName, title, subtitle, columns, rows, to
     foot,
     showHead: 'everyPage',
     showFoot: 'lastPage',
-    startY: 16 + subtitleLines.length * 4.5,
+    startY,
     margin: { top: 10, right: 8, bottom: 12, left: 8 },
     theme: 'grid',
     styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 1.2, textColor: 20, lineColor: 170, lineWidth: 0.1, overflow: 'linebreak', valign: 'middle' },
@@ -128,6 +107,50 @@ export const downloadPdf = async ({ fileName, title, subtitle, columns, rows, to
       const x = cell.styles.halign === 'right' ? cell.x + cell.width - cell.padding('right') - width : cell.x + cell.padding('left');
       doc.addImage(image.dataUrl, 'PNG', x, cell.y + (cell.height - height) / 2, width, height);
     }
+  });
+};
+
+/**
+ * Download rows as a printable A4 PDF table, landscape unless orientation is 'portrait'.
+ * Takes the same columns, rows and totals as downloadExcel; a column with pdf: false is left out to fit the page.
+ * title and the subtitle line (or lines) are printed above the table on the first page.
+ */
+export const downloadPdf = ({ columns, rows, totals, ...options }) => downloadPdfSections({ ...options, sections: [{ columns, rows, totals }] });
+
+/** The same PDF with several tables one below the other: sections [{ title, columns, rows, totals }], title optional. */
+export const downloadPdfSections = async ({ fileName, title, subtitle, sections, orientation = 'landscape' }) => {
+  // Loaded only when someone exports, so it stays out of the app's first load
+  const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+
+  const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  drawLine(doc, title, 8, 12, 14, true);
+  const subtitleLines = [].concat(subtitle || []).filter(Boolean);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(90);
+  subtitleLines.forEach((line, index) => drawLine(doc, line, 8, 17.5 + index * 4.5, 9, false));
+  doc.setTextColor(0);
+
+  let startY = 16 + subtitleLines.length * 4.5;
+  sections.forEach((section, index) => {
+    if (index > 0) startY = doc.lastAutoTable.finalY + 8;
+    if (section.title) {
+      // A heading stays on the page of its table's first rows
+      if (index > 0 && startY > pageHeight - 40) {
+        doc.addPage();
+        startY = 12;
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      drawLine(doc, section.title, 8, startY + 3, 10.5, true);
+      startY += 5.5;
+    }
+    drawTable(doc, autoTable, section, startY);
   });
 
   const pageCount = doc.getNumberOfPages();

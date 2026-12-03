@@ -81,4 +81,56 @@ const setOpeningBoulder = async (req, res) => {
   }
 };
 
-module.exports = { getBoulderStock, setOpeningBoulder };
+// Tons are summed per calendar month in India, whatever the server's own time zone
+const monthOf = (field) => ({ $dateToString: { format: "%Y-%m", date: `$${field}`, timezone: "Asia/Kolkata" } });
+
+// A day (yyyy-mm-dd) at a time of day in India; null when it is not valid
+const readDay = (value, time) => {
+  const text = String(value || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const date = new Date(`${text}T${time}+05:30`);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+/**
+ * GET /boulders/monthly-report?from&to (owner): per month, the boulder crushed (boulder entries and dump → hopper, as
+ * in the boulder stock) and the sales by material, all in kg. Sales without a weight cannot be counted in tons: how
+ * many there are and their cft are sent too.
+ */
+const getMonthlyReport = async (req, res) => {
+  try {
+    const from = readDay(req.query.from, "00:00:00.000");
+    const to = readDay(req.query.to, "23:59:59.999");
+    if (!from || !to || from > to) return res.status(400).json({ message: "Pick the from and to dates" });
+    const userId = new mongoose.Types.ObjectId(String(req.userId));
+    const range = { $gte: from, $lte: to };
+    const monthlyWeight = (Model, dateField, weightField, extra = {}) => Model.aggregate([
+      { $match: { userId, [dateField]: range, ...extra } },
+      { $group: { _id: monthOf(dateField), weight: { $sum: `$${weightField}` } } },
+      { $project: { _id: 0, month: "$_id", weight: 1 } },
+    ]);
+    const unweighed = { $lte: [{ $ifNull: ["$netWeight", 0] }, 0] };
+    const [boulders, fromDump, sales] = await Promise.all([
+      monthlyWeight(Boulder, "boulderDate", "netWeight"),
+      monthlyWeight(DumpMovement, "movementDate", "weight", { type: "to_hopper" }),
+      Sales.aggregate([
+        { $match: { userId, saleDate: range } },
+        {
+          $group: {
+            _id: { month: monthOf("saleDate"), material: { $toLower: { $trim: { input: { $ifNull: ["$stoneSize", "other"] } } } } },
+            weight: { $sum: "$netWeight" },
+            count: { $sum: 1 },
+            unweighedCount: { $sum: { $cond: [unweighed, 1, 0] } },
+            unweighedCft: { $sum: { $cond: [unweighed, "$cubicMeterQty", 0] } },
+          },
+        },
+        { $project: { _id: 0, month: "$_id.month", material: "$_id.material", weight: 1, count: 1, unweighedCount: 1, unweighedCft: 1 } },
+      ]),
+    ]);
+    return res.json({ boulders, fromDump, sales });
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to load the monthly report", error: error.message });
+  }
+};
+
+module.exports = { getMonthlyReport, getBoulderStock, setOpeningBoulder };

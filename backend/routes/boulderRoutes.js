@@ -6,7 +6,7 @@ const {
   editBoulder,
   deleteBoulder,
 } = require("../controllers/boulderController");
-const { getBoulderStock, setOpeningBoulder } = require("../controllers/boulderStockController");
+const { getMonthlyReport, getBoulderStock, setOpeningBoulder } = require("../controllers/boulderStockController");
 const auth = require("../middleware/auth");
 const { requireSection, ownerOnly, ownEntryOnly } = require("../middleware/staffAccess");
 const Boulder = require("../models/Boulder");
@@ -21,6 +21,8 @@ router.use(requireSection("boulder"));
 router.get("/", getAllBoulders);
 // The site's boulder stock (opening + boulder in − material sold) and its opening: the owner only
 router.get("/stock", ownerOnly, getBoulderStock);
+// Month wise production and material wise sales: the owner only, it has sales in it
+router.get("/monthly-report", ownerOnly, getMonthlyReport);
 router.put("/opening", ownerOnly, setOpeningBoulder);
 router.get("/:id", getBoulderById);
 router.post("/", checkPermission("add"), createBoulder);

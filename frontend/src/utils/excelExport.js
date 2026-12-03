@@ -24,17 +24,8 @@ const toCell = (column, value, style = {}) => {
   return { value: String(value), type: String, ...style };
 };
 
-/**
- * Download rows as an .xlsx file.
- * columns: [{ key, header, width, type: 'text' | 'number' | 'date', format, value: (row) => any }]
- * totals: { [column key]: value } for a bold last row; the first column reads "Total" unless given
- * titleLines: lines written above the table (the first in bold), e.g. the party and the period
- * A row with emphasis: true (a group heading or subtotal) is bold on a shaded background
- */
-export const downloadExcel = async ({ fileName, sheet, columns, rows, totals, titleLines = [] }) => {
-  // Loaded only when someone exports, so it stays out of the app's first load
-  const { default: writeExcelFile } = await import('write-excel-file/browser');
-
+// One sheet of the workbook; takes what downloadExcel takes
+const buildSheet = ({ sheet, columns, rows, totals, titleLines = [] }) => {
   const titleRows = titleLines.length > 0
     ? [...titleLines.map((line, index) => [{ value: line, type: String, ...(index === 0 ? { fontWeight: 'bold' } : {}) }]), [null]]
     : [];
@@ -51,13 +42,29 @@ export const downloadExcel = async ({ fileName, sheet, columns, rows, totals, ti
       return toCell(column, value, TOTAL_STYLE);
     }));
   }
-
-  await writeExcelFile(data, {
+  return {
+    data,
     sheet,
     columns: columns.map((column) => ({ width: column.width || 14 })),
     stickyRowsCount: titleRows.length + 1
-  }).toFile(fileName);
+  };
 };
+
+/** Download several tables as one .xlsx file, a sheet each. */
+export const downloadExcelSheets = async ({ fileName, sheets }) => {
+  // Loaded only when someone exports, so it stays out of the app's first load
+  const { default: writeExcelFile } = await import('write-excel-file/browser');
+  await writeExcelFile(sheets.map(buildSheet)).toFile(fileName);
+};
+
+/**
+ * Download rows as an .xlsx file.
+ * columns: [{ key, header, width, type: 'text' | 'number' | 'date', format, value: (row) => any }]
+ * totals: { [column key]: value } for a bold last row; the first column reads "Total" unless given
+ * titleLines: lines written above the table (the first in bold), e.g. the party and the period
+ * A row with emphasis: true (a group heading or subtotal) is bold on a shaded background
+ */
+export const downloadExcel = ({ fileName, ...table }) => downloadExcelSheets({ fileName, sheets: [table] });
 
 // "Sales 01 Apr 2026 to 20 Oct 2026.xlsx" (or .pdf)
 export const getExportFileName = (name, from, to, extension = 'xlsx') => (

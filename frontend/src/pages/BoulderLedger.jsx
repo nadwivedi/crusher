@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarDays, ClipboardList, Eye, FileSpreadsheet, FileText, Filter, Gauge, Inbox, IndianRupee, Mountain, Pencil, Plus, RefreshCw, Repeat,
+  CalendarDays, ClipboardList, Download, Eye, Filter, Gauge, Inbox, IndianRupee, Mountain, Pencil, Plus, RefreshCw, Repeat,
   Search, Trash2, Truck, X
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -12,10 +12,12 @@ import BoulderStockPanel from '../components/BoulderStockPanel';
 import StatCard from '../components/StatCard';
 import Segmented from '../components/Segmented';
 import BoulderEntry from './BoulderEntry/BoulderEntry';
-import CustomRangePopup, { formatRangeLabel, toLocalDateInput } from '../components/CustomRangePopup';
+import BoulderExportPopup from '../components/BoulderExportPopup';
+import { formatRangeLabel, toLocalDateInput } from '../components/CustomRangePopup';
 import MonthPickerPopup, { getMonthRange, formatMonthLabel } from '../components/MonthPickerPopup';
 import { downloadExcel, getExportFileName } from '../utils/excelExport';
 import { downloadPdf } from '../utils/pdfExport';
+import { exportBoulderMonthlyReport } from '../utils/boulderMonthlyReport';
 
 // The views of the data panel
 const TABS = [
@@ -188,8 +190,7 @@ export default function BoulderLedger() {
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   // The filter panel opens from the Filters button in the header
   const [showFilters, setShowFilters] = useState(false);
-  // 'excel' or 'pdf' while the export period popup is open
-  const [exportFormat, setExportFormat] = useState(null);
+  const [showExport, setShowExport] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(String(new Date().getMonth()));
   const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
@@ -199,14 +200,14 @@ export default function BoulderLedger() {
       // With an entry popup open, Esc closes the popup instead of leaving the page.
       // defaultPrevented covers the popup's own Esc handler, which has already closed it by the time this runs.
       if (event.defaultPrevented) return;
-      if (event.key === 'Escape' && !showMonthPicker && !exportFormat && !showAddEntry && !editingEntry) {
+      if (event.key === 'Escape' && !showMonthPicker && !showExport && !showAddEntry && !editingEntry) {
         navigate('/');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, showMonthPicker, exportFormat, showAddEntry, editingEntry]);
+  }, [navigate, showMonthPicker, showExport, showAddEntry, editingEntry]);
 
   useEffect(() => {
     loadBoulders();
@@ -427,12 +428,35 @@ export default function BoulderLedger() {
     }
   ];
 
-  // Every boulder entry of the chosen days (the vehicle, supplier and search filters are not applied), oldest first
   // The crusher's name heads a PDF export; staff export under their owner's name
   const companyName = String((user?.role === 'employee' ? user?.ownerName : user?.name) || '').trim();
 
+  const handleExport = ({ report, format, from, to }) => (
+    report === 'monthly' ? exportMonthly(format, from, to) : exportEntries(format, from, to)
+  );
+
+  // Month wise production and material wise sales
+  const exportMonthly = async (format, from, to) => {
+    setExporting(true);
+    try {
+      const report = await apiClient.get('/boulders/monthly-report', { params: { from, to } });
+      const done = await exportBoulderMonthlyReport({ report, from, to, format, user, companyName });
+      if (!done) {
+        toast.info('No boulder or sales in this period');
+        return;
+      }
+      setShowExport(false);
+      toast.success('Monthly report exported', { autoClose: 1200 });
+    } catch (err) {
+      toast.error(err.message || 'Could not export the monthly report');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  // Every boulder entry of the chosen days (the vehicle, supplier and search filters are not applied), oldest first.
   // The PDF leaves out the times, gross / tare and transport rate / place so the table fits an A4 page
-  const handleExport = async (fromDay, toDay) => {
+  const exportEntries = async (format, fromDay, toDay) => {
     const rows = boulders
       .filter((entry) => {
         const day = getEntryDayKey(entry);
@@ -493,7 +517,7 @@ export default function BoulderLedger() {
         transportAmount: sum((entry) => entry.transportAmount),
         blastingAmount: sum((entry) => (hasBlasting(entry) ? entry.blastingAmount : 0))
       };
-      if (exportFormat === 'pdf') {
+      if (format === 'pdf') {
         await downloadPdf({
           fileName: getExportFileName('Boulder', fromDay, toDay, 'pdf'),
           title: `${companyName ? `${companyName} - ` : ''}Boulder Ledger`,
@@ -505,7 +529,7 @@ export default function BoulderLedger() {
       } else {
         await downloadExcel({ fileName: getExportFileName('Boulder', fromDay, toDay), sheet: 'Boulder', columns, rows, totals });
       }
-      setExportFormat(null);
+      setShowExport(false);
       toast.success(`Exported ${entryCount(rows.length)}`, { autoClose: 1200 });
     } catch (err) {
       toast.error(err.message || 'Could not export boulder entries');
@@ -579,16 +603,14 @@ export default function BoulderLedger() {
         />
       )}
       {/* The export period starts as the period on screen; "All" starts at this month */}
-      {exportFormat && (
-        <CustomRangePopup
+      {showExport && (
+        <BoulderExportPopup
           from={fromDate || toLocalDateInput(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}
           to={toDate || toLocalDateInput(new Date())}
-          title={exportFormat === 'pdf' ? 'Export Boulder to PDF' : 'Export Boulder to Excel'}
-          subtitle="Every boulder entry between these dates goes in the file"
-          applyLabel={exporting ? 'Exporting...' : exportFormat === 'pdf' ? 'Export PDF' : 'Export Excel'}
+          canSeeMonthly={!isStaff(user)}
           busy={exporting}
-          onApply={handleExport}
-          onClose={() => !exporting && setExportFormat(null)}
+          onExport={handleExport}
+          onClose={() => !exporting && setShowExport(false)}
         />
       )}
       {editingEntry && <BoulderEntry editingEntry={editingEntry} onModalFinish={handleCloseEdit} />}
@@ -625,21 +647,13 @@ export default function BoulderLedger() {
           </button>
           <button
             type="button"
-            onClick={() => setExportFormat('excel')}
-            title="Export boulder entries of a period to Excel"
+            onClick={() => setShowExport(true)}
+            title="Export boulder entries or the monthly report to PDF or Excel"
+            aria-label="Export"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50"
           >
-            <FileSpreadsheet size={18} />
-            <span className="hidden sm:inline">Excel</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setExportFormat('pdf')}
-            title="Export boulder entries of a period to PDF, ready to print"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50"
-          >
-            <FileText size={18} />
-            <span className="hidden sm:inline">PDF</span>
+            <Download size={18} />
+            <span className="hidden sm:inline">Export</span>
           </button>
           <button type="button" className="btn-primary px-5 py-2.5 text-[15px] shadow-md shadow-primary-600/25" onClick={() => setShowAddEntry(true)}>
             <Plus size={20} /> Add Boulder
