@@ -828,6 +828,11 @@ export default function AddSalePopup({
             )}
           </div>
 
+          <div>
+            <label className="label" htmlFor="sale-notes-input">Notes</label>
+            <input id="sale-notes-input" className="input" type="text" name="notes" value={formData.notes || ''} onChange={handleInputChange} onKeyDown={handlePaidAmountEnterSubmit} maxLength={300} placeholder="Optional" autoComplete="off" />
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg bg-white/70 px-3 py-2 text-sm text-slate-600 ring-1 ring-inset ring-slate-200">
             <span className="font-semibold text-slate-800">{saleTypePreview || 'Credit'} sale</span>
             <span className="font-semibold">

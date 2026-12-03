@@ -145,7 +145,8 @@ export default function SaleDetailsPopup({ sale, view, accountName, onClose, onO
             title="Party"
             rows={[
               { label: 'Party', value: view.party !== '—' ? view.party : '' },
-              { label: 'Dispatch to', value: sale.dispatchLocation }
+              { label: 'Dispatch to', value: sale.dispatchLocation },
+              { label: 'Notes', value: sale.notes }
             ]}
           />
 

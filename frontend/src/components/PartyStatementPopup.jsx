@@ -19,7 +19,7 @@ const monthDays = (month, year) => {
 };
 
 // Pick a month, your own dates or the party's whole lifetime and download its statement as Excel or PDF.
-// onExport(format, from, to, { lifetime }) gets 'excel' or 'pdf' and yyyy-mm-dd days; for the lifetime,
+// onExport(format, from, to, { lifetime, withNotes }) gets 'excel' or 'pdf' and yyyy-mm-dd days; for the lifetime,
 // from is empty and the statement runs from the party's first entry to today, month by month.
 export default function PartyStatementPopup({ partyName, busy = false, onExport, onClose }) {
   const now = new Date();
@@ -28,6 +28,8 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
   const [month, setMonth] = useState(now.getMonth());
   // 'month', 'custom' or 'lifetime'
   const [mode, setMode] = useState('month');
+  // Notes are private unless asked for, so they start off every time
+  const [withNotes, setWithNotes] = useState(false);
   const custom = mode === 'custom';
   const lifetime = mode === 'lifetime';
   const [customFrom, setCustomFrom] = useState(() => monthDays(now.getMonth(), currentYear).from);
@@ -49,7 +51,7 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
   const range = lifetime ? { from: '', to: today } : custom ? { from: customFrom, to: customTo } : monthDays(month, year);
   const validRange = lifetime || Boolean(range.from && range.to && range.from <= range.to);
   const canExport = validRange && !busy;
-  const exportAs = (format) => onExport(format, range.from, range.to, { lifetime });
+  const exportAs = (format) => onExport(format, range.from, range.to, { lifetime, withNotes });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={() => !busy && onClose()}>
@@ -137,6 +139,10 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
           <p className="mb-3 text-sm font-semibold text-slate-600">
             {lifetime ? 'Lifetime · month-wise, up to today' : validRange ? formatRangeLabel(range.from, range.to) : 'Select both dates'}
           </p>
+          <label className="mb-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+            <input type="checkbox" className="h-4 w-4 accent-primary-600" checked={withNotes} disabled={busy} onChange={(e) => setWithNotes(e.target.checked)} />
+            <span className="text-sm font-semibold text-slate-700">Include notes</span>
+          </label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"

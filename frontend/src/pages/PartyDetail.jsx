@@ -683,7 +683,7 @@ export default function PartyDetail() {
   // The statement of one period: balance brought forward, the period's entries and the closing balance.
   // The lifetime statement (and any period longer than a month) is split month by month: a heading,
   // the month's entries and a total with the balance at the month end.
-  const handleExportStatement = async (format, fromDay, toDay, { lifetime = false } = {}) => {
+  const handleExportStatement = async (format, fromDay, toDay, { lifetime = false, withNotes = false } = {}) => {
     setExportingStatement(true);
     try {
       const statement = await apiClient.get('/reports/party-statement', {
@@ -744,6 +744,9 @@ export default function PartyDetail() {
         if (row.kind === 'monthTotal') return row[totalKey] || '';
         return gstOf(row) ? Number(gstOf(row)[entryKey] || 0) : '';
       };
+      // Notes only when asked for, on one line; the column is left out when no entry of the period has any
+      const noteOf = (row) => (row.kind === 'entry' ? String(row.row.note || '').replace(/\s+/g, ' ').trim() : '');
+      const hasNotes = withNotes && entryRows.some(noteOf);
       const describeRow = (row) => {
         if (row.kind === 'opening') return 'Opening Balance';
         if (row.kind === 'month') return row.label;
@@ -755,6 +758,7 @@ export default function PartyDetail() {
         { key: 'date', header: 'Date', type: 'date', width: 12, value: (row) => (row.kind === 'opening' ? row.date : row.kind === 'entry' ? row.row.date : '') },
         { key: 'voucher', header: 'Voucher No', width: 14, value: (row) => (row.kind !== 'entry' || row.row.refNumber === '-' ? '' : row.row.refNumber) },
         { key: 'particulars', header: 'Particulars', width: hasGst ? 40 : 48, value: describeRow },
+        ...(hasNotes ? [{ key: 'notes', header: 'Notes', width: 36, pdfWidth: 55, value: noteOf }] : []),
         ...(hasGst
           ? [
               { key: 'taxable', header: 'Taxable', type: 'number', format: '#,##0.00', width: 14, value: (row) => gstCell(row, 'taxableAmount', 'taxable') },
@@ -794,7 +798,8 @@ export default function PartyDetail() {
           columns,
           rows,
           totals,
-          orientation: 'portrait'
+          // The notes need the wider page
+          orientation: hasNotes ? 'landscape' : 'portrait'
         });
       } else {
         await downloadExcel({
@@ -807,7 +812,8 @@ export default function PartyDetail() {
         });
       }
       setShowStatement(false);
-      toast.success('Statement downloaded', { autoClose: 1200 });
+      if (withNotes && !hasNotes) toast.info('Statement downloaded. No entry in this period has notes');
+      else toast.success('Statement downloaded', { autoClose: 1200 });
     } catch (err) {
       toast.error(err.message || 'Could not export the statement');
     } finally {

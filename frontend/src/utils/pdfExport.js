@@ -49,6 +49,17 @@ const renderTextImage = (text, sizePt, bold) => {
   };
 };
 
+// Splits text into lines that fit widthMm when drawn by renderTextImage
+const wrapImageText = (text, sizePt, bold, widthMm) => {
+  const lines = [];
+  text.split(' ').forEach((word) => {
+    const longer = lines.length > 0 ? `${lines[lines.length - 1]} ${word}` : word;
+    if (lines.length > 0 && renderTextImage(longer, sizePt, bold).width <= widthMm) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  });
+  return lines;
+};
+
 // One line of heading text with its baseline at y
 const drawLine = (doc, text, x, y, sizePt, bold) => {
   if (!needsImage(text)) {
@@ -80,6 +91,8 @@ const drawTable = (doc, autoTable, { columns, rows, totals }, startY) => {
     startY,
     margin: { top: 10, right: 8, bottom: 12, left: 8 },
     theme: 'grid',
+    // A column with pdfWidth (mm) keeps that width
+    columnStyles: Object.fromEntries(pdfColumns.flatMap((column, index) => (column.pdfWidth ? [[index, { cellWidth: column.pdfWidth }]] : []))),
     styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 1.2, textColor: 20, lineColor: 170, lineWidth: 0.1, overflow: 'linebreak', valign: 'middle' },
     headStyles: { fillColor: HEADER_FILL, textColor: 20, fontStyle: 'bold' },
     footStyles: { fillColor: TOTAL_FILL, textColor: 20, fontStyle: 'bold' },
@@ -93,19 +106,26 @@ const drawTable = (doc, autoTable, { columns, rows, totals }, startY) => {
       if (pdfColumns[column.index]?.type === 'number' || pdfColumns[column.index]?.align === 'right') cell.styles.halign = 'right';
       const text = cell.text.join(' ');
       if (needsImage(text)) {
-        cell.imageText = text;
-        cell.text = [''];
+        const width = pdfColumns[column.index]?.pdfWidth;
+        cell.imageLines = width
+          ? wrapImageText(text, cell.styles.fontSize, cell.styles.fontStyle === 'bold', width - cell.padding('horizontal'))
+          : [text];
+        // Blank lines make the row tall enough; the images are a little taller than the font's own lines
+        cell.text = cell.imageLines.length > 1 ? Array(Math.ceil(cell.imageLines.length * 1.3)).fill(' ') : [''];
       }
     },
     didDrawCell: ({ cell }) => {
-      if (!cell.imageText) return;
-      const image = renderTextImage(cell.imageText, cell.styles.fontSize, cell.styles.fontStyle === 'bold');
-      // A long name is shrunk to fit its column
-      const scale = Math.min(1, (cell.width - cell.padding('horizontal')) / image.width);
-      const width = image.width * scale;
-      const height = image.height * scale;
-      const x = cell.styles.halign === 'right' ? cell.x + cell.width - cell.padding('right') - width : cell.x + cell.padding('left');
-      doc.addImage(image.dataUrl, 'PNG', x, cell.y + (cell.height - height) / 2, width, height);
+      if (!cell.imageLines) return;
+      const lineHeight = cell.height / cell.imageLines.length;
+      cell.imageLines.forEach((line, index) => {
+        const image = renderTextImage(line, cell.styles.fontSize, cell.styles.fontStyle === 'bold');
+        // A long name is shrunk to fit its column
+        const scale = Math.min(1, (cell.width - cell.padding('horizontal')) / image.width);
+        const width = image.width * scale;
+        const height = image.height * scale;
+        const x = cell.styles.halign === 'right' ? cell.x + cell.width - cell.padding('right') - width : cell.x + cell.padding('left');
+        doc.addImage(image.dataUrl, 'PNG', x, cell.y + lineHeight * index + (lineHeight - height) / 2, width, height);
+      });
     }
   });
 };

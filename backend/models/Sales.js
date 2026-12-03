@@ -226,6 +226,13 @@ const salesSchema = new mongoose.Schema(
       enum: ["manual", "weighbridge"],
       default: "manual",
     },
+    // Anything to remember about the sale; printed on the party statement when asked for
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
+    },
     slipImg: {
       type: String,
       trim: true,

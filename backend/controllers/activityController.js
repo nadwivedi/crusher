@@ -426,6 +426,7 @@ const getActivityEntry = async (req, res) => {
         field("Entry / exit time", [sale.entryTime, sale.exitTime].filter(Boolean).join(" → ")),
         field("Party", party),
         field("Dispatch to", sale.dispatchLocation),
+        field("Notes", sale.notes),
         field("Vehicle No", sale.vehicleNo),
         field("Driver", sale.driverName),
         field("Vehicle", OWNERSHIP_LABELS[sale.transportMode || "party"]),

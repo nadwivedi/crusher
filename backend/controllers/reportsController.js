@@ -265,7 +265,7 @@ const buildLedgerRowsForParty = ({ party, sales, purchases, receipts, payments, 
           entryCreatedAt: item.createdAt,
           refNumber: item.invoiceNumber || "-",
           itemSummary: buildSaleSummary(item),
-          note: "",
+          note: String(item.notes || "").trim(),
           method: item.vehicleNo || "-",
           quantity: item.pricingMode === "per_cubic_meter"
             ? toNumber(item.cubicMeterQty)
@@ -887,7 +887,7 @@ const getPartyLedgerEntryDetail = async (req, res) => {
         date: sale.saleDate || sale.createdAt,
         accountName: sale.partyId?.name || "-",
         linkedReference: sale.vehicleNo || "",
-        notes: "",
+        notes: String(sale.notes || "").trim(),
         fields: [
           { label: "Invoice Date", value: sale.saleDate || sale.createdAt },
           { label: "Sale Type", value: getSaleTypeLabel(sale.totalAmount, sale.paidAmount) },
