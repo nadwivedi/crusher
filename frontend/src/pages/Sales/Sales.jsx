@@ -36,7 +36,8 @@ const formatDateForInput = (value = new Date()) => {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
-  return date.toISOString().split('T')[0];
+  // The local calendar day: toISOString is in UTC, the day before for any time until 5:30 AM in India
+  return toLocalDateInput(date);
 };
 
 const formatTimeForInput = (value = new Date()) => {
