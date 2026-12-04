@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { CalendarCheck, CalendarClock, CheckCircle2, ChevronRight, CloudSun, Crown, Download, Languages, LogOut, MessageCircle, Moon, Pencil, Scale, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EmployeeManagement from '../components/EmployeeManagement';
+import FormPopup from '../components/FormPopup';
 import { getStoredTheme, setStoredTheme } from '../utils/theme';
 import { LANGUAGES } from '../i18n/language';
 import { hasFeatureAccess } from '../utils/featureAccess';
@@ -306,7 +307,11 @@ export default function Setting() {
     { label: 'Email', value: user?.email },
     { label: 'Phone', value: user?.mobile || user?.phone },
     { label: 'State', value: user?.state || user?.address?.state },
-    { label: 'District', value: user?.district }
+    { label: 'District', value: user?.district },
+    ...(user?.role !== 'employee' ? [
+      { label: 'GST Number', value: user?.gstin },
+      { label: 'Address', value: user?.businessAddress, wide: true }
+    ] : [])
   ];
 
   const handleLogout = () => {
@@ -350,19 +355,86 @@ export default function Setting() {
             <h2 className="truncate text-base font-bold text-slate-900">{displayName}</h2>
             {user?.role && <span className="badge-green capitalize">{user.role}</span>}
           </div>
+          {user?.role !== 'employee' && (
+            <button type="button" className="btn-secondary shrink-0" onClick={openProfileEdit}>
+              <Pencil size={16} /> Edit
+            </button>
+          )}
           <button type="button" className="btn-secondary shrink-0 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700" onClick={handleLogout}>
             <LogOut size={16} /> Logout
           </button>
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 md:grid-cols-4">
           {accountDetails.map((detail) => (
-            <div key={detail.label} className="min-w-0">
+            <div key={detail.label} className={`min-w-0 ${detail.wide ? 'col-span-2' : ''}`}>
               <dt className="text-xs font-medium text-slate-500">{detail.label}</dt>
-              <dd className="mt-0.5 truncate text-sm font-semibold text-slate-800" title={detail.value || undefined}>{detail.value || '-'}</dd>
+              <dd className={`mt-0.5 text-sm font-semibold text-slate-800 ${detail.wide ? 'whitespace-pre-line break-words' : 'truncate'}`} title={detail.value || undefined}>{detail.value || '-'}</dd>
             </div>
           ))}
         </dl>
       </section>
+
+      {/* Edit Profile popup (owner): company name, state, and the address / GSTIN printed on every sale invoice */}
+      {editingProfile && (
+        <FormPopup
+          title="Edit Profile"
+          subtitle="The name, address and GSTIN are printed on every sale invoice"
+          submitLabel={savingProfile ? 'Saving...' : 'Save'}
+          submitDisabled={savingProfile}
+          onSubmit={saveProfile}
+          onClose={() => { if (!savingProfile) setEditingProfile(false); }}
+        >
+          <div>
+            <label className="label" htmlFor="settings-company-name">Company Name <span className="text-rose-500">*</span></label>
+            <input
+              id="settings-company-name"
+              className="input"
+              value={profileForm.name}
+              onChange={setProfileField('name')}
+              maxLength={100}
+              placeholder="e.g. Shree Stone Crusher"
+              autoComplete="off"
+              autoFocus
+              required
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="settings-gstin">GST Number (optional)</label>
+            <input
+              id="settings-gstin"
+              className="input uppercase"
+              value={profileForm.gstin}
+              onChange={setProfileField('gstin')}
+              maxLength={15}
+              placeholder="22AAAAA0000A1Z5"
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="settings-state">State</label>
+            <input
+              id="settings-state"
+              className="input"
+              value={profileForm.state}
+              onChange={setProfileField('state')}
+              maxLength={60}
+              placeholder="e.g. Chhattisgarh"
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="settings-business-address">Address</label>
+            <textarea
+              id="settings-business-address"
+              className="input min-h-[64px]"
+              value={profileForm.businessAddress}
+              onChange={setProfileField('businessAddress')}
+              maxLength={300}
+              placeholder="Village, road, tehsil"
+            />
+          </div>
+        </FormPopup>
+      )}
 
       {/* Plan: set by the admin, shown to the owner */}
       {user?.role !== 'employee' && user?.plan && (() => {
@@ -568,99 +640,6 @@ export default function Setting() {
               {savingGstRate ? 'Saving...' : 'Save'}
             </button>
           </form>
-        </section>
-      )}
-
-      {/* Business profile: company name, state, and the address / GSTIN printed on every sale invoice */}
-      {user?.role !== 'employee' && (
-        <section className="card">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-slate-900">Business Profile</h2>
-              <p className="mt-0.5 text-xs text-slate-500">Your company name, state and address. The name, address and GSTIN are printed at the top of every sale invoice.</p>
-            </div>
-            {!editingProfile && (
-              <button type="button" className="btn-secondary shrink-0" onClick={openProfileEdit}>
-                <Pencil size={16} /> Edit Profile
-              </button>
-            )}
-          </div>
-
-          {editingProfile ? (
-            <form onSubmit={saveProfile} className="mt-3 space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="label" htmlFor="settings-company-name">Company Name <span className="text-rose-500">*</span></label>
-                  <input
-                    id="settings-company-name"
-                    className="input"
-                    value={profileForm.name}
-                    onChange={setProfileField('name')}
-                    maxLength={100}
-                    placeholder="e.g. Shree Stone Crusher"
-                    autoComplete="off"
-                    autoFocus
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="settings-state">State</label>
-                  <input
-                    id="settings-state"
-                    className="input"
-                    value={profileForm.state}
-                    onChange={setProfileField('state')}
-                    maxLength={60}
-                    placeholder="e.g. Chhattisgarh"
-                    autoComplete="off"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="label" htmlFor="settings-business-address">Address</label>
-                <textarea
-                  id="settings-business-address"
-                  className="input min-h-[64px]"
-                  value={profileForm.businessAddress}
-                  onChange={setProfileField('businessAddress')}
-                  maxLength={300}
-                  placeholder="Village, road, tehsil"
-                />
-              </div>
-              <div className="sm:w-56">
-                <label className="label" htmlFor="settings-gstin">GSTIN (optional)</label>
-                <input
-                  id="settings-gstin"
-                  className="input uppercase"
-                  value={profileForm.gstin}
-                  onChange={setProfileField('gstin')}
-                  maxLength={15}
-                  placeholder="22AAAAA0000A1Z5"
-                  autoComplete="off"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button type="button" className="btn-secondary" onClick={() => setEditingProfile(false)} disabled={savingProfile}>Cancel</button>
-                <button type="submit" className="btn-primary px-4" disabled={savingProfile}>
-                  {savingProfile ? 'Saving...' : 'Save Profile'}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
-              {[
-                { label: 'Company Name', value: savedProfile.name },
-                { label: 'State', value: savedProfile.state },
-                { label: 'Address', value: savedProfile.businessAddress },
-                { label: 'GSTIN', value: savedProfile.gstin }
-              ].map((detail) => (
-                <div key={detail.label} className="min-w-0">
-                  <dt className="text-xs font-medium text-slate-500">{detail.label}</dt>
-                  <dd className="mt-0.5 whitespace-pre-line break-words text-sm font-semibold text-slate-800">{detail.value || '-'}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </section>
       )}
 
