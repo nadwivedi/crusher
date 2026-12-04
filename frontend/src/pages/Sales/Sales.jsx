@@ -457,9 +457,14 @@ function SalesFilterMenu({ rangeOptions, range, onRangeChange, gst, onGstChange,
         title="Filter sales"
         aria-label="Filter sales"
         aria-expanded={open}
-        className={`icon-btn relative ${activeCount ? 'bg-primary-50 text-primary-700 ring-1 ring-primary-200' : ''}`}
+        className={`relative inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold shadow-sm transition ${
+          activeCount || open
+            ? 'border-primary-600 bg-primary-50 text-primary-700'
+            : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100'
+        }`}
       >
-        <Filter size={16} />
+        <Filter size={17} strokeWidth={2.25} />
+        <span>Filter</span>
         {activeCount > 0 && (
           <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-600 px-1 text-[10px] font-bold leading-none text-white">
             {activeCount}

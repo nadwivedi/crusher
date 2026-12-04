@@ -150,6 +150,7 @@ const SCREENS = {
   'Next': 'अगला',
   'Previous': 'पिछला',
   'Search': 'खोजें',
+  'Filter': 'फ़िल्टर',
   'Filters': 'फ़िल्टर',
   'Apply': 'लागू करें',
   'Apply Filters': 'फ़िल्टर लागू करें',
