@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarCheck, CalendarClock, CheckCircle2, ChevronRight, CloudSun, Crown, Download, Languages, LogOut, MessageCircle, Moon, Scale, Sun } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CheckCircle2, ChevronRight, CloudSun, Crown, Download, Languages, LogOut, MessageCircle, Moon, Pencil, Scale, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EmployeeManagement from '../components/EmployeeManagement';
 import { getStoredTheme, setStoredTheme } from '../utils/theme';
@@ -177,33 +177,50 @@ export default function Setting() {
     }
   };
 
-  // Address and GSTIN printed on every sale invoice, under the crusher name
-  const savedBusinessAddress = String(user?.businessAddress || '');
-  const savedGstin = String(user?.gstin || '');
-  const [businessAddressInput, setBusinessAddressInput] = useState(savedBusinessAddress);
-  const [gstinInput, setGstinInput] = useState(savedGstin);
-  const [savingInvoiceDetails, setSavingInvoiceDetails] = useState(false);
-  useEffect(() => {
-    setBusinessAddressInput(savedBusinessAddress);
-    setGstinInput(savedGstin);
-  }, [savedBusinessAddress, savedGstin]);
-  const invoiceDetailsChanged = businessAddressInput.trim() !== savedBusinessAddress || gstinInput.trim().toUpperCase() !== savedGstin;
-  const saveInvoiceDetails = async (event) => {
+  // Business profile (owner): company name, state, and the address and GSTIN printed on every sale invoice
+  const savedProfile = {
+    name: String(user?.name || ''),
+    state: String(user?.state || ''),
+    businessAddress: String(user?.businessAddress || ''),
+    gstin: String(user?.gstin || '')
+  };
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState(savedProfile);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const openProfileEdit = () => {
+    setProfileForm(savedProfile);
+    setEditingProfile(true);
+  };
+  const setProfileField = (field) => (event) => {
+    const { value } = event.target;
+    setProfileForm((current) => ({ ...current, [field]: field === 'gstin' ? value.toUpperCase() : value }));
+  };
+  const saveProfile = async (event) => {
     event.preventDefault();
-    const gstin = gstinInput.trim().toUpperCase();
-    if (gstin && !/^[0-9A-Z]{15}$/.test(gstin)) {
+    if (savingProfile) return;
+    const payload = {
+      name: profileForm.name.trim(),
+      state: profileForm.state.trim(),
+      businessAddress: profileForm.businessAddress.trim(),
+      gstin: profileForm.gstin.trim().toUpperCase()
+    };
+    if (!payload.name) {
+      toast.error('Company name is required');
+      return;
+    }
+    if (payload.gstin && !/^[0-9A-Z]{15}$/.test(payload.gstin)) {
       toast.error('GSTIN must be 15 letters / digits');
       return;
     }
-    if (!invoiceDetailsChanged || savingInvoiceDetails) return;
-    setSavingInvoiceDetails(true);
+    setSavingProfile(true);
     try {
-      await updateUserSettings({ businessAddress: businessAddressInput.trim(), gstin });
-      toast.success('Invoice details saved');
+      await updateUserSettings(payload);
+      toast.success('Profile saved');
+      setEditingProfile(false);
     } catch (error) {
-      toast.error(error?.message || 'Could not save the invoice details');
+      toast.error(error?.message || 'Could not save the profile');
     } finally {
-      setSavingInvoiceDetails(false);
+      setSavingProfile(false);
     }
   };
 
@@ -554,40 +571,96 @@ export default function Setting() {
         </section>
       )}
 
-      {/* Invoice details: printed at the top of every sale invoice */}
+      {/* Business profile: company name, state, and the address / GSTIN printed on every sale invoice */}
       {user?.role !== 'employee' && (
         <section className="card">
-          <h2 className="text-sm font-bold text-slate-900">Invoice Details</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Printed at the top of every sale invoice, under your crusher name, mobile and email.</p>
-          <form onSubmit={saveInvoiceDetails} className="mt-3 space-y-3">
-            <div>
-              <label className="label" htmlFor="settings-business-address">Crusher Address</label>
-              <textarea
-                id="settings-business-address"
-                className="input min-h-[64px]"
-                value={businessAddressInput}
-                onChange={(event) => setBusinessAddressInput(event.target.value)}
-                maxLength={300}
-                placeholder="Village, road, tehsil"
-              />
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-slate-900">Business Profile</h2>
+              <p className="mt-0.5 text-xs text-slate-500">Your company name, state and address. The name, address and GSTIN are printed at the top of every sale invoice.</p>
             </div>
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="w-56">
+            {!editingProfile && (
+              <button type="button" className="btn-secondary shrink-0" onClick={openProfileEdit}>
+                <Pencil size={16} /> Edit Profile
+              </button>
+            )}
+          </div>
+
+          {editingProfile ? (
+            <form onSubmit={saveProfile} className="mt-3 space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="settings-company-name">Company Name <span className="text-rose-500">*</span></label>
+                  <input
+                    id="settings-company-name"
+                    className="input"
+                    value={profileForm.name}
+                    onChange={setProfileField('name')}
+                    maxLength={100}
+                    placeholder="e.g. Shree Stone Crusher"
+                    autoComplete="off"
+                    autoFocus
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label" htmlFor="settings-state">State</label>
+                  <input
+                    id="settings-state"
+                    className="input"
+                    value={profileForm.state}
+                    onChange={setProfileField('state')}
+                    maxLength={60}
+                    placeholder="e.g. Chhattisgarh"
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="label" htmlFor="settings-business-address">Address</label>
+                <textarea
+                  id="settings-business-address"
+                  className="input min-h-[64px]"
+                  value={profileForm.businessAddress}
+                  onChange={setProfileField('businessAddress')}
+                  maxLength={300}
+                  placeholder="Village, road, tehsil"
+                />
+              </div>
+              <div className="sm:w-56">
                 <label className="label" htmlFor="settings-gstin">GSTIN (optional)</label>
                 <input
                   id="settings-gstin"
                   className="input uppercase"
-                  value={gstinInput}
-                  onChange={(event) => setGstinInput(event.target.value.toUpperCase())}
+                  value={profileForm.gstin}
+                  onChange={setProfileField('gstin')}
                   maxLength={15}
                   placeholder="22AAAAA0000A1Z5"
+                  autoComplete="off"
                 />
               </div>
-              <button type="submit" className="btn-primary px-4" disabled={savingInvoiceDetails || !invoiceDetailsChanged}>
-                {savingInvoiceDetails ? 'Saving...' : 'Save'}
-              </button>
-            </div>
-          </form>
+              <div className="flex justify-end gap-2">
+                <button type="button" className="btn-secondary" onClick={() => setEditingProfile(false)} disabled={savingProfile}>Cancel</button>
+                <button type="submit" className="btn-primary px-4" disabled={savingProfile}>
+                  {savingProfile ? 'Saving...' : 'Save Profile'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
+              {[
+                { label: 'Company Name', value: savedProfile.name },
+                { label: 'State', value: savedProfile.state },
+                { label: 'Address', value: savedProfile.businessAddress },
+                { label: 'GSTIN', value: savedProfile.gstin }
+              ].map((detail) => (
+                <div key={detail.label} className="min-w-0">
+                  <dt className="text-xs font-medium text-slate-500">{detail.label}</dt>
+                  <dd className="mt-0.5 whitespace-pre-line break-words text-sm font-semibold text-slate-800">{detail.value || '-'}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </section>
       )}
 

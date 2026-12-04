@@ -493,6 +493,22 @@ module.exports = {
         }
         user.gstRate = Math.round(gstRate * 100) / 100;
       }
+      // Profile: the company (crusher) name and state, owner only
+      if (req.body?.name !== undefined || req.body?.state !== undefined) {
+        if (req.employee) {
+          return res.status(403).json({ success: false, message: "Only the owner can change the profile" });
+        }
+        if (req.body?.name !== undefined) {
+          const name = String(req.body.name || "").trim().slice(0, 100);
+          if (!name) {
+            return res.status(400).json({ success: false, message: "Company name is required" });
+          }
+          user.name = name;
+        }
+        if (req.body?.state !== undefined) {
+          user.state = String(req.body.state || "").trim().slice(0, 60);
+        }
+      }
       // Crusher address and GSTIN printed on sale invoices
       if (req.body?.businessAddress !== undefined || req.body?.gstin !== undefined) {
         if (req.employee) {
