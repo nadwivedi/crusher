@@ -11,8 +11,8 @@ const TYPE_OPTIONS = [
 ];
 
 const OPENING_BALANCE_OPTIONS = [
-  { value: 'receivable', label: 'Receivable', hint: 'The party has to pay you this amount.', activeClass: 'border-emerald-600 bg-emerald-600 text-white' },
-  { value: 'payable', label: 'Payable', hint: 'You have to pay the party this amount.', activeClass: 'border-rose-600 bg-rose-600 text-white' }
+  { value: 'receivable', label: 'Receivable', hint: 'The party has to pay you this amount.' },
+  { value: 'payable', label: 'Payable', hint: 'You have to pay the party this amount.' }
 ];
 
 const INACTIVE_OPTION_CLASS = 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100';
@@ -190,22 +190,20 @@ function PartyForm({ editingId, loading, formData, error, handleCloseForm, handl
               aria-label="Opening balance"
             />
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:col-span-3">
-            {OPENING_BALANCE_OPTIONS.map((option) => {
-              const active = hasOpeningBalance && formData.openingBalanceType === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => setField('openingBalanceType', option.value)}
-                  aria-pressed={active}
-                  disabled={!hasOpeningBalance}
-                  className={`rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:border-slate-200 disabled:bg-white/60 disabled:text-slate-400 ${active ? option.activeClass : INACTIVE_OPTION_CLASS}`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+          <div className="sm:col-span-3">
+            <select
+              id="party-opening-balance-type"
+              className={`input font-semibold disabled:bg-white/60 disabled:text-slate-400 ${hasOpeningBalance ? (formData.openingBalanceType === 'payable' ? 'text-rose-700' : 'text-emerald-700') : ''}`}
+              name="openingBalanceType"
+              value={formData.openingBalanceType || 'receivable'}
+              onChange={handleChange}
+              disabled={!hasOpeningBalance}
+              aria-label="Opening balance type"
+            >
+              {OPENING_BALANCE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
           </div>
         </div>
       </FormSection>
