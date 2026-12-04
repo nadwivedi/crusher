@@ -196,6 +196,7 @@ export default function SaleInvoice() {
             {party?.address && <p className="text-xs text-slate-700">{party.address}</p>}
             {partyPlace && <p className="text-xs text-slate-700">{partyPlace}</p>}
             {party?.mobile && <p className="text-xs text-slate-700">Mobile: {party.mobile}</p>}
+            {party?.gstin && <p className="text-xs font-bold text-slate-700">GSTIN: {party.gstin}</p>}
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 p-3 text-xs">
             {details.map((row) => (

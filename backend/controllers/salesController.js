@@ -536,7 +536,7 @@ const getSaleInvoice = async (req, res) => {
     }
 
     const [party, seller] = await Promise.all([
-      Party.findOne({ _id: sale.partyId, userId: req.userId }).select("name mobile email address state pincode").lean(),
+      Party.findOne({ _id: sale.partyId, userId: req.userId }).select("name mobile email address gstin state pincode").lean(),
       User.findById(req.userId).select("name mobile email state district businessAddress gstin").lean(),
     ]);
 
@@ -548,6 +548,7 @@ const getSaleInvoice = async (req, res) => {
             mobile: party.mobile || "",
             email: party.email || "",
             address: party.address || "",
+            gstin: party.gstin || "",
             state: party.state || "",
             pincode: party.pincode || "",
           }

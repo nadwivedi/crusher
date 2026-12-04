@@ -134,6 +134,23 @@ function PartyForm({ editingId, loading, formData, error, handleCloseForm, handl
           </div>
         </div>
 
+        {!isCashParty && (
+          <div>
+            <label className="label" htmlFor="party-gstin-input">GST Number <span className="text-xs font-normal text-slate-400">(optional)</span></label>
+            <input
+              id="party-gstin-input"
+              className="input uppercase"
+              type="text"
+              name="gstin"
+              value={formData.gstin ?? ''}
+              onChange={handleChange}
+              maxLength={15}
+              placeholder="e.g. 22AAAAA0000A1Z5"
+              autoComplete="off"
+            />
+          </div>
+        )}
+
         <div>
           <label className="label" htmlFor="party-address-input">Address <span className="text-xs font-normal text-slate-400">(optional)</span></label>
           <textarea

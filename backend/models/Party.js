@@ -37,6 +37,13 @@ const partySchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    // GST number (GSTIN), optional; shown on the party's invoices
+    gstin: {
+      type: String,
+      default: "",
+      trim: true,
+      uppercase: true,
+    },
     state: {
       type: String,
       default: "",
