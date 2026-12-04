@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Pencil, Search, Trash2, Wallet, ChevronRight, Users } from 'lucide-react';
+import { BookOpen, Pencil, Search, Trash2, Wallet, ChevronRight, Users } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../../utils/api';
-import { canDeleteEntries, canEditEntry } from '../../utils/staffAccess';
+import { canDeleteEntries, canEditEntry, isStaff } from '../../utils/staffAccess';
 import { useAuth } from '../../context/AuthContext';
 import AddPartyPopup from './component/AddPartyPopup';
 import { getSupplierRatesPayload } from '../../utils/transport';
@@ -87,6 +87,24 @@ const resolveOpeningBalanceType = (party) => {
   return balance >= 0 ? 'receivable' : 'payable';
 };
 
+const formatAmount = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+/** A party's balance now: green when it has to pay you, red when you have to pay it */
+function BalanceTag({ balance, compact = false }) {
+  if (balance === undefined) return <span className="text-slate-400">-</span>;
+  const amount = Math.round(Number(balance) * 100) / 100;
+  if (!amount) return <span className="text-xs font-bold text-slate-400">Settled</span>;
+  const receivable = amount > 0;
+  return (
+    <span className={`inline-flex flex-col ${compact ? 'items-end' : 'items-start'}`}>
+      <span className={`text-sm font-black ${receivable ? 'text-emerald-700' : 'text-rose-700'}`}>{formatAmount(Math.abs(amount))}</span>
+      <span className={`text-[10px] font-bold uppercase tracking-wider ${receivable ? 'text-emerald-600' : 'text-rose-600'}`}>
+        {receivable ? 'Party will pay you' : 'You have to pay'}
+      </span>
+    </span>
+  );
+}
+
 export default function Party() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -98,6 +116,9 @@ export default function Party() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  // Party id -> balance now (+ the party has to pay you, - you have to pay it); owner only
+  const [balances, setBalances] = useState({});
+  const showBalances = !isStaff(user);
 
   useEffect(() => {
     fetchParties();
@@ -120,8 +141,12 @@ export default function Party() {
   const fetchParties = async () => {
     try {
       setLoading(true);
-      const response = await apiClient.get('/parties');
+      const [response, outstanding] = await Promise.all([
+        apiClient.get('/parties'),
+        showBalances ? apiClient.get('/reports/outstanding').catch(() => null) : null
+      ]);
       setParties(Array.isArray(response) ? response : []);
+      setBalances(Object.fromEntries((outstanding?.partyOutstanding || []).map((row) => [String(row.partyId), Number(row.netBalance || 0)])));
       setError('');
     } catch (err) {
       setError(err.message || 'Error fetching parties');
@@ -185,6 +210,22 @@ export default function Party() {
       toast.error(err.message || 'Could not delete this party', { autoClose: 6000 });
     }
   };
+
+  const ledgerButton = (item) => (
+    <button
+      type="button"
+      title="Open ledger"
+      aria-label={`Open ledger of ${item.name}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        handleOpenPartyLedger(item);
+      }}
+      className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700 shadow-sm transition-all hover:border-indigo-400 hover:bg-indigo-100"
+    >
+      <BookOpen className="h-4 w-4" />
+      Ledger
+    </button>
+  );
 
   const deleteButton = (item, size = 'h-9 w-9') => (canDeleteEntries(user) && !isDefaultCash(item) ? (
     <button
@@ -407,6 +448,7 @@ export default function Party() {
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
+                          {ledgerButton(item)}
                           {canEditEntry(user, item) && (
                             <button
                               type="button"
@@ -428,6 +470,12 @@ export default function Party() {
                           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Mobile</span>
                           <span className="text-sm font-black text-slate-700">{item.mobile || '-'}</span>
                         </div>
+                        {showBalances && (
+                          <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Balance</span>
+                            <BalanceTag balance={balances[String(item._id)]} compact />
+                          </div>
+                        )}
                       </div>
 
                       {/* Action Hint */}
@@ -445,6 +493,7 @@ export default function Party() {
                         <th className="px-6 py-4 font-bold uppercase tracking-wider rounded-tl-2xl">Party Name</th>
                         <th className="px-6 py-4 font-bold uppercase tracking-wider">Type</th>
                         <th className="px-6 py-4 font-bold uppercase tracking-wider">Mobile</th>
+                        {showBalances && <th className="px-6 py-4 font-bold uppercase tracking-wider">Current Balance</th>}
                         <th className="px-6 py-4 font-bold uppercase tracking-wider text-center rounded-tr-2xl">Actions</th>
                       </tr>
                     </thead>
@@ -462,8 +511,14 @@ export default function Party() {
                             </span>
                           </td>
                           <td className="px-6 py-4 font-bold text-slate-600">{item.mobile || '-'}</td>
+                          {showBalances && (
+                            <td className="px-6 py-3">
+                              <BalanceTag balance={balances[String(item._id)]} />
+                            </td>
+                          )}
                           <td className="px-6 py-4">
                             <div className="flex items-center justify-center gap-1.5">
+                              {ledgerButton(item)}
                               {canEditEntry(user, item) && (
                                 <button
                                   type="button"
