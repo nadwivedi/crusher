@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarCheck, CalendarClock, CheckCircle2, ChevronRight, CloudSun, Crown, Download, Languages, LogOut, MessageCircle, Moon, Pencil, Scale, Sun } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, SlidersHorizontal, CloudSun, Crown, Download, Languages, LogOut, MessageCircle, Moon, Pencil, Scale, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EmployeeManagement from '../components/EmployeeManagement';
 import FormPopup from '../components/FormPopup';
@@ -98,6 +98,8 @@ export default function Setting() {
   const { installable, install } = usePwaInstall();
   const [installed, setInstalled] = useState(isAppInstalled);
   const [showInstallSteps, setShowInstallSteps] = useState(false);
+  // Additional Settings (default sale type, record both, own boulder): closed until opened
+  const [showAdditional, setShowAdditional] = useState(false);
 
   const handleInstallApp = async () => {
     if (!installable) {
@@ -556,8 +558,27 @@ export default function Setting() {
         )}
       </section>
 
-      {/* Default sale type: the owner's choice for every new sale */}
+      {/* Additional Settings: closed by default, opened to show the default sale type, record both and own boulder */}
       {user?.role !== 'employee' && (
+        <section className="card">
+          <button
+            type="button"
+            onClick={() => setShowAdditional((open) => !open)}
+            aria-expanded={showAdditional}
+            className="flex w-full items-center gap-3 text-left"
+          >
+            <SlidersHorizontal size={16} className="shrink-0 text-slate-500" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-slate-900">Additional Settings</span>
+              <span className="block text-xs text-slate-500">Default sale type, record both cubic feet and weight, own boulder</span>
+            </span>
+            <ChevronDown size={18} className={`shrink-0 text-slate-400 transition-transform ${showAdditional ? 'rotate-180' : ''}`} />
+          </button>
+        </section>
+      )}
+
+      {/* Default sale type: the owner's choice for every new sale */}
+      {user?.role !== 'employee' && showAdditional && (
         <section className="card">
           <h2 className="text-sm font-bold text-slate-900">Default Sale Type</h2>
           <p className="mt-0.5 text-xs text-slate-500">A new sale starts with this. You can still change it on each sale.</p>
@@ -597,7 +618,7 @@ export default function Setting() {
       )}
 
       {/* Own boulder: new boulder entries start with supplier N/A */}
-      {user?.role !== 'employee' && (
+      {user?.role !== 'employee' && showAdditional && (
         <section className="card">
           <h2 className="text-sm font-bold text-slate-900">Boulder Entry</h2>
           <p className="mt-0.5 text-xs text-slate-500">How the supplier box of a new boulder entry starts.</p>

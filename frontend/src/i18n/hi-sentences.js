@@ -3,6 +3,8 @@ const SENTENCES = {
   // Settings and login
   'Your account, appearance, material rates and staff logins': 'आपका अकाउंट, दिखावट, माल के रेट और स्टाफ लॉगिन',
   'Your account, appearance, sale type, material rates and staff logins': 'आपका अकाउंट, दिखावट, बिक्री का प्रकार, माल के रेट और स्टाफ लॉगिन',
+  'Additional Settings': 'अतिरिक्त सेटिंग',
+  'Default sale type, record both cubic feet and weight, own boulder': 'बिक्री का डिफ़ॉल्ट प्रकार, घन फ़ुट और वज़न दोनों, अपना बोल्डर',
   'Default Sale Type': 'बिक्री का डिफ़ॉल्ट प्रकार',
   'A new sale starts with this. You can still change it on each sale.': 'नई बिक्री इसी से शुरू होगी। हर बिक्री में इसे बदल भी सकते हैं।',
   'By weight on the weighbridge': 'काँटे पर वज़न से',
