@@ -11,7 +11,7 @@ import BulkRatePopup from '../components/BulkRatePopup';
 import { isStaff } from '../utils/staffAccess';
 import { formatRangeLabel } from '../components/CustomRangePopup';
 import { downloadExcel, getExportFileName } from '../utils/excelExport';
-import { downloadPdf } from '../utils/pdfExport';
+import { createStatementPdf } from '../utils/partyStatementPdf';
 
 const toInputDate = (value) => {
   const date = value instanceof Date ? value : new Date(value);
@@ -680,11 +680,56 @@ export default function PartyDetail() {
     window.location.href = whatsappUrl;
   };
 
-  // The statement of one period: balance brought forward, the period's entries and the closing balance.
-  // The lifetime statement (and any period longer than a month) is split month by month: a heading,
-  // the month's entries and a total with the balance at the month end.
+  // Opens, downloads or shares a statement PDF. Sharing sends the file itself (WhatsApp, Gmail, ...) where the
+  // device can; elsewhere the PDF is downloaded and the party's WhatsApp chat opened to attach it.
+  const deliverStatementPdf = async (doc, { format, fileName, viewTab, partyName, closingBalance, companyName }) => {
+    if (format === 'view') {
+      const url = URL.createObjectURL(doc.output('blob'));
+      if (viewTab) viewTab.location.href = url;
+      else window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return 'view';
+    }
+    if (format !== 'share') {
+      doc.save(fileName);
+      return 'download';
+    }
+
+    const dues = Number(closingBalance || 0);
+    const text = [
+      `Dear ${partyName},`,
+      `Please find attached your account statement${companyName ? ` from ${companyName}` : ''}.`,
+      dues > 0 ? `Balance due: Rs ${formatPlainAmount(dues)}` : dues < 0 ? `Balance payable to you: Rs ${formatPlainAmount(-dues)}` : 'Your account is settled.',
+      dues > 0 ? 'Kindly clear the pending dues at the earliest.' : ''
+    ].filter(Boolean).join('\n');
+    const file = new File([doc.output('blob')], fileName, { type: 'application/pdf' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: fileName.replace(/\.pdf$/i, ''), text });
+        return 'shared';
+      } catch (shareError) {
+        if (shareError?.name === 'AbortError') return 'cancelled';
+        // Not allowed (the click was too long ago): fall through to download and WhatsApp
+      }
+    }
+
+    doc.save(fileName);
+    let mobile = String(party?.mobile || '').replace(/\D/g, '');
+    if (!mobile) return 'download';
+    if (mobile.length === 10) mobile = `91${mobile}`;
+    window.location.href = `whatsapp://send?phone=${mobile}&text=${encodeURIComponent(text)}`;
+    return 'whatsapp';
+  };
+
+  // The statement of one period, newest first like the ledger: the latest entry on top, the balance
+  // brought forward at the bottom and the closing balance under the table. The lifetime statement (and any
+  // period longer than a month) is split month by month, latest month first: a heading, the month's total
+  // with the balance at the month end, then its entries.
+  // format: 'excel', 'pdf' (download), 'view' (open the PDF in a new tab) or 'share' (send the PDF file).
   const handleExportStatement = async (format, fromDay, toDay, { lifetime = false, withNotes = false } = {}) => {
     setExportingStatement(true);
+    // The tab is opened now, while the click still counts, or the browser would block it
+    const viewTab = format === 'view' ? window.open('', '_blank') : null;
     try {
       const statement = await apiClient.get('/reports/party-statement', {
         params: { partyId: id, fromDate: lifetime ? LIFETIME_FROM : fromDay, toDate: toDay }
@@ -733,6 +778,17 @@ export default function PartyDetail() {
       });
       closeMonth();
 
+      // Newest first: months latest first, each with its heading and total above its entries
+      const opening = rows.shift();
+      const blocks = [];
+      rows.forEach((row) => {
+        if (row.kind === 'month') blocks.push({ head: row, total: null, entries: [] });
+        else if (row.kind === 'monthTotal') blocks[blocks.length - 1].total = row;
+        else if (blocks.length > 0) blocks[blocks.length - 1].entries.push(row);
+        else blocks.push({ head: null, total: null, entries: [row] });
+      });
+      rows.splice(0, rows.length, ...blocks.reverse().flatMap((block) => [block.head, block.total, ...block.entries.reverse()].filter(Boolean)), opening);
+
       const entryRows = rows.filter((row) => row.kind === 'entry');
       const sum = (key) => entryRows.reduce((total, row) => total + Number(row[key] || 0), 0);
       // A period with a GST sale gets Taxable and GST columns next to the debit
@@ -747,6 +803,9 @@ export default function PartyDetail() {
       // Notes only when asked for, on one line; the column is left out when no entry of the period has any
       const noteOf = (row) => (row.kind === 'entry' ? String(row.row.note || '').replace(/\s+/g, ' ').trim() : '');
       const hasNotes = withNotes && entryRows.some(noteOf);
+      // Where a sale's material was sent; the column is left out when no sale of the period has one
+      const locationOf = (row) => (row.kind === 'entry' ? String(row.row.dispatchLocation || '').trim() : '');
+      const hasLocation = entryRows.some(locationOf);
       const describeRow = (row) => {
         if (row.kind === 'opening') return 'Opening Balance';
         if (row.kind === 'month') return row.label;
@@ -755,22 +814,23 @@ export default function PartyDetail() {
       };
 
       const columns = [
-        { key: 'date', header: 'Date', type: 'date', width: 12, value: (row) => (row.kind === 'opening' ? row.date : row.kind === 'entry' ? row.row.date : '') },
-        { key: 'voucher', header: 'Voucher No', width: 14, value: (row) => (row.kind !== 'entry' || row.row.refNumber === '-' ? '' : row.row.refNumber) },
+        { key: 'date', header: 'Date', type: 'date', width: 12, pdfWidth: 17, value: (row) => (row.kind === 'opening' ? row.date : row.kind === 'entry' ? row.row.date : '') },
+        { key: 'voucher', header: 'Voucher No', width: 14, pdfWidth: 21, value: (row) => (row.kind !== 'entry' || row.row.refNumber === '-' ? '' : row.row.refNumber) },
         { key: 'particulars', header: 'Particulars', width: hasGst ? 40 : 48, value: describeRow },
+        ...(hasLocation ? [{ key: 'location', header: 'Dispatch Location', width: 22, pdfWidth: 27, value: locationOf }] : []),
         ...(hasNotes ? [{ key: 'notes', header: 'Notes', width: 36, pdfWidth: 55, value: noteOf }] : []),
         ...(hasGst
           ? [
-              { key: 'taxable', header: 'Taxable', type: 'number', format: '#,##0.00', width: 14, value: (row) => gstCell(row, 'taxableAmount', 'taxable') },
-              { key: 'gst', header: 'GST', type: 'number', format: '#,##0.00', width: 12, value: (row) => gstCell(row, 'gstAmount', 'gst') }
+              { key: 'taxable', header: 'Taxable', type: 'number', format: '#,##0.00', width: 14, pdfWidth: 20, value: (row) => gstCell(row, 'taxableAmount', 'taxable') },
+              { key: 'gst', header: 'GST', type: 'number', format: '#,##0.00', width: 12, pdfWidth: 16, value: (row) => gstCell(row, 'gstAmount', 'gst') }
             ]
           : []),
-        { key: 'debit', header: 'Debit', type: 'number', format: '#,##0.00', width: 14, value: (row) => row.debit || '' },
-        { key: 'credit', header: 'Credit', type: 'number', format: '#,##0.00', width: 14, value: (row) => row.credit || '' },
-        { key: 'balance', header: 'Balance', width: 18, align: 'right', value: (row) => (row.kind === 'month' ? '' : formatStatementBalance(row.balance)) }
+        { key: 'debit', header: 'Debit', type: 'number', format: '#,##0.00', width: 14, pdfWidth: 21, value: (row) => row.debit || '' },
+        { key: 'credit', header: 'Credit', type: 'number', format: '#,##0.00', width: 14, pdfWidth: 21, value: (row) => row.credit || '' },
+        { key: 'balance', header: 'Balance', width: 18, pdfWidth: 25, align: 'right', value: (row) => (row.kind === 'month' ? '' : formatStatementBalance(row.balance)) }
       ];
       const totals = {
-        date: 'Closing Balance',
+        date: 'Total / Closing Balance',
         ...(hasGst ? { taxable: gstSum('taxableAmount'), gst: gstSum('gstAmount') } : {}),
         debit: sum('debit'),
         credit: sum('credit'),
@@ -790,17 +850,28 @@ export default function PartyDetail() {
       ].filter(Boolean);
       const baseName = `${partyName.replace(/[\\/:*?"<>|]/g, '-')} ${lifetime ? 'Lifetime ' : ''}Statement`;
 
-      if (format === 'pdf') {
-        await downloadPdf({
-          fileName: getExportFileName(baseName, periodFrom, toDay, 'pdf'),
-          title: companyName || titleLines[0],
-          subtitle: companyName ? titleLines : titleLines.slice(1),
+      if (format !== 'excel') {
+        const business = statement?.business || {};
+        const fileName = getExportFileName(baseName, periodFrom, toDay, 'pdf');
+        const doc = await createStatementPdf({
+          business: { ...business, name: business.name || companyName },
+          party: { ...(statement?.party || {}), name: partyName },
+          periodLabel: lifetime
+            ? `Lifetime (${formatRangeLabel(periodFrom, toDay)})`
+            : `${formatRangeLabel(fromDay, toDay)}${monthWise ? ', month-wise' : ''}`,
           columns,
           rows,
           totals,
-          // The notes need the wider page
-          orientation: hasNotes ? 'landscape' : 'portrait'
+          // The PDF turns landscape by itself when the columns need the room
+          summary: { opening: openingBalance, debit: totals.debit, credit: totals.credit, closing: closingBalance }
         });
+        const done = await deliverStatementPdf(doc, { format, fileName, viewTab, partyName, closingBalance, companyName });
+        setShowStatement(false);
+        if (done === 'view') toast.success('Statement opened', { autoClose: 1200 });
+        else if (done === 'shared') toast.success('Statement shared', { autoClose: 1200 });
+        else if (done === 'whatsapp') toast.info('Statement downloaded. Attach it in the WhatsApp chat that opened');
+        else if (done !== 'cancelled') toast.success('Statement downloaded', { autoClose: 1200 });
+        return;
       } else {
         await downloadExcel({
           fileName: getExportFileName(baseName, periodFrom, toDay),
@@ -815,6 +886,7 @@ export default function PartyDetail() {
       if (withNotes && !hasNotes) toast.info('Statement downloaded. No entry in this period has notes');
       else toast.success('Statement downloaded', { autoClose: 1200 });
     } catch (err) {
+      viewTab?.close();
       toast.error(err.message || 'Could not export the statement');
     } finally {
       setExportingStatement(false);

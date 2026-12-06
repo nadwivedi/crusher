@@ -16,6 +16,7 @@ const SaleReturn = require("../models/SaleReturn");
 const Stock = require("../models/Stock");
 const StockAdjustment = require("../models/StockAdjustment");
 const Transport = require("../models/Transport");
+const User = require("../models/User");
 const Vehicle = require("../models/Vehicle");
 const MeterReading = require("../models/MeterReading");
 const { ensureDieselStock, usedForOf } = require("../utils/diesel");
@@ -261,6 +262,8 @@ const buildLedgerRowsForParty = ({ party, sales, purchases, receipts, payments, 
           partyId: party._id,
           partyName: party.name || "-",
           vehicleNo: item.vehicleNo || "-",
+          // Where the material was sent, printed on the party statement
+          dispatchLocation: String(item.dispatchLocation || "").trim(),
           date: item.saleDate || item.createdAt,
           entryCreatedAt: item.createdAt,
           refNumber: item.invoiceNumber || "-",
@@ -828,8 +831,17 @@ const getPartyStatement = async (req, res) => {
     });
 
     const party = parties[0];
+    // The crusher's own details head the statement
+    const owner = await User.findById(req.userId).select("name mobile businessAddress gstin state").lean();
     return res.json({
-      party: { _id: party._id, name: party.name, mobile: party.mobile, address: party.address, type: party.type },
+      business: {
+        name: owner?.name || "",
+        mobile: owner?.mobile || "",
+        address: owner?.businessAddress || "",
+        gstin: owner?.gstin || "",
+        state: owner?.state || "",
+      },
+      party: { _id: party._id, name: party.name, mobile: party.mobile, address: party.address, gstin: party.gstin, type: party.type },
       fromDate,
       toDate,
       openingBalance,

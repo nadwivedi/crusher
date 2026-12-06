@@ -28,9 +28,9 @@ const toText = (column, value) => {
 
 // The PDF's built-in font has only Latin letters, so Hindi (or any other script) would print as junk.
 // Such text is drawn by the browser, which shapes it properly, and placed in the PDF as a sharp image.
-const needsImage = (text) => /[^ -ÿ]/.test(text);
+export const needsImage = (text) => /[^ -ÿ]/.test(text);
 
-const renderTextImage = (text, sizePt, bold) => {
+export const renderTextImage = (text, sizePt, bold, color = '#141414') => {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   const fontPx = sizePt * PX_PER_PT;
@@ -39,7 +39,7 @@ const renderTextImage = (text, sizePt, bold) => {
   canvas.width = Math.ceil(context.measureText(text).width) + 2;
   canvas.height = Math.ceil(fontPx * 1.5);
   context.font = font;
-  context.fillStyle = '#141414';
+  context.fillStyle = color;
   context.textBaseline = 'middle';
   context.fillText(text, 1, canvas.height / 2);
   return {
@@ -50,7 +50,7 @@ const renderTextImage = (text, sizePt, bold) => {
 };
 
 // Splits text into lines that fit widthMm when drawn by renderTextImage
-const wrapImageText = (text, sizePt, bold, widthMm) => {
+export const wrapImageText = (text, sizePt, bold, widthMm) => {
   const lines = [];
   text.split(' ').forEach((word) => {
     const longer = lines.length > 0 ? `${lines[lines.length - 1]} ${word}` : word;
@@ -61,14 +61,16 @@ const wrapImageText = (text, sizePt, bold, widthMm) => {
 };
 
 // One line of heading text with its baseline at y
-const drawLine = (doc, text, x, y, sizePt, bold) => {
+// (align 'right' puts its end at x; color is for the browser-drawn text, the PDF's own text keeps doc's colour)
+export const drawLine = (doc, text, x, y, sizePt, bold, { align = 'left', color } = {}) => {
   if (!needsImage(text)) {
-    doc.text(text, x, y);
+    doc.text(text, x, y, { align });
     return;
   }
-  const image = renderTextImage(text, sizePt, bold);
+  const image = renderTextImage(text, sizePt, bold, color);
   const middle = y - sizePt * MM_PER_PT * 0.35;
-  doc.addImage(image.dataUrl, 'PNG', x, middle - image.height / 2, image.width, image.height);
+  const left = align === 'right' ? x - image.width : x;
+  doc.addImage(image.dataUrl, 'PNG', left, middle - image.height / 2, image.width, image.height);
 };
 
 // One table of the PDF, its top at startY

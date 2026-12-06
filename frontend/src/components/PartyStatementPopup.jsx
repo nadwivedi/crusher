@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileSpreadsheet, FileText, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, FileSpreadsheet, FileText, Share2, X } from 'lucide-react';
 import { formatRangeLabel, toLocalDateInput } from './CustomRangePopup';
 import { MONTH_NAMES, getMonthRange } from './MonthPickerPopup';
 
@@ -19,7 +19,7 @@ const monthDays = (month, year) => {
 };
 
 // Pick a month, your own dates or the party's whole lifetime and download its statement as Excel or PDF.
-// onExport(format, from, to, { lifetime, withNotes }) gets 'excel' or 'pdf' and yyyy-mm-dd days; for the lifetime,
+// onExport(format, from, to, { lifetime, withNotes }) gets 'excel', 'pdf' (download), 'view' or 'share' and yyyy-mm-dd days; for the lifetime,
 // from is empty and the statement runs from the party's first entry to today, month by month.
 export default function PartyStatementPopup({ partyName, busy = false, onExport, onClose }) {
   const now = new Date();
@@ -158,9 +158,27 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
               onClick={() => exportAs('pdf')}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <FileText size={16} /> {busy ? 'Exporting...' : 'PDF'}
+              <FileText size={16} /> {busy ? 'Exporting...' : 'Download PDF'}
+            </button>
+            <button
+              type="button"
+              disabled={!canExport}
+              onClick={() => exportAs('view')}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Eye size={16} /> View PDF
+            </button>
+            <button
+              type="button"
+              disabled={!canExport}
+              onClick={() => exportAs('share')}
+              title="Send the PDF on WhatsApp or any app"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#20bd5a] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Share2 size={16} /> Share PDF
             </button>
           </div>
+          <p className="mt-2 text-xs text-slate-500">Newest entries on top. Share PDF sends the file on WhatsApp or any app; on a computer it downloads the PDF and opens the party's WhatsApp chat.</p>
         </div>
       </div>
     </div>
