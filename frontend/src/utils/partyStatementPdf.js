@@ -306,16 +306,34 @@ const cellValue = (column, row) => {
   return toCellText(column, value);
 };
 
-// How wide each column must be for its longest text; the particulars take what is left
+// How wide each column must be for its longest text, the particulars too (its longest line)
 const measureColumns = (measure, { columns, rows, totals }) => {
   const fixed = {};
+  let particularsNeed = 0;
   const textWidth = (text, size, bold) => {
     measure.setFont('helvetica', bold ? 'bold' : 'normal');
     measure.setFontSize(size);
     return measure.getTextWidth(String(text || ''));
   };
   columns.forEach((column) => {
-    if (column.key === 'particulars') return;
+    if (column.key === 'particulars') {
+      rows.forEach((row) => {
+        if (row.kind === 'month' || row.heading) return;
+        const lines = column.rich?.(row);
+        if (lines) {
+          lines.forEach((line) => {
+            const parts = line.parts.filter((part) => part.text);
+            const size = RICH_SIZES[line.size] || BODY_PT;
+            const width = parts.reduce((sum, part) => sum + partWidth(measure, part, size), 0) + RICH_GAP * Math.max(0, parts.length - 1);
+            particularsNeed = Math.max(particularsNeed, width);
+          });
+        } else {
+          particularsNeed = Math.max(particularsNeed, textWidth(cellValue(column, row), BODY_PT, true));
+        }
+      });
+      particularsNeed += PAD_X * 2 + 0.6;
+      return;
+    }
     const headerWidth = Math.max(...String(column.header).split(' ').map((word) => textWidth(word, HEAD_PT, true)));
     let width = headerWidth;
     rows.forEach((row) => {
@@ -341,13 +359,26 @@ const measureColumns = (measure, { columns, rows, totals }) => {
     if (column.key === 'notes') width = Math.min(width, 52);
     fixed[column.key] = width;
   });
-  return fixed;
+  return { fixed, particularsNeed };
+};
+
+// The final widths on the page. The particulars get what their longest line needs (or what is left, and
+// wrap); any room past that is shared equally by all the columns, so the gaps between them stay even
+// instead of one wide empty gap after the particulars.
+const fitWidths = (columns, { fixed, particularsNeed }, usable) => {
+  const fixedTotal = Object.values(fixed).reduce((sum, width) => sum + width, 0);
+  const rest = usable - fixedTotal;
+  const widths = { ...fixed };
+  const hasParticulars = columns.some((column) => column.key === 'particulars');
+  if (hasParticulars) widths.particulars = Math.min(Math.max(rest, 30), particularsNeed);
+  const spare = usable - Object.values(widths).reduce((sum, width) => sum + width, 0);
+  if (spare > 0) columns.forEach((column) => { widths[column.key] += spare / columns.length; });
+  return widths;
 };
 
 const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) => {
   const usable = doc.internal.pageSize.getWidth() - MARGIN * 2;
-  const fixedTotal = Object.values(widths).reduce((sum, width) => sum + width, 0);
-  const widthOf = (column) => widths[column.key] ?? Math.max(usable - fixedTotal, 30);
+  const widthOf = (column) => widths[column.key] ?? 30;
   const firstAmount = columns.findIndex(numberLike);
   const labelSpan = firstAmount > 0 ? firstAmount : 1;
   const balanceIndex = columns.findIndex((column) => column.key === 'balance');
@@ -544,8 +575,8 @@ export const createStatementPdf = async ({ business = {}, party = {}, periodLabe
   const { pdfColumns, pdfRows } = shapeForPdf(columns.filter((column) => column.pdf !== false), rows);
 
   const measure = new jsPDF({ unit: 'mm', format: 'a4' });
-  const widths = measureColumns(measure, { columns: pdfColumns, rows: pdfRows, totals });
-  const needed = Object.values(widths).reduce((sum, width) => sum + width, 0) + MIN_PARTICULARS;
+  const measured = measureColumns(measure, { columns: pdfColumns, rows: pdfRows, totals });
+  const needed = Object.values(measured.fixed).reduce((sum, width) => sum + width, 0) + Math.min(measured.particularsNeed, MIN_PARTICULARS);
   const orientation = needed > measure.internal.pageSize.getWidth() - MARGIN * 2 ? 'landscape' : 'portrait';
 
   const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
@@ -556,6 +587,7 @@ export const createStatementPdf = async ({ business = {}, party = {}, periodLabe
   let y = drawLetterhead(doc, { business, periodLabel, generatedOn, pageWidth });
   y = drawPartyStrip(doc, { party, startY: y + 3.5, pageWidth });
   y = drawSummary(doc, { summary, startY: y + 2.5, pageWidth });
+  const widths = fitWidths(pdfColumns, measured, pageWidth - MARGIN * 2);
   const tableEnd = drawEntries(doc, autoTable, { columns: pdfColumns, rows: pdfRows, totals, widths, startY: y + 3.5 });
   drawClosing(doc, tableEnd, { summary, pageWidth, pageHeight });
   drawPageFooters(doc, { business, party, pageWidth, pageHeight });
