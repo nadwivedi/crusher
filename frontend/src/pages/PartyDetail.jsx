@@ -182,20 +182,25 @@ const formatTons = (kg) => `${(Number(kg || 0) / 1000).toLocaleString('en-IN', {
 
 const SALE_TONES = { 'Cash Sale': 'green', 'Credit Sale': 'amber', 'Partial Sale': 'blue' };
 
-// The particulars of a statement entry, line by line, for the PDF:
-//   Credit Sale  20MM  [GST] [Royalty]
-//   120 cft @ Rs 200/cft  ·  CG04AB1234
-//   Bill Rs 24,000 · Paid Rs 10,000 · Due Rs 14,000      (small)
-//   Taxable Rs 22,857.14 + GST 5% Rs 1,142.86             (small)
-//   Royalty Rs 800 (No 1234)                              (small)
-// Each line is { size: 'main' | 'small', parts: [{ text, tone, bold }] }.
+// The vehicle of a statement entry; the statement shows it in its own column with the dispatch location
+const statementVehicle = (row) => {
+  const vehicleNo = String(row?.vehicleNo || '').trim();
+  return vehicleNo && vehicleNo !== '-' ? vehicleNo : '';
+};
+
+// The particulars of a statement entry, line by line, for the PDF (the vehicle and location have their own column):
+//   Credit Sale  20MM  [GST 5%] [Royalty]
+//   120 cft @ Rs 200/cft                                         (bold)
+//   Paid Rs 10,000 · Due Rs 14,750                               (small; cash and partial sales only)
+//   Taxable Rs 22,857 + GST 5% Rs 1,143 · Royalty Rs 800 (No 12)  (small; GST or royalty sales only)
+// A credit sale's bill is its Debit, so it is not repeated. Each line is { size: 'main' | 'small', parts: [{ text, tone, bold, tag }] }.
 const statementParticulars = (row) => {
   const type = getEntryTypeLabel(row);
   if (row?.type !== 'sale') {
     const detail = [
       getLedgerMaterialType(row),
       formatLedgerQuantity(row),
-      getLedgerVehicleNumber(row),
+      statementVehicle(row) ? '' : getLedgerVehicleNumber(row),
       row?.type === 'receipt' || row?.type === 'payment' ? row.itemSummary : ''
     ].filter((part) => part && part !== '-' && part !== type).join('  ·  ');
     return [
@@ -222,33 +227,29 @@ const statementParticulars = (row) => {
     ? `${formatQuantity(quantity)} cft${weight > 0 ? ` (${formatTons(weight)})` : ''}`
     : quantity > 0 ? formatTons(quantity) : '';
   const rateText = Number(row.rate || 0) > 0 ? `@ ${formatRs(row.rate)}/${unit}` : '';
-  const vehicle = getLedgerVehicleNumber(row);
-  lines.push({
-    size: 'main',
-    parts: [
-      { text: [qtyText, rateText].filter(Boolean).join(' ') || '-', bold: true },
-      ...(vehicle !== '-' ? [{ text: vehicle, tone: 'muted' }] : [])
-    ]
-  });
+  lines.push({ size: 'main', parts: [{ text: [qtyText, rateText].filter(Boolean).join(' ') || '-', bold: true }] });
 
   const amount = Number(row.amount || 0);
   const paid = Number(row.paidAmount || 0);
-  const money = [`Bill ${formatRs(amount)}`];
-  if (paid > 0) money.push(`Paid ${formatRs(paid)}`);
-  if (paid > 0 && amount - paid > 0.005) money.push(`Due ${formatRs(amount - paid)}`);
-  lines.push({ size: 'small', parts: [{ text: money.join('  ·  '), tone: 'muted' }] });
+  if (paid > 0) {
+    const due = amount - paid;
+    const text = [`Bill ${formatRs(amount)}`, `Paid ${formatRs(paid)}`, due > 0.005 ? `Due ${formatRs(due)}` : ''].filter(Boolean).join('  ·  ');
+    lines.push({ size: 'small', parts: [{ text, tone: 'muted' }] });
+  }
 
+  const charges = [];
   if (isGstSale(row)) {
     const transport = Number(row.transportCharge || 0) > 0 ? ` + Transport ${formatRs(row.transportCharge)}` : '';
-    lines.push({ size: 'small', parts: [{ text: `Taxable ${formatRs(row.taxableAmount)} + GST ${formatGstRate(row.gstRate)} ${formatRs(row.gstAmount)}${transport}`, tone: 'blue' }] });
+    charges.push(`Taxable ${formatRs(row.taxableAmount)} + GST ${formatGstRate(row.gstRate)} ${formatRs(row.gstAmount)}${transport}`);
   }
   if (isRoyaltySale(row)) {
-    lines.push({ size: 'small', parts: [{ text: `Royalty ${formatRs(row.royaltyAmount)}${row.royaltyNo ? ` (No ${row.royaltyNo})` : ''}`, tone: 'violet' }] });
+    charges.push(`Royalty ${formatRs(row.royaltyAmount)}${row.royaltyNo ? ` (No ${row.royaltyNo})` : ''}`);
   }
+  if (charges.length > 0) lines.push({ size: 'small', parts: [{ text: charges.join('  ·  '), tone: isGstSale(row) ? 'blue' : 'violet' }] });
   return lines;
 };
 
-// The same particulars on one line, for Excel: "Credit Sale · 20MM · GST 5% · 120 cft @ Rs 200/cft · CG04AB1234 · Bill Rs 24,000 ..."
+// The same particulars on one line, for Excel: "Credit Sale · 20MM · GST 5% · 120 cft @ Rs 200/cft · Taxable ..."
 const describeStatementEntry = (row) => statementParticulars(row)
   .flatMap((line) => line.parts.map((part) => part.text))
   .filter((text) => text && text !== '-')
@@ -870,9 +871,21 @@ export default function PartyDetail() {
       // Notes only when asked for, on one line; the column is left out when no entry of the period has any
       const noteOf = (row) => (row.kind === 'entry' ? String(row.row.note || '').replace(/\s+/g, ' ').trim() : '');
       const hasNotes = withNotes && entryRows.some(noteOf);
-      // Where a sale's material was sent; the column is left out when no sale of the period has one
+      // The vehicle and where a sale's material was sent. The PDF shows them in one column, the vehicle on top
+      // and the location under it; Excel in two. A column is left out when no entry of the period has any.
       const locationOf = (row) => (row.kind === 'entry' ? String(row.row.dispatchLocation || '').trim() : '');
+      const vehicleOf = (row) => (row.kind === 'entry' ? statementVehicle(row.row) : '');
       const hasLocation = entryRows.some(locationOf);
+      const hasVehicle = entryRows.some(vehicleOf);
+      const vehicleLines = (row) => {
+        const vehicle = vehicleOf(row);
+        const location = locationOf(row);
+        if (!vehicle && !location) return null;
+        return [
+          ...(vehicle ? [{ size: 'main', parts: [{ text: vehicle, bold: true }] }] : []),
+          ...(location ? [{ size: 'small', parts: [{ text: location, tone: 'muted' }] }] : [])
+        ];
+      };
       const describeRow = (row) => {
         if (row.kind === 'opening') return 'Opening Balance';
         if (row.kind === 'month') return row.label;
@@ -884,12 +897,16 @@ export default function PartyDetail() {
         { key: 'date', header: 'Date', type: 'date', width: 12, pdfWidth: 17, value: (row) => (row.kind === 'opening' ? row.date : row.kind === 'entry' ? row.row.date : '') },
         { key: 'voucher', header: 'Voucher No', width: 14, pdfWidth: 21, value: (row) => (row.kind !== 'entry' || row.row.refNumber === '-' ? '' : row.row.refNumber) },
         { key: 'particulars', header: 'Particulars', width: hasGst ? 40 : 48, value: describeRow, rich: (row) => (row.kind === 'entry' ? statementParticulars(row.row) : null) },
-        ...(hasLocation ? [{ key: 'location', header: 'Dispatch Location', width: 22, pdfWidth: 27, value: locationOf }] : []),
+        ...(hasVehicle ? [{ key: 'vehicle', header: 'Vehicle No', width: 14, pdf: false, value: vehicleOf }] : []),
+        ...(hasLocation ? [{ key: 'location', header: 'Dispatch Location', width: 22, pdf: false, value: locationOf }] : []),
+        ...(hasVehicle || hasLocation
+          ? [{ key: 'vehicleLocation', header: hasVehicle && hasLocation ? 'Vehicle / Location' : hasVehicle ? 'Vehicle' : 'Location', excel: false, maxPdfWidth: 32, value: () => '', rich: vehicleLines }]
+          : []),
         ...(hasNotes ? [{ key: 'notes', header: 'Notes', width: 36, pdfWidth: 55, value: noteOf }] : []),
         ...(hasGst
           ? [
-              { key: 'taxable', header: 'Taxable', type: 'number', format: '#,##0.00', width: 14, pdfWidth: 20, value: (row) => gstCell(row, 'taxableAmount', 'taxable') },
-              { key: 'gst', header: 'GST', type: 'number', format: '#,##0.00', width: 12, pdfWidth: 16, value: (row) => gstCell(row, 'gstAmount', 'gst') }
+              { key: 'taxable', header: 'Taxable', type: 'number', format: '#,##0.00', width: 14, pdf: false, value: (row) => gstCell(row, 'taxableAmount', 'taxable') },
+              { key: 'gst', header: 'GST', type: 'number', format: '#,##0.00', width: 12, pdf: false, value: (row) => gstCell(row, 'gstAmount', 'gst') }
             ]
           : []),
         { key: 'debit', header: 'Debit', type: 'number', format: '#,##0.00', width: 14, pdfWidth: 21, value: (row) => row.debit || '' },
@@ -944,7 +961,7 @@ export default function PartyDetail() {
           fileName: getExportFileName(baseName, periodFrom, toDay),
           sheet: 'Statement',
           titleLines: companyName ? [companyName, ...titleLines] : titleLines,
-          columns,
+          columns: columns.filter((column) => column.excel !== false),
           rows,
           totals
         });

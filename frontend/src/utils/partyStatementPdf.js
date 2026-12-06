@@ -316,6 +316,13 @@ const measureColumns = (measure, { columns, rows, totals }) => {
     let width = headerWidth;
     rows.forEach((row) => {
       if ((row.kind === 'month' || row.heading) && !numberLike(column)) return;
+      // A column drawn line by line (vehicle on top, location under it) is as wide as its longest line
+      if (column.rich) {
+        (column.rich(row) || []).forEach((line) => line.parts.forEach((part) => {
+          width = Math.max(width, textWidth(part.text, RICH_SIZES[line.size] || BODY_PT, part.bold));
+        }));
+        return;
+      }
       const value = cellValue(column, row);
       if (column.stacked) width = Math.max(width, textWidth(value.date, BODY_PT, false), textWidth(value.sub, SMALL_PT, true));
       else width = Math.max(width, textWidth(value, BODY_PT, column.key === 'balance' || row.kind !== 'entry'));
@@ -325,7 +332,8 @@ const measureColumns = (measure, { columns, rows, totals }) => {
       width = Math.max(width, textWidth(typeof total === 'string' ? total : toCellText(column, total), FOOT_PT, true));
     }
     width += PAD_X * 2 + 0.6;
-    if (column.key === 'location') width = Math.min(Math.max(width, 16), 32);
+    // A long location wraps instead of widening its column
+    if (column.maxPdfWidth) width = Math.min(width, column.maxPdfWidth);
     if (column.key === 'notes') width = Math.min(width, 52);
     fixed[column.key] = width;
   });
@@ -414,7 +422,9 @@ const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) 
       if (rich) {
         const laid = layoutRich(doc, rich, widthOf(columns[column.index]) - cell.padding('horizontal'));
         cell.rich = laid.lines;
-        cell.text = Array(Math.max(1, Math.ceil(laid.height / (BODY_PT * PT_MM * 1.15) - 0.05))).fill(' ');
+        // Exactly as tall as its lines
+        cell.text = [' '];
+        cell.styles.minCellHeight = laid.height + cell.padding('vertical');
         return;
       }
       // Date on top, the invoice number in small grey under it; both drawn in didDrawCell
