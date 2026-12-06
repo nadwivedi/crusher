@@ -104,6 +104,70 @@ const PT_MM = 25.4 / 72;
 // The particulars get at least this much of the page; past it the statement turns landscape
 const MIN_PARTICULARS = 72;
 
+// Colours of the particulars: the text, and the light fill of a tag
+const TONES = {
+  ink: { text: INK, fill: [241, 245, 249] },
+  muted: { text: MUTED, fill: [241, 245, 249] },
+  green: { text: GREEN, fill: [220, 252, 231] },
+  amber: { text: [180, 83, 9], fill: [254, 243, 199] },
+  blue: { text: [29, 78, 216], fill: [219, 234, 254] },
+  violet: { text: [109, 40, 217], fill: [237, 233, 254] }
+};
+const RICH_SIZES = { main: BODY_PT, small: 6.6 };
+const RICH_GAP = 1.8;
+const TAG_PAD = 0.9;
+const lineStep = (sizePt) => sizePt * PT_MM * 1.22;
+
+const partWidth = (doc, part, sizePt) => {
+  if (needsImage(part.text)) return renderTextImage(part.text, sizePt, part.bold).width + (part.tag ? TAG_PAD * 2 : 0);
+  doc.setFont('helvetica', part.bold ? 'bold' : 'normal');
+  doc.setFontSize(sizePt);
+  return doc.getTextWidth(part.text) + (part.tag ? TAG_PAD * 2 : 0);
+};
+
+// Lays the particulars out for a column width: a line of one part wraps, a line of several shrinks to fit.
+// Gives back the lines to draw and their height.
+const layoutRich = (doc, lines, width) => {
+  const laid = [];
+  lines.forEach((line) => {
+    const parts = line.parts.filter((part) => part.text);
+    if (parts.length === 0) return;
+    let size = RICH_SIZES[line.size] || BODY_PT;
+    if (parts.length === 1 && !needsImage(parts[0].text)) {
+      doc.setFont('helvetica', parts[0].bold ? 'bold' : 'normal');
+      doc.setFontSize(size);
+      doc.splitTextToSize(parts[0].text, width).forEach((text) => laid.push({ size, parts: [{ ...parts[0], text }] }));
+      return;
+    }
+    const total = (pt) => parts.reduce((sum, part) => sum + partWidth(doc, part, pt), 0) + RICH_GAP * (parts.length - 1);
+    while (size > 5.5 && total(size) > width) size -= 0.3;
+    laid.push({ size, parts });
+  });
+  return { lines: laid, height: laid.reduce((sum, line) => sum + lineStep(line.size), 0) };
+};
+
+const drawRich = (doc, laid, x, top) => {
+  let y = top;
+  laid.forEach((line) => {
+    const baseline = y + line.size * PT_MM * 0.92;
+    let cx = x;
+    line.parts.forEach((part) => {
+      const tone = TONES[part.tone] || TONES.ink;
+      const width = partWidth(doc, part, line.size);
+      if (part.tag) {
+        doc.setFillColor(...tone.fill);
+        doc.roundedRect(cx, y + 0.05, width, line.size * PT_MM * 1.12, 0.8, 0.8, 'F');
+      }
+      doc.setFont('helvetica', part.bold ? 'bold' : 'normal');
+      doc.setFontSize(line.size);
+      doc.setTextColor(...tone.text);
+      drawLine(doc, part.text, cx + (part.tag ? TAG_PAD : 0), baseline, line.size, part.bold, { color: rgbCss(tone.text) });
+      cx += width + RICH_GAP;
+    });
+    y += lineStep(line.size);
+  });
+};
+
 const numberLike = (column) => column.type === 'number' || column.align === 'right';
 
 // The crusher's name and details on the left, the title and period on the right, in one slim band
@@ -345,6 +409,14 @@ const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) 
         if (/Dr$/.test(text)) cell.styles.textColor = GREEN;
         else if (/Cr$/.test(text)) cell.styles.textColor = RED;
       }
+      // A sale's particulars, line by line; drawn in didDrawCell
+      const rich = columns[column.index]?.rich?.(source);
+      if (rich) {
+        const laid = layoutRich(doc, rich, widthOf(columns[column.index]) - cell.padding('horizontal'));
+        cell.rich = laid.lines;
+        cell.text = Array(Math.max(1, Math.ceil(laid.height / (BODY_PT * PT_MM * 1.15) - 0.05))).fill(' ');
+        return;
+      }
       // Date on top, the invoice number in small grey under it; both drawn in didDrawCell
       if (columns[column.index]?.stacked && source?.kind !== 'month' && !source?.heading) {
         const value = cellValue(columns[column.index], source);
@@ -360,6 +432,10 @@ const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) 
       }
     },
     didDrawCell: ({ cell }) => {
+      if (cell.rich) {
+        drawRich(doc, cell.rich, cell.x + cell.padding('left'), cell.y + cell.padding('top'));
+        return;
+      }
       if (cell.stacked) {
         const x = cell.x + cell.padding('left');
         const top = cell.y + cell.padding('top');

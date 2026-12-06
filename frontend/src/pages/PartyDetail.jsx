@@ -176,16 +176,83 @@ const describeBalance = (value) => {
 
 const formatPlainAmount = (value) => Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// "Sale (CFT) (GST) · 20MM · 450 cft @ Rs 55.00/cft · CG04AB1234 · Taxable 24,750.00 + GST 5% 1,237.50"
-const describeStatementEntry = (row) => [
-  `${getEntryTypeLabel(row)}${isCftSale(row) ? ' (CFT)' : ''}${isGstSale(row) ? ' (GST)' : ''}`,
-  getLedgerMaterialType(row),
-  [formatLedgerQuantity(row), formatSaleRate(row, (value) => `Rs ${formatPlainAmount(value)}`)].filter((part) => part && part !== '-').join(' '),
-  getLedgerVehicleNumber(row),
-  isRoyaltySale(row) ? `Royalty ${formatPlainAmount(row.royaltyAmount)}${row.royaltyNo ? ` (No ${row.royaltyNo})` : ''}` : '',
-  isGstSale(row) ? `Taxable ${formatPlainAmount(row.taxableAmount)} + GST ${formatGstRate(row.gstRate)} ${formatPlainAmount(row.gstAmount)}${Number(row.transportCharge || 0) > 0 ? ` + Transport ${formatPlainAmount(row.transportCharge)}` : ''}` : '',
-  row.type === 'receipt' || row.type === 'payment' ? row.itemSummary : ''
-].filter((part) => part && part !== '-').join(' · ');
+// Rs 200 or Rs 1,150.50: no paise when there are none
+const formatRs = (value) => `Rs ${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const formatTons = (kg) => `${(Number(kg || 0) / 1000).toLocaleString('en-IN', { maximumFractionDigits: 3 })} ton`;
+
+const SALE_TONES = { 'Cash Sale': 'green', 'Credit Sale': 'amber', 'Partial Sale': 'blue' };
+
+// The particulars of a statement entry, line by line, for the PDF:
+//   Credit Sale  20MM  [GST] [Royalty]
+//   120 cft @ Rs 200/cft  ·  CG04AB1234
+//   Bill Rs 24,000 · Paid Rs 10,000 · Due Rs 14,000      (small)
+//   Taxable Rs 22,857.14 + GST 5% Rs 1,142.86             (small)
+//   Royalty Rs 800 (No 1234)                              (small)
+// Each line is { size: 'main' | 'small', parts: [{ text, tone, bold }] }.
+const statementParticulars = (row) => {
+  const type = getEntryTypeLabel(row);
+  if (row?.type !== 'sale') {
+    const detail = [
+      getLedgerMaterialType(row),
+      formatLedgerQuantity(row),
+      getLedgerVehicleNumber(row),
+      row?.type === 'receipt' || row?.type === 'payment' ? row.itemSummary : ''
+    ].filter((part) => part && part !== '-' && part !== type).join('  ·  ');
+    return [
+      { size: 'main', parts: [{ text: type, bold: true }] },
+      ...(detail ? [{ size: 'small', parts: [{ text: detail, tone: 'muted' }] }] : [])
+    ];
+  }
+
+  const lines = [];
+  lines.push({
+    size: 'main',
+    parts: [
+      { text: type, tone: SALE_TONES[type] || 'ink', bold: true },
+      { text: getLedgerMaterialType(row), bold: true },
+      ...(isGstSale(row) ? [{ text: `GST ${formatGstRate(row.gstRate)}`, tone: 'blue', bold: true, tag: true }] : []),
+      ...(isRoyaltySale(row) ? [{ text: 'Royalty', tone: 'violet', bold: true, tag: true }] : [])
+    ]
+  });
+
+  const quantity = Number(row.quantity || 0);
+  const weight = Number(row.weight || 0);
+  const unit = isCftSale(row) ? 'cft' : 'ton';
+  const qtyText = isCftSale(row)
+    ? `${formatQuantity(quantity)} cft${weight > 0 ? ` (${formatTons(weight)})` : ''}`
+    : quantity > 0 ? formatTons(quantity) : '';
+  const rateText = Number(row.rate || 0) > 0 ? `@ ${formatRs(row.rate)}/${unit}` : '';
+  const vehicle = getLedgerVehicleNumber(row);
+  lines.push({
+    size: 'main',
+    parts: [
+      { text: [qtyText, rateText].filter(Boolean).join(' ') || '-', bold: true },
+      ...(vehicle !== '-' ? [{ text: vehicle, tone: 'muted' }] : [])
+    ]
+  });
+
+  const amount = Number(row.amount || 0);
+  const paid = Number(row.paidAmount || 0);
+  const money = [`Bill ${formatRs(amount)}`];
+  if (paid > 0) money.push(`Paid ${formatRs(paid)}`);
+  if (paid > 0 && amount - paid > 0.005) money.push(`Due ${formatRs(amount - paid)}`);
+  lines.push({ size: 'small', parts: [{ text: money.join('  ·  '), tone: 'muted' }] });
+
+  if (isGstSale(row)) {
+    const transport = Number(row.transportCharge || 0) > 0 ? ` + Transport ${formatRs(row.transportCharge)}` : '';
+    lines.push({ size: 'small', parts: [{ text: `Taxable ${formatRs(row.taxableAmount)} + GST ${formatGstRate(row.gstRate)} ${formatRs(row.gstAmount)}${transport}`, tone: 'blue' }] });
+  }
+  if (isRoyaltySale(row)) {
+    lines.push({ size: 'small', parts: [{ text: `Royalty ${formatRs(row.royaltyAmount)}${row.royaltyNo ? ` (No ${row.royaltyNo})` : ''}`, tone: 'violet' }] });
+  }
+  return lines;
+};
+
+// The same particulars on one line, for Excel: "Credit Sale · 20MM · GST 5% · 120 cft @ Rs 200/cft · CG04AB1234 · Bill Rs 24,000 ..."
+const describeStatementEntry = (row) => statementParticulars(row)
+  .flatMap((line) => line.parts.map((part) => part.text))
+  .filter((text) => text && text !== '-')
+  .join(' · ');
 
 // The lifetime statement asks the server for everything from a day before any entry
 const LIFETIME_FROM = '2000-01-01';
@@ -816,7 +883,7 @@ export default function PartyDetail() {
       const columns = [
         { key: 'date', header: 'Date', type: 'date', width: 12, pdfWidth: 17, value: (row) => (row.kind === 'opening' ? row.date : row.kind === 'entry' ? row.row.date : '') },
         { key: 'voucher', header: 'Voucher No', width: 14, pdfWidth: 21, value: (row) => (row.kind !== 'entry' || row.row.refNumber === '-' ? '' : row.row.refNumber) },
-        { key: 'particulars', header: 'Particulars', width: hasGst ? 40 : 48, value: describeRow },
+        { key: 'particulars', header: 'Particulars', width: hasGst ? 40 : 48, value: describeRow, rich: (row) => (row.kind === 'entry' ? statementParticulars(row.row) : null) },
         ...(hasLocation ? [{ key: 'location', header: 'Dispatch Location', width: 22, pdfWidth: 27, value: locationOf }] : []),
         ...(hasNotes ? [{ key: 'notes', header: 'Notes', width: 36, pdfWidth: 55, value: noteOf }] : []),
         ...(hasGst
