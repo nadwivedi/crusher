@@ -116,7 +116,13 @@ const TONES = {
 const RICH_SIZES = { main: BODY_PT, small: 6.6 };
 const RICH_GAP = 1.8;
 const TAG_PAD = 0.9;
-const lineStep = (sizePt) => sizePt * PT_MM * 1.22;
+// Every line of every column sits on one grid, so the lines of a row line up across its columns and the gaps
+// are even: the first baseline where the table puts its own text, then one fixed step per line, small or not.
+const BODY_MM = BODY_PT * PT_MM;
+const LINE_STEP = BODY_MM * 1.2;
+const baselineAt = (top, index) => top + BODY_MM * 0.85 + index * LINE_STEP;
+// The content height of n lines: a single line is exactly as tall as the table's own one-line cells
+const linesHeight = (count) => BODY_MM * 1.15 + Math.max(0, count - 1) * LINE_STEP;
 
 const partWidth = (doc, part, sizePt) => {
   if (needsImage(part.text)) return renderTextImage(part.text, sizePt, part.bold).width + (part.tag ? TAG_PAD * 2 : 0);
@@ -143,20 +149,19 @@ const layoutRich = (doc, lines, width) => {
     while (size > 5.5 && total(size) > width) size -= 0.3;
     laid.push({ size, parts });
   });
-  return { lines: laid, height: laid.reduce((sum, line) => sum + lineStep(line.size), 0) };
+  return { lines: laid, height: linesHeight(laid.length) };
 };
 
 const drawRich = (doc, laid, x, top) => {
-  let y = top;
-  laid.forEach((line) => {
-    const baseline = y + line.size * PT_MM * 0.92;
+  laid.forEach((line, index) => {
+    const baseline = baselineAt(top, index);
     let cx = x;
     line.parts.forEach((part) => {
       const tone = TONES[part.tone] || TONES.ink;
       const width = partWidth(doc, part, line.size);
       if (part.tag) {
         doc.setFillColor(...tone.fill);
-        doc.roundedRect(cx, y + 0.05, width, line.size * PT_MM * 1.12, 0.8, 0.8, 'F');
+        doc.roundedRect(cx, baseline - line.size * PT_MM * 0.82, width, line.size * PT_MM * 1.08, 0.8, 0.8, 'F');
       }
       doc.setFont('helvetica', part.bold ? 'bold' : 'normal');
       doc.setFontSize(line.size);
@@ -164,7 +169,6 @@ const drawRich = (doc, laid, x, top) => {
       drawLine(doc, part.text, cx + (part.tag ? TAG_PAD : 0), baseline, line.size, part.bold, { color: rgbCss(tone.text) });
       cx += width + RICH_GAP;
     });
-    y += lineStep(line.size);
   });
 };
 
@@ -431,7 +435,8 @@ const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) 
       if (columns[column.index]?.stacked && source?.kind !== 'month' && !source?.heading) {
         const value = cellValue(columns[column.index], source);
         cell.stacked = value;
-        cell.text = value.sub ? [' ', ' '] : [' '];
+        cell.text = [' '];
+        cell.styles.minCellHeight = linesHeight(value.sub ? 2 : 1) + cell.padding('vertical');
         return;
       }
       const text = cell.text.join(' ');
@@ -449,16 +454,15 @@ const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) 
       if (cell.stacked) {
         const x = cell.x + cell.padding('left');
         const top = cell.y + cell.padding('top');
-        const fontMm = BODY_PT * PT_MM;
         doc.setFont('helvetica', cell.styles.fontStyle === 'bold' ? 'bold' : 'normal');
         doc.setFontSize(BODY_PT);
         doc.setTextColor(...INK);
-        doc.text(cell.stacked.date, x, top + fontMm * 0.9);
+        doc.text(cell.stacked.date, x, baselineAt(top, 0));
         if (cell.stacked.sub) {
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(SMALL_PT);
           doc.setTextColor(...MUTED);
-          fitText(doc, cell.stacked.sub, x, top + fontMm * 2.0, SMALL_PT, true, cell.width - cell.padding('horizontal'), { color: rgbCss(MUTED) });
+          fitText(doc, cell.stacked.sub, x, baselineAt(top, 1), SMALL_PT, true, cell.width - cell.padding('horizontal'), { color: rgbCss(MUTED) });
         }
         return;
       }
