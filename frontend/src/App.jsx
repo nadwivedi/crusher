@@ -41,6 +41,7 @@ import ActivityCenter from './pages/ActivityCenter';
 import MeterReadings from './pages/MeterReadings';
 import MeterReadingPopup from './components/MeterReadingPopup';
 import ProfitLossReport from './pages/Reports/ProfitLossReport';
+import ProductionStock from './pages/Reports/ProductionStock';
 import Analytics from './pages/Analytics';
 import Setting from './pages/Setting';
 import WeighbridgeTest from './pages/WeighbridgeTest';
@@ -185,6 +186,7 @@ function App() {
           <Route path="/reports/expense-report" element={<StaffRoute section="expenses"><Expenses /></StaffRoute>} />
           <Route path="/reports/payment-report" element={<StaffRoute section="payments"><Payments /></StaffRoute>} />
           <Route path="/reports/profit-loss-report" element={<StaffRoute ownerOnly><ProfitLossReport /></StaffRoute>} />
+          <Route path="/reports/production-stock" element={<StaffRoute ownerOnly><ProductionStock /></StaffRoute>} />
 
           <Route path="/accounts" element={<StaffRoute ownerOnly><Accounts /></StaffRoute>} />
           <Route path="/accounts/:id" element={<StaffRoute ownerOnly><AccountLedger /></StaffRoute>} />

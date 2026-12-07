@@ -151,6 +151,18 @@ const userSchema = new mongoose.Schema(
       ],
       default: [],
     },
+    // The owner's estimate of what 100 ton of boulder gives: the % of each material (e.g. 20mm 30%). The rest of
+    // 100% is loss. Used by the Production vs Sales report to estimate the stock of each material.
+    productionShares: {
+      type: [
+        {
+          _id: false,
+          material: { type: String, trim: true, lowercase: true, maxlength: 40, required: true },
+          percent: { type: Number, default: 0, min: 0, max: 100 },
+        },
+      ],
+      default: [],
+    },
     // Boulder already lying on the dump when the account started using the app: the date it was counted
     // and its weight in kg. The dump stock starts from it.
     openingBoulderStock: {

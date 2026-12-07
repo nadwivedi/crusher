@@ -133,4 +133,79 @@ const getMonthlyReport = async (req, res) => {
   }
 };
 
-module.exports = { getMonthlyReport, getBoulderStock, setOpeningBoulder };
+// The owner's production split: [{ material (lower case), percent }], only the ones above 0
+const readShares = (user) => (Array.isArray(user?.productionShares) ? user.productionShares : [])
+  .map((item) => ({ material: String(item?.material || "").trim().toLowerCase(), percent: Math.max(0, toNumber(item?.percent)) }))
+  .filter((item) => item.material && item.percent > 0);
+
+/**
+ * GET /boulders/production-overview (owner): the lifetime estimate of each material's stock.
+ * Boulder in = the opening boulder + all boulder crushed since (boulder entries and dump → hopper), as in the
+ * boulder stock. Each material's estimated production is boulder in × its % (the owner's split); its sales since
+ * the opening, in kg, are taken off. Sales billed by volume without a weight cannot be counted in tons: how many
+ * and their cft are sent per material.
+ */
+const getProductionOverview = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("openingBoulder productionShares").lean();
+    const opening = readOpening(user);
+    const since = opening.weight > 0 && opening.date ? new Date(opening.date) : null;
+    const userId = new mongoose.Types.ObjectId(String(req.userId));
+    const unweighed = { $lte: [{ $ifNull: ["$netWeight", 0] }, 0] };
+    const [boulders, fromDump, sales] = await Promise.all([
+      sumFrom(Boulder, req.userId, "boulderDate", "netWeight", since),
+      sumFrom(DumpMovement, req.userId, "movementDate", "weight", since, { type: "to_hopper" }),
+      Sales.aggregate([
+        { $match: { userId, ...(since ? { saleDate: { $gte: since } } : {}) } },
+        {
+          $group: {
+            _id: { $toLower: { $trim: { input: { $ifNull: ["$stoneSize", "other"] } } } },
+            weight: { $sum: { $ifNull: ["$netWeight", 0] } },
+            count: { $sum: 1 },
+            unweighedCount: { $sum: { $cond: [unweighed, 1, 0] } },
+            unweighedCft: { $sum: { $cond: [unweighed, { $ifNull: ["$cubicMeterQty", 0] }, 0] } },
+          },
+        },
+        { $project: { _id: 0, material: "$_id", weight: 1, count: 1, unweighedCount: 1, unweighedCft: 1 } },
+      ]),
+    ]);
+    return res.json({
+      opening,
+      since,
+      crushedFromBoulder: boulders.weight,
+      crushedFromDump: fromDump.weight,
+      boulderIn: opening.weight + boulders.weight + fromDump.weight,
+      shares: readShares(user),
+      sales: sales.map((row) => ({ ...row, material: row.material || "other" })),
+    });
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to load the production overview", error: error.message });
+  }
+};
+
+/**
+ * PUT /boulders/production-shares { shares: [{ material, percent }] } (owner): what 100 ton of boulder gives,
+ * material by material. The %s add up to 100 at most; the rest is loss.
+ */
+const setProductionShares = async (req, res) => {
+  try {
+    const list = Array.isArray(req.body?.shares) ? req.body.shares : [];
+    const byMaterial = new Map();
+    list.forEach((item) => {
+      const material = String(item?.material || "").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40);
+      const percent = Math.round(toNumber(item?.percent) * 100) / 100;
+      if (!material) return;
+      if (percent < 0 || percent > 100) throw Object.assign(new Error("A % must be between 0 and 100"), { status: 400 });
+      if (percent > 0) byMaterial.set(material, percent);
+    });
+    const shares = [...byMaterial].map(([material, percent]) => ({ material, percent }));
+    const total = shares.reduce((sum, item) => sum + item.percent, 0);
+    if (total > 100.001) return res.status(400).json({ message: `The %s add up to ${Math.round(total * 100) / 100}%; keep them to 100% at most` });
+    await User.updateOne({ _id: req.userId }, { $set: { productionShares: shares } });
+    return res.json({ shares });
+  } catch (error) {
+    return res.status(error.status || 500).json({ message: error.message || "Failed to save the production split" });
+  }
+};
+
+module.exports = { getMonthlyReport, getBoulderStock, setOpeningBoulder, getProductionOverview, setProductionShares };

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Boxes, ChevronRight, FileBarChart, FileText, Fuel, Gauge, HandCoins, Mountain, Package, PackageMinus, ReceiptText, RefreshCw, Send, ShoppingCart, Users, Warehouse } from 'lucide-react';
+import { Boxes, ChevronRight, Factory, FileBarChart, FileText, Fuel, Gauge, HandCoins, Mountain, Package, PackageMinus, ReceiptText, RefreshCw, Send, ShoppingCart, Users, Warehouse } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { filterRestrictedItems } from '../utils/featureAccess';
 import { canUseSection, isStaff } from '../utils/staffAccess';
@@ -10,6 +10,7 @@ const REPORT_ITEMS = [
   { name: 'Party Ledger', path: '/reports/party-ledger', Icon: Users, ownerOnly: true },
   { name: 'Boulder Ledger', path: '/reports/boulder-ledger', Icon: Mountain, section: 'boulder' },
   { name: 'Dump Boulder Ledger', path: '/dump-boulder', Icon: Warehouse, section: 'boulder' },
+  { name: 'Production vs Sales', hint: 'Estimated stock of each material', path: '/reports/production-stock', Icon: Factory, ownerOnly: true },
   { name: 'Sales Report', path: '/reports/sales-report', Icon: FileText, section: 'sales' },
   { name: 'Purchase Report', path: '/reports/purchase-report', Icon: ShoppingCart, section: 'purchases' },
   { name: 'Money Received', hint: 'Receipts', path: '/reports/receipt-report', Icon: HandCoins, section: 'receipts' },
