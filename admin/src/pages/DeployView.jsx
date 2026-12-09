@@ -10,7 +10,7 @@ const TARGET_CARDS = [
   { key: 'all', icon: Rocket, title: 'Everything', hint: 'Pull, build app + admin + website, restart nginx and backend' },
   { key: 'frontend', icon: Smartphone, title: 'App (frontend)', hint: 'Pull, build app.crusherbook.com, restart nginx' },
   { key: 'admin', icon: LayoutDashboard, title: 'Admin panel', hint: 'Pull, build this admin panel, restart nginx' },
-  { key: 'webpage', icon: Globe, title: 'Website', hint: 'Pull, build crusherbook.com, restart nginx' },
+  { key: 'webpage', icon: Globe, title: 'Website', hint: 'Pull crusherbook-website repo, build crusherbook.com, restart nginx' },
   { key: 'backend', icon: Server, title: 'Backend', hint: 'Pull and pm2 restart the API' },
 ]
 
