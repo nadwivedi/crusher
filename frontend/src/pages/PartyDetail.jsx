@@ -221,10 +221,10 @@ const statementParticulars = (row) => {
   });
 
   const quantity = Number(row.quantity || 0);
-  const weight = Number(row.weight || 0);
   const unit = isCftSale(row) ? 'cft' : 'ton';
+  // A sale billed by cft shows only its cft, never the weight in tons
   const qtyText = isCftSale(row)
-    ? `${formatQuantity(quantity)} cft${weight > 0 ? ` (${formatTons(weight)})` : ''}`
+    ? `${formatQuantity(quantity)} cft`
     : quantity > 0 ? formatTons(quantity) : '';
   const rateText = Number(row.rate || 0) > 0 ? `@ ${formatRs(row.rate)}/${unit}` : '';
   lines.push({ size: 'main', parts: [{ text: [qtyText, rateText].filter(Boolean).join(' ') || '-', bold: true }] });
