@@ -12,6 +12,7 @@ import FormSection from '../../components/FormSection';
 import OptionList from '../../components/OptionList';
 import Segmented from '../../components/Segmented';
 import AddVehiclePopup from '../Vehicle/component/AddVehiclePopup';
+import AddSupplierPopup from './AddSupplierPopup';
 
 const isCompleteVehicleNumber = (value) => normalizeVehicleValue(value).length >= 9;
 
@@ -145,6 +146,7 @@ export default function BoulderEntry({ onModalFinish = null, editingEntry = null
   const [isOcrLoading, setIsOcrLoading] = useState(false);
   const [ocrMode, setOcrMode] = useState('');
   const [showVehicleForm, setShowVehicleForm] = useState(false);
+  const [showSupplierForm, setShowSupplierForm] = useState(false);
   const [isVehicleSectionActive, setIsVehicleSectionActive] = useState(false);
   const [isPartySectionActive, setIsPartySectionActive] = useState(false);
   const [vehicleListIndex, setVehicleListIndex] = useState(-1);
@@ -461,6 +463,16 @@ export default function BoulderEntry({ onModalFinish = null, editingEntry = null
       vehicleInputRef.current?.select?.();
       setIsVehicleSectionActive(true);
     });
+  };
+
+  const openInlineSupplierForm = () => {
+    setIsPartySectionActive(false);
+    setShowSupplierForm(true);
+  };
+
+  const closeInlineSupplierForm = () => {
+    setShowSupplierForm(false);
+    requestAnimationFrame(() => partyInputRef.current?.focus());
   };
 
   const handleChange = (e) => {
@@ -919,7 +931,10 @@ export default function BoulderEntry({ onModalFinish = null, editingEntry = null
             </div>
 
             <div>
-              <label className="label" htmlFor="boulder-party-input">Supplier</label>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="label mb-0" htmlFor="boulder-party-input">Supplier</label>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={openInlineSupplierForm} className="text-xs font-semibold text-primary-600 hover:underline">+ Add New</button>
+              </div>
               <div
                 ref={partySectionRef}
                 className="relative"
@@ -1290,6 +1305,18 @@ export default function BoulderEntry({ onModalFinish = null, editingEntry = null
             setVehicles((prev) => sortVehiclesByTypePreference([savedVehicle, ...prev.filter((item) => String(item._id) !== String(savedVehicle._id))], 'boulder'));
             selectVehicle(savedVehicle);
             closeInlineVehicleForm(true);
+          }}
+        />
+      ) : null}
+
+      {showSupplierForm ? (
+        <AddSupplierPopup
+          initialName={formData.ownBoulder || formData.partyId ? '' : partyQuery.trim()}
+          onClose={closeInlineSupplierForm}
+          onSaved={(savedSupplier) => {
+            setParties((prev) => [savedSupplier, ...prev.filter((item) => String(item._id) !== String(savedSupplier._id))]);
+            selectParty(savedSupplier);
+            setShowSupplierForm(false);
           }}
         />
       ) : null}
