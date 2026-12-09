@@ -1,9 +1,18 @@
-import { ChevronDown } from 'lucide-react';
+import { useRef } from 'react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
 import FormPopup from '../../../components/FormPopup';
 import FormSection from '../../../components/FormSection';
 import OptionList from '../../../components/OptionList';
 import { handlePopupFormKeyDown } from '../../../utils/popupFormKeyboard';
 import { useFloatingDropdownPosition } from '../../../utils/useFloatingDropdownPosition';
+
+// "DD/MM/YYYY" -> "YYYY-MM-DD" for the calendar; '' while the typed date is incomplete.
+const toIsoDate = (value = '') => {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(value).trim());
+  if (!match) return '';
+  const [, day, month, year] = match;
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+};
 
 export default function AddPaymentPopup({
   showForm,
@@ -42,6 +51,22 @@ export default function AddPaymentPopup({
   const partyDropdownStyle = useFloatingDropdownPosition(partySectionRef, isPartySectionActive, [filteredParties.length, partyListIndex]);
   const paymentAccountDropdownStyle = useFloatingDropdownPosition(paymentAccountSectionRef, isPaymentAccountSectionActive, [filteredPaymentAccounts.length, paymentAccountListIndex]);
 
+  const paymentDatePickerRef = useRef(null);
+
+  const openPaymentDatePicker = () => {
+    try {
+      paymentDatePickerRef.current?.showPicker();
+    } catch {
+      // Browser without showPicker: the date can still be typed.
+    }
+  };
+
+  const handlePaymentDatePick = (e) => {
+    const [year, month, day] = e.target.value.split('-');
+    if (!year || !month || !day) return;
+    handleChange({ target: { name: 'paymentDate', value: `${day}/${month}/${year}` } });
+  };
+
   if (!showForm) return null;
 
   return (
@@ -61,19 +86,40 @@ export default function AddPaymentPopup({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="payment-date-input">Date</label>
-            <input
-              id="payment-date-input"
-              className="input"
-              type="text"
-              name="paymentDate"
-              value={formData.paymentDate}
-              onChange={handleChange}
-              onBlur={handlePaymentDateBlur}
-              placeholder="DD/MM/YYYY"
-              inputMode="numeric"
-              autoComplete="off"
-              autoFocus
-            />
+            <div className="relative">
+              <input
+                id="payment-date-input"
+                className="input pr-9"
+                type="text"
+                name="paymentDate"
+                value={formData.paymentDate}
+                onChange={handleChange}
+                onBlur={handlePaymentDateBlur}
+                onClick={openPaymentDatePicker}
+                placeholder="DD/MM/YYYY"
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus
+              />
+              <input
+                ref={paymentDatePickerRef}
+                type="date"
+                value={toIsoDate(formData.paymentDate)}
+                onChange={handlePaymentDatePick}
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                onClick={openPaymentDatePicker}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+                tabIndex={-1}
+                aria-label="Open calendar"
+              >
+                <CalendarDays className="h-4 w-4" />
+              </button>
+            </div>
           </div>
           <div>
             <label className="label" htmlFor="payment-amount-input">Amount <span className="text-rose-500">*</span></label>
