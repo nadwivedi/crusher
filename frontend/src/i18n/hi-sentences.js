@@ -205,6 +205,8 @@ const SENTENCES = {
   'Used when an entry has no account chosen': 'जब एंट्री में अकाउंट न चुना हो तब इस्तेमाल होता है',
   'Add one more account first. A transfer needs two accounts.': 'पहले एक और अकाउंट जोड़ें। ट्रांसफ़र के लिए दो अकाउंट चाहिए।',
   'Your cash books and bank accounts, and how much is in each one': 'आपकी कैश बुक और बैंक अकाउंट, और हर एक में कितना है',
+  'The balance brought forward is shown and added to the balance': 'पिछला बकाया दिखेगा और बैलेंस में जुड़ेगा',
+  'Only the entries of this period; the balance starts from zero': 'सिर्फ़ इस अवधि की एंट्री; बैलेंस शून्य से शुरू होगा',
   'Balance = opening balance + money in − money out. Open a ledger to see every entry.': 'बैलेंस = शुरुआती बैलेंस + आया पैसा − गया पैसा। हर एंट्री देखने के लिए खाता खोलें।',
   'Create or update bank details in a clean accounting format.': 'बैंक विवरण बनाएं या बदलें।',
   'Create or update expense types in a clean accounting format.': 'खर्च के प्रकार बनाएं या बदलें।',

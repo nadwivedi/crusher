@@ -233,13 +233,17 @@ const drawPartyStrip = (doc, { party, startY, pageWidth }) => {
   return startY + height;
 };
 
+// summary.opening is null when the statement leaves the opening balance out: then there is no opening tile
+// and the closing balance is only the period's own balance.
+const withoutOpening = (summary) => summary.opening === null || summary.opening === undefined;
+
 const drawSummary = (doc, { summary, startY, pageWidth }) => {
   const gap = 2.5;
   const tiles = [
-    { label: 'OPENING BALANCE', value: summary.opening, balance: true },
+    ...(withoutOpening(summary) ? [] : [{ label: 'OPENING BALANCE', value: summary.opening, balance: true }]),
     { label: 'TOTAL DEBIT', value: summary.debit, note: 'Sales and charges' },
     { label: 'TOTAL CREDIT', value: summary.credit, note: 'Payments and purchases' },
-    { label: 'CLOSING BALANCE', value: summary.closing, balance: true, strong: true }
+    { label: withoutOpening(summary) ? 'BALANCE OF THIS PERIOD' : 'CLOSING BALANCE', value: summary.closing, balance: true, strong: true }
   ];
   const width = (pageWidth - MARGIN * 2 - gap * (tiles.length - 1)) / tiles.length;
   const height = 13.5;
@@ -531,7 +535,8 @@ const drawClosing = (doc, tableEnd, { summary, pageWidth, pageHeight }) => {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
   doc.setTextColor(...meaning.color);
-  const amount = `Closing Balance: Rs ${money(Math.abs(summary.closing))}${meaning.suffix ? ` ${meaning.suffix}` : ''}`;
+  const label = withoutOpening(summary) ? 'Balance of this period' : 'Closing Balance';
+  const amount = `${label}: Rs ${money(Math.abs(summary.closing))}${meaning.suffix ? ` ${meaning.suffix}` : ''}`;
   doc.text(amount, MARGIN + 5, y + 5.6);
   doc.setFontSize(8.5);
   doc.text(meaning.text, pageWidth - MARGIN - 4, y + 5.6, { align: 'right' });
@@ -567,7 +572,7 @@ const drawPageFooters = (doc, { business, party, pageWidth, pageHeight }) => {
  * Build a party statement and give back the jsPDF document, to save, open or share.
  * Rows come newest first: the latest entry on top and the opening balance at the bottom. columns, rows and
  * totals are the ones the Excel export takes; rows carry a kind ('opening', 'month', 'entry', 'monthTotal').
- * summary is { opening, debit, credit, closing }. Columns are as wide as their text, and the page turns
+ * summary is { opening, debit, credit, closing }; opening null leaves the opening balance out. Columns are as wide as their text, and the page turns
  * landscape by itself when they leave the particulars too little room on a portrait page.
  */
 export const createStatementPdf = async ({ business = {}, party = {}, periodLabel, columns, rows, totals, summary }) => {

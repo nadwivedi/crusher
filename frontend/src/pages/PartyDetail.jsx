@@ -794,7 +794,9 @@ export default function PartyDetail() {
   // period longer than a month) is split month by month, latest month first: a heading, the month's total
   // with the balance at the month end, then its entries.
   // format: 'excel', 'pdf' (download), 'view' (open the PDF in a new tab) or 'share' (send the PDF file).
-  const handleExportStatement = async (format, fromDay, toDay, { lifetime = false, withNotes = false } = {}) => {
+  // withOpening off leaves the opening balance out altogether: no brought-forward row, and every balance is
+  // counted from zero, so the statement shows only the period's own sales, payments and their balance.
+  const handleExportStatement = async (format, fromDay, toDay, { lifetime = false, withNotes = false, withOpening = true } = {}) => {
     setExportingStatement(true);
     // The tab is opened now, while the click still counts, or the browser would block it
     const viewTab = format === 'view' ? window.open('', '_blank') : null;
@@ -803,8 +805,10 @@ export default function PartyDetail() {
         params: { partyId: id, fromDate: lifetime ? LIFETIME_FROM : fromDay, toDate: toDay }
       });
       const entries = Array.isArray(statement?.rows) ? statement.rows : [];
-      const openingBalance = Number(statement?.openingBalance || 0);
-      const closingBalance = Number(statement?.closingBalance || 0);
+      // The server's balances include the opening balance; without it they are taken back to zero
+      const leftOut = withOpening ? 0 : Number(statement?.openingBalance || 0);
+      const openingBalance = withOpening ? Number(statement?.openingBalance || 0) : 0;
+      const closingBalance = Number(statement?.closingBalance || 0) - leftOut;
       const partyName = statement?.party?.name || party?.name || 'Party';
 
       // A lifetime statement runs from the party's first entry (or the day it was added) to today
@@ -819,13 +823,13 @@ export default function PartyDetail() {
 
       const monthKey = (value) => toInputDate(value).slice(0, 7);
       const monthWise = lifetime || monthKey(`${periodFrom}T00:00:00`) !== monthKey(`${toDay}T00:00:00`);
-      const rows = [{ kind: 'opening', date: `${periodFrom}T00:00:00`, balance: openingBalance }];
+      const rows = withOpening ? [{ kind: 'opening', date: `${periodFrom}T00:00:00`, balance: openingBalance }] : [];
       let month = null;
       const closeMonth = () => {
         if (month) rows.push(month.total);
       };
       entries.forEach((row) => {
-        const entry = { kind: 'entry', row, ...statementSides(row), balance: Number(row.runningBalance || 0) };
+        const entry = { kind: 'entry', row, ...statementSides(row), balance: Number(row.runningBalance || 0) - leftOut };
         if (monthWise && (!month || month.key !== monthKey(row.date))) {
           closeMonth();
           const label = new Date(row.date).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
@@ -847,7 +851,7 @@ export default function PartyDetail() {
       closeMonth();
 
       // Newest first: months latest first, each with its heading and total above its entries
-      const opening = rows.shift();
+      const opening = withOpening ? rows.shift() : null;
       const blocks = [];
       rows.forEach((row) => {
         if (row.kind === 'month') blocks.push({ head: row, total: null, entries: [] });
@@ -855,7 +859,7 @@ export default function PartyDetail() {
         else if (blocks.length > 0) blocks[blocks.length - 1].entries.push(row);
         else blocks.push({ head: null, total: null, entries: [row] });
       });
-      rows.splice(0, rows.length, ...blocks.reverse().flatMap((block) => [block.head, block.total, ...block.entries.reverse()].filter(Boolean)), opening);
+      rows.splice(0, rows.length, ...blocks.reverse().flatMap((block) => [block.head, block.total, ...block.entries.reverse()].filter(Boolean)), ...(opening ? [opening] : []));
 
       const entryRows = rows.filter((row) => row.kind === 'entry');
       const sum = (key) => entryRows.reduce((total, row) => total + Number(row[key] || 0), 0);
@@ -914,7 +918,7 @@ export default function PartyDetail() {
         { key: 'balance', header: 'Balance', width: 18, pdfWidth: 25, align: 'right', value: (row) => (row.kind === 'month' ? '' : formatStatementBalance(row.balance)) }
       ];
       const totals = {
-        date: 'Total / Closing Balance',
+        date: withOpening ? 'Total / Closing Balance' : 'Total / Balance',
         ...(hasGst ? { taxable: gstSum('taxableAmount'), gst: gstSum('gstAmount') } : {}),
         debit: sum('debit'),
         credit: sum('credit'),
@@ -929,7 +933,9 @@ export default function PartyDetail() {
         lifetime
           ? `Period: Lifetime, month-wise (${formatRangeLabel(periodFrom, toDay)})`
           : `Period: ${formatRangeLabel(fromDay, toDay)}${monthWise ? ', month-wise' : ''}`,
-        `Opening: ${describeBalance(openingBalance)}  |  Closing: ${describeBalance(closingBalance)}`,
+        withOpening
+          ? `Opening: ${describeBalance(openingBalance)}  |  Closing: ${describeBalance(closingBalance)}`
+          : `Balance of this period: ${describeBalance(closingBalance)}`,
         'Dr = receivable from the party, Cr = payable to the party'
       ].filter(Boolean);
       const baseName = `${partyName.replace(/[\\/:*?"<>|]/g, '-')} ${lifetime ? 'Lifetime ' : ''}Statement`;
@@ -947,7 +953,7 @@ export default function PartyDetail() {
           rows,
           totals,
           // The PDF turns landscape by itself when the columns need the room
-          summary: { opening: openingBalance, debit: totals.debit, credit: totals.credit, closing: closingBalance }
+          summary: { opening: withOpening ? openingBalance : null, debit: totals.debit, credit: totals.credit, closing: closingBalance }
         });
         const done = await deliverStatementPdf(doc, { format, fileName, viewTab, partyName, closingBalance, companyName });
         setShowStatement(false);

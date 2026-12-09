@@ -19,7 +19,7 @@ const monthDays = (month, year) => {
 };
 
 // Pick a month, your own dates or the party's whole lifetime and download its statement as Excel or PDF.
-// onExport(format, from, to, { lifetime, withNotes }) gets 'excel', 'pdf' (download), 'view' or 'share' and yyyy-mm-dd days; for the lifetime,
+// onExport(format, from, to, { lifetime, withNotes, withOpening }) gets 'excel', 'pdf' (download), 'view' or 'share' and yyyy-mm-dd days; for the lifetime,
 // from is empty and the statement runs from the party's first entry to today, month by month.
 export default function PartyStatementPopup({ partyName, busy = false, onExport, onClose }) {
   const now = new Date();
@@ -30,6 +30,8 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
   const [mode, setMode] = useState('month');
   // Notes are private unless asked for, so they start off every time
   const [withNotes, setWithNotes] = useState(false);
+  // Off: only the period's own entries, the balance counted from zero (e.g. a month's statement for the party)
+  const [withOpening, setWithOpening] = useState(true);
   const custom = mode === 'custom';
   const lifetime = mode === 'lifetime';
   const [customFrom, setCustomFrom] = useState(() => monthDays(now.getMonth(), currentYear).from);
@@ -51,7 +53,7 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
   const range = lifetime ? { from: '', to: today } : custom ? { from: customFrom, to: customTo } : monthDays(month, year);
   const validRange = lifetime || Boolean(range.from && range.to && range.from <= range.to);
   const canExport = validRange && !busy;
-  const exportAs = (format) => onExport(format, range.from, range.to, { lifetime, withNotes });
+  const exportAs = (format) => onExport(format, range.from, range.to, { lifetime, withNotes, withOpening });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={() => !busy && onClose()}>
@@ -142,6 +144,17 @@ export default function PartyStatementPopup({ partyName, busy = false, onExport,
           <label className="mb-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
             <input type="checkbox" className="h-4 w-4 accent-primary-600" checked={withNotes} disabled={busy} onChange={(e) => setWithNotes(e.target.checked)} />
             <span className="text-sm font-semibold text-slate-700">Include notes</span>
+          </label>
+          <label className="mb-3 flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-primary-600" checked={withOpening} disabled={busy} onChange={(e) => setWithOpening(e.target.checked)} />
+            <span>
+              <span className="block text-sm font-semibold text-slate-700">Include opening balance</span>
+              <span className="block text-xs text-slate-500">
+                {withOpening
+                  ? 'The balance brought forward is shown and added to the balance'
+                  : 'Only the entries of this period; the balance starts from zero'}
+              </span>
+            </span>
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button

@@ -567,6 +567,7 @@ const SCREENS = {
   'Opening Balance': 'शुरुआती बैलेंस',
   'Opening balance': 'शुरुआती बैलेंस',
   'Opening Balance (₹)': 'शुरुआती बैलेंस (₹)',
+  'Include opening balance': 'शुरुआती बैलेंस शामिल करें',
   'Opening Stock': 'शुरुआती स्टॉक',
   'Opening stock': 'शुरुआती स्टॉक',
   'opening stock': 'शुरुआती स्टॉक',
