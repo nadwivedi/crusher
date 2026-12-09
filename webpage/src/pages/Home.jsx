@@ -174,21 +174,15 @@ const comparisonRows = [
 
 const planSummary = [
   {
-    name: 'Basic',
-    price: 'Rs 9,999',
-    forWho: 'For single crusher plants.',
-    text: 'Crusher entry, sales and boulder slips, party ledger, expenses and stock, with 1 employee login.',
-  },
-  {
     name: 'Advanced',
-    price: 'Rs 11,999',
-    forWho: 'For growing plants.',
-    text: 'Everything in Basic plus 3 employee logins, automatic WhatsApp alerts, AI slip photo entry and Excel export.',
+    price: 'Rs 16,999',
+    forWho: 'For a single crusher plant.',
+    text: 'Crusher entry, sales and boulder slips, party ledger, expenses and stock, with 3 employee logins, automatic WhatsApp alerts, AI slip photo entry and Excel export.',
     popular: true,
   },
   {
     name: 'Enterprise',
-    price: 'Rs 13,999',
+    price: 'Rs 19,999',
     forWho: 'For multiple plants and quarry operations.',
     text: 'Everything in Advanced plus 10 employee logins, multi-crusher management and weighbridge integration.',
   },
@@ -205,7 +199,7 @@ const faqItems = [
   },
   {
     question: 'How much does crusher management software cost?',
-    answer: 'Prices vary by features and number of plants. CrusherBook plans run from Rs 9,999 to Rs 13,999 per year, with no hidden setup fee. The pricing section above shows what each plan includes.',
+    answer: 'Prices vary by features and number of plants. CrusherBook has two plans, Rs 16,999 and Rs 19,999 per year plus GST, with no hidden setup fee. The pricing section above shows what each plan includes.',
   },
   {
     question: 'Does it support weighbridge (dharam kanta) integration?',
@@ -257,9 +251,8 @@ const softwareAppSchema = {
   description:
     'Stone crusher management software for India: kanta parchi, boulder entry, gitti sales per ton or cft, stock, party khata, diesel, expenses and daily profit, in English and Hindi.',
   offers: [
-    { '@type': 'Offer', priceCurrency: 'INR', price: '9999', name: 'Basic' },
-    { '@type': 'Offer', priceCurrency: 'INR', price: '11999', name: 'Advanced' },
-    { '@type': 'Offer', priceCurrency: 'INR', price: '13999', name: 'Enterprise' },
+    { '@type': 'Offer', priceCurrency: 'INR', price: '16999', name: 'Advanced', priceSpecification: { '@type': 'UnitPriceSpecification', price: '16999', priceCurrency: 'INR', valueAddedTaxIncluded: false, unitText: 'year' } },
+    { '@type': 'Offer', priceCurrency: 'INR', price: '19999', name: 'Enterprise', priceSpecification: { '@type': 'UnitPriceSpecification', price: '19999', priceCurrency: 'INR', valueAddedTaxIncluded: false, unitText: 'year' } },
   ],
 };
 
@@ -303,7 +296,7 @@ const Home = () => {
     <div className="w-full">
       <Seo
         title="Stone Crusher Management Software India"
-        description="Stone crusher management software for India: weighbridge slips, per ton/cft billing, stock, party ledger & WhatsApp. From Rs 9,999/yr. Free demo."
+        description="Stone crusher management software for India: weighbridge slips, per ton/cft billing, stock, party ledger & WhatsApp. From Rs 16,999/yr + GST. Free demo."
         path="/"
         keywords={[
           'stone crusher management software',
@@ -496,7 +489,7 @@ const Home = () => {
             <h2 className={sectionHeading}>Stone Crusher Software Price</h2>
             <p className={sectionLead}>Simple yearly plans, with prices listed openly. No hidden setup fee.</p>
           </div>
-          <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+          <div className="mx-auto grid max-w-4xl gap-4 sm:gap-5 md:grid-cols-2">
             {planSummary.map((plan) => (
               <div
                 key={plan.name}
@@ -507,7 +500,7 @@ const Home = () => {
                 <h3 className="text-lg font-bold text-brand-navy">{plan.name}</h3>
                 <p className="mt-2">
                   <span className="text-2xl font-extrabold text-brand-navy">{plan.price}</span>
-                  <span className="text-xs font-medium text-brand-slate"> per year</span>
+                  <span className="text-xs font-medium text-brand-slate"> + GST per year</span>
                 </p>
                 <p className="mt-2 text-sm font-semibold text-brand-navy">{plan.forWho}</p>
                 <p className="mt-1 text-sm leading-relaxed text-brand-slate">{plan.text}</p>
@@ -601,7 +594,7 @@ const Home = () => {
             Run Your Crusher Without Registers
           </h2>
           <p className="text-sm sm:text-base md:text-lg leading-relaxed text-white/80 max-w-3xl mx-auto">
-            Join crusher owners who see slips, stock, ledgers and profit in one place. Start today from Rs 9,999 per year.
+            Join crusher owners who see slips, stock, ledgers and profit in one place. Start today from Rs 16,999 per year plus GST.
           </p>
           <div className="mt-8 sm:mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <a href={WHATSAPP_TRIAL_URL} target="_blank" rel="noreferrer" className={primaryButton}>

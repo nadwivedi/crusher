@@ -5,12 +5,12 @@ import Seo from '../components/Seo';
 
 const plans = [
   {
-    name: 'Basic',
-    price: 'Rs 9,999',
-    period: '/ year',
-    badge: 'Starter',
-    popular: false,
-    description: 'For entry, records, and ledger. No automated WhatsApp.',
+    name: 'Advanced',
+    price: 'Rs 16,999',
+    period: '+ GST / year',
+    badge: 'Most Popular',
+    popular: true,
+    description: 'Entry, records and ledger, with automated WhatsApp alerts and AI auto entry.',
     features: [
       'Crusher entry',
       'Manage records',
@@ -18,18 +18,6 @@ const plans = [
       'Sales & boulder entry',
       'Expense management',
       'Stock movement',
-      '1 employee login',
-    ],
-  },
-  {
-    name: 'Advanced',
-    price: 'Rs 11,999',
-    period: '/ year',
-    badge: 'Most Popular',
-    popular: true,
-    description: 'For automated WhatsApp alerts and AI auto entry.',
-    features: [
-      'Everything in Basic',
       'Automated WhatsApp alerts',
       'AI auto entry (slip photo upload)',
       'Dispatch flow',
@@ -39,8 +27,8 @@ const plans = [
   },
   {
     name: 'Enterprise',
-    price: 'Rs 13,999',
-    period: '/ year',
+    price: 'Rs 19,999',
+    period: '+ GST / year',
     badge: 'Best Value',
     popular: false,
     description: 'For multi-crusher management and weightbridge integration.',
@@ -82,7 +70,7 @@ export default function Pricing() {
     <div className="w-full bg-white">
       <Seo
         title="CrusherBook Pricing - Affordable Stone Crusher ERP Plans"
-        description="CrusherBook ERP pricing: Basic Rs 9,999, Advanced Rs 11,999 with automated WhatsApp, Enterprise Rs 13,999 with multi-crusher & weightbridge. All include 14-day free trial. Start today!"
+        description="CrusherBook ERP pricing: Advanced Rs 16,999 + GST per year with automated WhatsApp & AI entry, Enterprise Rs 19,999 + GST per year with multi-crusher & weightbridge. All include 14-day free trial. Start today!"
         path="/pricing"
         keywords={[
           'crusher software pricing',
@@ -98,21 +86,16 @@ export default function Pricing() {
             '@context': 'https://schema.org',
             '@type': 'PriceSpecification',
             priceCurrency: 'INR',
-            price: '9999',
-            pricingCategory: 'Basic Plan',
-          },
-          {
-            '@context': 'https://schema.org',
-            '@type': 'PriceSpecification',
-            priceCurrency: 'INR',
-            price: '11999',
+            price: '16999',
+            valueAddedTaxIncluded: false,
             pricingCategory: 'Advanced Plan',
           },
           {
             '@context': 'https://schema.org',
             '@type': 'PriceSpecification',
             priceCurrency: 'INR',
-            price: '13999',
+            price: '19999',
+            valueAddedTaxIncluded: false,
             pricingCategory: 'Enterprise Plan',
           },
         ]}
@@ -150,7 +133,7 @@ export default function Pricing() {
             transition={{ duration: 0.4, delay: 0.15 }}
             className="text-xs text-white/70 sm:text-sm"
           >
-            Basic for records. Advanced for automated WhatsApp. Enterprise for multi-crusher and weightbridge.
+            Two yearly plans, prices plus GST. Advanced for one plant with automated WhatsApp. Enterprise for multi-crusher and weightbridge.
           </motion.p>
         </div>
       </section>
@@ -158,7 +141,7 @@ export default function Pricing() {
       {/* Plans */}
       <section className="px-4 py-8 sm:py-10 lg:py-12 bg-gray-50">
         <div className="w-full max-w-5xl mx-auto px-0 sm:px-5 lg:px-6 xl:max-w-6xl">
-          <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+          <div className="mx-auto grid max-w-4xl gap-4 sm:gap-5 md:grid-cols-2">
             {plans.map((plan, i) => (
               <motion.div
                 key={plan.name}
@@ -217,7 +200,7 @@ export default function Pricing() {
               <div>
                 <h2 className="text-base sm:text-lg font-bold">Need Help Choosing?</h2>
                 <p className="mt-1 text-xs sm:text-sm text-white/75">
-                  Basic for records with 1 employee login, Advanced for automated WhatsApp alerts & AI auto entry, Enterprise for multi-crusher management & weightbridge integration.
+                  Advanced for one plant with automated WhatsApp alerts, AI auto entry & 3 employee logins. Enterprise for multi-crusher management, weightbridge integration & 10 employee logins. Prices are plus 18% GST.
                 </p>
               </div>
               <ContactActions align="left" compact primaryLabel="Get Pricing on WhatsApp" secondaryLabel="Call for Demo" />

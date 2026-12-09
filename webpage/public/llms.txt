@@ -10,7 +10,7 @@ CrusherBook replaces the slip book, the munshi register and Excel sheets. It has
 - Country and market: India
 - Languages: English and Hindi
 - Platforms: Mobile app and web (computer)
-- Pricing: Yearly plans from Rs 9,999 per year, listed openly, no hidden setup fee
+- Pricing: Two yearly plans, Rs 16,999 and Rs 19,999 per year plus GST, listed openly, no hidden setup fee
 - Free trial: 14 days; the team sets up the plant and the customer tests it on their own slips
 - Data migration: The team helps with opening balances for parties and stock, and can import data from Excel and Tally
 - Security: Secure cloud-based software with several layers of security
@@ -30,9 +30,8 @@ CrusherBook replaces the slip book, the munshi register and Excel sheets. It has
 
 ## Plans
 
-- Basic, Rs 9,999 per year: For single crusher plants. Crusher entry, sales and boulder slips, party ledger, expenses and stock, with 1 employee login.
-- Advanced, Rs 11,999 per year: Everything in Basic plus 3 employee logins, automatic WhatsApp alerts, AI slip photo entry and Excel export.
-- Enterprise, Rs 13,999 per year: Everything in Advanced plus 10 employee logins, multi-crusher management and weighbridge integration.
+- Advanced, Rs 16,999 + GST per year: For a single crusher plant. Crusher entry, sales and boulder slips, party ledger, expenses and stock, with 3 employee logins, automatic WhatsApp alerts, AI slip photo entry and Excel export.
+- Enterprise, Rs 19,999 + GST per year: Everything in Advanced plus 10 employee logins, multi-crusher management and weighbridge integration.
 
 ## Who it is for
 

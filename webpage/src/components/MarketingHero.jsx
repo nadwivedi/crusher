@@ -76,7 +76,7 @@ export default function MarketingHero() {
               {[
                 { label: 'Weighbridge slip to bill in one step' },
                 { label: 'Automatic WhatsApp bills and payment reminders (Advanced)' },
-                { label: 'Plans from Rs 9,999 per year' },
+                { label: 'Plans from Rs 16,999 + GST per year' },
                 { label: 'Works on mobile and computer' },
               ].map((item) => (
                 <div

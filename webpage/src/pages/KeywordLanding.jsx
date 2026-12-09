@@ -57,9 +57,9 @@ const buildSchema = (page) => {
       offers: {
         '@type': 'AggregateOffer',
         priceCurrency: 'INR',
-        lowPrice: '9999',
-        highPrice: '13999',
-        offerCount: '3',
+        lowPrice: '16999',
+        highPrice: '19999',
+        offerCount: '2',
       },
     },
     {
@@ -113,7 +113,7 @@ export default function KeywordLanding({ slug }) {
           </p>
           <ContactActions primaryLabel="Get Free Demo on WhatsApp" secondaryLabel="Call Now" />
           <p className="mt-4 text-xs sm:text-sm text-brand-slate">
-            Plans from Rs 9,999/year · <Link to="/pricing" className="font-semibold text-brand-orange hover:underline">See pricing</Link>
+            Plans from Rs 16,999/year + GST · <Link to="/pricing" className="font-semibold text-brand-orange hover:underline">See pricing</Link>
           </p>
         </div>
       </section>
