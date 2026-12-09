@@ -95,6 +95,30 @@ function MaterialUsedForm({
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-3 md:space-y-4 md:p-6">
+        {plantOnly ? (
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">
+            <span className="font-semibold text-slate-800">{pickedMaterial.name}</span> is used at the plant, so no vehicle is needed.
+            {' '}To give it to vehicles, tick &quot;Used in vehicles&quot; on the item in Stock.
+          </p>
+        ) : (
+        <div>
+          <label className="label">Given To</label>
+          <div className="grid grid-cols-3 gap-2">
+            {USED_FOR_OPTIONS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                onClick={() => onUsedForChange(option.key)}
+                aria-pressed={formData.usedFor === option.key}
+                className={`${OPTION_CLASS} ${formData.usedFor === option.key ? ACTIVE_OPTION_CLASS : INACTIVE_OPTION_CLASS}`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        )}
+
         <div>
           <label className="label">Material *</label>
           <div
@@ -184,30 +208,6 @@ function MaterialUsedForm({
               </div>
             ))}
           </dl>
-        )}
-
-        {plantOnly ? (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">
-            <span className="font-semibold text-slate-800">{pickedMaterial.name}</span> is used at the plant, so no vehicle is needed.
-            {' '}To give it to vehicles, tick &quot;Used in vehicles&quot; on the item in Stock.
-          </p>
-        ) : (
-        <div>
-          <label className="label">Given To</label>
-          <div className="grid grid-cols-3 gap-2">
-            {USED_FOR_OPTIONS.map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                onClick={() => onUsedForChange(option.key)}
-                aria-pressed={formData.usedFor === option.key}
-                className={`${OPTION_CLASS} ${formData.usedFor === option.key ? ACTIVE_OPTION_CLASS : INACTIVE_OPTION_CLASS}`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
         )}
 
         {!plantOnly && formData.usedFor === 'vehicle' && (
