@@ -124,7 +124,6 @@ function MaterialUsedForm({
           <div
             ref={materialSectionRef}
             className="relative"
-            onFocusCapture={handleMaterialFocus}
             onBlurCapture={(event) => {
               const nextFocused = event.relatedTarget;
               if (materialSectionRef.current && nextFocused instanceof Node && materialSectionRef.current.contains(nextFocused)) return;
@@ -135,10 +134,10 @@ function MaterialUsedForm({
               <Package className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 ref={materialInputRef}
-                autoFocus
                 type="text"
                 value={materialQuery}
                 onFocus={(event) => event.target.select()}
+                onClick={() => (isMaterialSectionActive ? setIsMaterialSectionActive(false) : handleMaterialFocus())}
                 onChange={handleMaterialInputChange}
                 onKeyDown={handleMaterialInputKeyDown}
                 className="input pl-9"
