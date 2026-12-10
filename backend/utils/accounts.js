@@ -109,7 +109,7 @@ const loadAccountBook = async (userId) => {
       .populate("party", "name")
       .lean(),
     Expense.find({ userId })
-      .select("account amount paidAmount expenseDate createdAt expenseNumber party expenseGroup notes")
+      .select("account amount paidAmount expenseDate createdAt expenseNumber party expenseGroup customType notes")
       .populate("party", "name type")
       .populate("expenseGroup", "name")
       .lean(),
@@ -222,7 +222,7 @@ const loadAccountBook = async (userId) => {
       createdAt: expense.createdAt,
       refId: expense._id,
       number: expense.expenseNumber || "",
-      partyName: [expense.expenseGroup?.name, paidTo].filter(Boolean).join(" · "),
+      partyName: [(expense.expenseGroup?.name || expense.customType), paidTo].filter(Boolean).join(" · "),
       notes: expense.notes || "",
     });
   }

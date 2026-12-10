@@ -64,6 +64,7 @@ const createExpense = async (req, res) => {
       expenseDate,
       notes,
     } = req.body;
+    const customType = String(req.body.customType || "").trim();
     const userId = req.userId;
     const normalizedItems = normalizeGoodsItems(req.body.items);
     const hasGoodsItems = normalizedItems.length > 0;
@@ -81,7 +82,7 @@ const createExpense = async (req, res) => {
       });
     }
 
-    if (!expenseGroup && !hasGoodsItems) {
+    if (!expenseGroup && !hasGoodsItems && !customType) {
       return res.status(400).json({
         success: false,
         message: "Valid expense type is required",
@@ -93,7 +94,7 @@ const createExpense = async (req, res) => {
       existingExpenseType = await ExpenseType.findOne({ _id: expenseGroup, userId });
     }
 
-    if (expenseGroup && !existingExpenseType && !hasGoodsItems) {
+    if (expenseGroup && !existingExpenseType && !hasGoodsItems && !customType) {
       return res.status(404).json({
         success: false,
         message: "Expense type not found",
@@ -232,7 +233,8 @@ const createExpense = async (req, res) => {
       });
     }
 
-    if (!resolvedExpenseType) {
+    const useCustomType = !resolvedExpenseType && !hasGoodsItems && Boolean(customType);
+    if (!resolvedExpenseType && !useCustomType) {
       return res.status(400).json({
         success: false,
         message: "Valid expense type is required",
@@ -248,7 +250,8 @@ const createExpense = async (req, res) => {
 
     const expense = await Expense.create({
       userId,
-      expenseGroup: resolvedExpenseType._id,
+      expenseGroup: useCustomType ? null : resolvedExpenseType._id,
+      customType: useCustomType ? customType : "",
       expenseNumber: await createExpenseNumber(expenseDate),
       party: resolvedParty,
       amount: amountNumber,
@@ -319,6 +322,7 @@ const getAllExpenses = async (req, res) => {
         const values = [
           expense.expenseNumber,
           expense.expenseGroup?.name,
+          expense.customType,
           ...(Array.isArray(expense.items) ? expense.items.map((item) => item.expenseGroupName) : []),
           expense.party?.name,
           expense.method,
@@ -380,12 +384,16 @@ const editExpense = async (req, res) => {
       return res.status(400).json({ success: false, message: "Valid amount is required" });
     }
 
-    if (!expenseGroup || !mongoose.isValidObjectId(expenseGroup)) {
-      return res.status(400).json({ success: false, message: "Valid expense type is required" });
+    const customType = String(req.body.customType || "").trim();
+    let expenseType = null;
+    if (expenseGroup && mongoose.isValidObjectId(expenseGroup)) {
+      expenseType = await ExpenseType.findOne({ _id: expenseGroup, userId });
+      if (!expenseType && !customType) {
+        return res.status(404).json({ success: false, message: "Expense type not found" });
+      }
     }
-    const expenseType = await ExpenseType.findOne({ _id: expenseGroup, userId });
-    if (!expenseType) {
-      return res.status(404).json({ success: false, message: "Expense type not found" });
+    if (!expenseType && !customType) {
+      return res.status(400).json({ success: false, message: "Valid expense type is required" });
     }
 
     let partyId = null;
@@ -411,7 +419,8 @@ const editExpense = async (req, res) => {
       });
     }
 
-    expense.expenseGroup = expenseType._id;
+    expense.expenseGroup = expenseType ? expenseType._id : null;
+    expense.customType = expenseType ? "" : customType;
     expense.party = partyId;
     expense.amount = amountNumber;
     expense.paidAmount = paidAmountNumber;

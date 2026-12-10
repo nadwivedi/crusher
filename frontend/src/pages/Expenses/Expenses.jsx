@@ -23,8 +23,18 @@ const findCashParty = (partyList) => partyList.find((party) => (
   party.type === 'cash-in-hand' && String(party.name || '').trim().toLowerCase() === CASH_PARTY.name.toLowerCase()
 )) || null;
 
+// "Other" in the Expense Type list: the type is then written by hand instead of picked
+const OTHER_TYPE_ID = '__other__';
+const OTHER_TYPE_OPTION = { _id: OTHER_TYPE_ID, name: 'Other (write the type)' };
+
+// The type shown for an expense: its group from the list, or the one written by hand
+const getExpenseTypeName = (expense) => (
+  String(expense?.expenseGroup?.name || expense?.customType || '').trim()
+);
+
 const getInitialForm = () => ({
   expenseGroup: '',
+  customType: '',
   party: '',
   amount: '',
   paymentAmount: '',
@@ -50,7 +60,7 @@ const getExpenseCategoryAmounts = (expense) => {
     }));
   }
   return [{
-    name: String(expense?.expenseGroup?.name || 'Uncategorised').trim() || 'Uncategorised',
+    name: getExpenseTypeName(expense) || 'Uncategorised',
     amount: Number(expense?.amount || 0),
     quantity: 0,
     unit: ''
@@ -500,11 +510,12 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
       && normalizedQuery
       && normalizedQuery === normalizedSelectedName
     ) {
-      return availableExpenseGroups;
+      return isGoodsExpense ? availableExpenseGroups : [...availableExpenseGroups, OTHER_TYPE_OPTION];
     }
 
-    return filteredExpenseGroups;
-  }, [availableExpenseGroups, expenseGroupQuery, filteredExpenseGroups, isExpenseGroupSectionActive, selectedExpenseGroupName]);
+    return isGoodsExpense ? filteredExpenseGroups : [...filteredExpenseGroups, OTHER_TYPE_OPTION];
+  }, [availableExpenseGroups, expenseGroupQuery, filteredExpenseGroups, isExpenseGroupSectionActive, isGoodsExpense, selectedExpenseGroupName]);
+  const isOtherType = formData.expenseGroup === OTHER_TYPE_ID;
 
   const partyOptions = useMemo(() => {
     const normalizedQuery = normalizeText(partyQuery);
@@ -680,6 +691,13 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
       return;
     }
 
+    if (group._id === OTHER_TYPE_ID) {
+      setExpenseGroupQuery('Other');
+      setFormData((prev) => ({ ...prev, expenseGroup: OTHER_TYPE_ID }));
+      setExpenseGroupListIndex(expenseGroupOptions.length - 1);
+      return;
+    }
+
     setExpenseGroupQuery(group.name);
     setFormData((prev) => ({ ...prev, expenseGroup: group._id }));
     const selectedIndex = getMatchingExpenseGroups(group.name).findIndex((item) => String(item._id) === String(group._id));
@@ -721,6 +739,10 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
     }
 
     const exactGroup = findExactExpenseGroup(value);
+    if (!exactGroup && !isGoodsExpense && normalizeText(value) === 'other') {
+      setFormData((prev) => ({ ...prev, expenseGroup: OTHER_TYPE_ID }));
+      return;
+    }
     if (exactGroup) {
       setFormData((prev) => ({ ...prev, expenseGroup: exactGroup._id }));
       const exactIndex = getMatchingExpenseGroups(value).findIndex((item) => String(item._id) === String(exactGroup._id));
@@ -1047,7 +1069,8 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
     setEditingId(expense._id);
     setExpenseEntryType('normal');
     setFormData({
-      expenseGroup: expense.expenseGroup?._id || '',
+      expenseGroup: expense.expenseGroup?._id || (expense.customType ? OTHER_TYPE_ID : ''),
+      customType: expense.expenseGroup?._id ? '' : (expense.customType || ''),
       party: expense.party?._id || '',
       amount: String(expense.amount ?? ''),
       paymentAmount: String(expense.paidAmount ?? expense.amount ?? ''),
@@ -1055,7 +1078,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
       expenseDate: formatDateForInput(expense.expenseDate),
       notes: expense.notes || ''
     });
-    setExpenseGroupQuery(expense.expenseGroup?.name || '');
+    setExpenseGroupQuery(expense.expenseGroup?.name || (expense.customType ? 'Other' : ''));
     setPartyQuery(expense.party?.name || CASH_PARTY.name);
     setMethodQuery(accountOptions.find((option) => option.value === accountId)?.label || defaultAccountLabel);
     setError('');
@@ -1241,7 +1264,13 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
     event.preventDefault();
 
     if (!formData.expenseGroup && goodsItems.length === 0) {
-      setError('Expense group is required');
+      setError('Expense type is required');
+      return;
+    }
+
+    const customType = String(formData.customType || '').trim();
+    if (!isGoodsExpense && isOtherType && !customType) {
+      setError('Write the expense type for Other');
       return;
     }
 
@@ -1281,7 +1310,8 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
       const paidFromAccountId = formData.account || defaultAccountId;
       const paidFromAccount = accounts.find((account) => String(account._id) === String(paidFromAccountId));
       const payload = {
-        expenseGroup: isGoodsExpense ? expenseItems[0]?.expenseGroup : formData.expenseGroup,
+        expenseGroup: isGoodsExpense ? expenseItems[0]?.expenseGroup : (isOtherType ? null : formData.expenseGroup),
+        customType: !isGoodsExpense && isOtherType ? customType : '',
         party: formData.party || null,
         amount: resolvedAmount,
         paidAmount: isGoodsExpense || isCashExpense ? resolvedAmount : expensePaidAmount,
@@ -1329,7 +1359,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
 
       const haystack = [
         item.expenseNumber,
-        item.expenseGroup?.name,
+        getExpenseTypeName(item),
         item.party?.name,
         item.method,
         item.account?.name,
@@ -1485,6 +1515,21 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
                     />
                   )}
                 </div>
+                {isOtherType && (
+                  <input
+                    id="expense-custom-type-input"
+                    className="input mt-2"
+                    type="text"
+                    name="customType"
+                    value={formData.customType}
+                    onChange={handleChange}
+                    onKeyDown={handleSelectEnterMoveNext}
+                    placeholder="Write the expense type, e.g. Tyre puncture"
+                    autoComplete="off"
+                    autoFocus
+                    required
+                  />
+                )}
               </div>
             </div>
 
@@ -1641,7 +1686,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
           {tableRange === 'custom' && (
             <CustomRangeButton from={customFrom} to={customTo} onClick={() => setShowCustomPicker(true)} />
           )}
-          <button type="button" className="btn-primary" onClick={handleOpenForm} disabled={expenseGroups.length === 0}>
+          <button type="button" className="btn-primary" onClick={handleOpenForm}>
             <Plus size={18} /> Add Expense
           </button>
         </div>
@@ -1734,7 +1779,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
               {visibleExpenses.map((expense) => (
                 <li key={expense._id} className="px-4 py-2.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className="min-w-0 truncate text-sm font-semibold text-slate-800">{expense.expenseGroup?.name || 'Expense'}</p>
+                    <p className="min-w-0 truncate text-sm font-semibold text-slate-800">{getExpenseTypeName(expense) || 'Expense'}</p>
                     <p className="shrink-0 text-sm font-bold text-rose-700">{formatCurrency(expense.amount)}</p>
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-3 text-xs text-slate-500">
@@ -1774,7 +1819,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
                         <span className="block text-[11px] leading-tight text-slate-400">{expense.expenseNumber || '-'}</span>
                       </td>
                       <td className={TD}>
-                        <p className="font-semibold text-slate-800">{expense.expenseGroup?.name || '-'}</p>
+                        <p className="font-semibold text-slate-800">{getExpenseTypeName(expense) || '-'}</p>
                         {getExpenseQtyLabel(expense) && <p className="text-[11px] text-slate-500">{getExpenseQtyLabel(expense)}</p>}
                       </td>
                       <td className={TD}>{expense.party?.name || '—'}</td>

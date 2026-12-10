@@ -187,7 +187,7 @@ const collectActivity = async (req, from, to) => {
     })),
     ...expenses.map((expense) => ({
       ...base("expense", expense, expense.expenseDate),
-      title: expense.expenseGroup?.name || "Expense",
+      title: (expense.expenseGroup?.name || expense.customType) || "Expense",
       detail: join([expense.party?.name, expense.notes, expense.method]),
       amount: toNumber(expense.amount),
     })),
@@ -334,7 +334,7 @@ const field = (label, value, kind) => ({ label, value, ...(kind ? { kind } : {})
 const kg = (value) => (toNumber(value) ? `${qty(value)} kg` : "");
 const itemLines = (items) => (items || [])
   .map((item) => {
-    const name = item.productName || item.product?.name || item.expenseGroupName || item.expenseGroup?.name || "Item";
+    const name = item.productName || item.product?.name || item.expenseGroupName || (item.expenseGroup?.name || item.customType) || "Item";
     const unit = item.unit || item.product?.unit || "";
     const rate = toNumber(item.unitPrice) ? ` @ ${money(item.unitPrice)}` : "";
     return `${qty(item.quantity)}${unit ? ` ${unit}` : ""} ${name}${rate} = ${money(item.total || toNumber(item.quantity) * toNumber(item.unitPrice))}`;
@@ -558,11 +558,11 @@ const getActivityEntry = async (req, res) => {
       }
       const total = toNumber(expense.amount);
       const paid = toNumber(expense.paidAmount ?? expense.amount);
-      title = expense.expenseGroup?.name || "Expense";
+      title = (expense.expenseGroup?.name || expense.customType) || "Expense";
       fields = [
         field("Expense No", expense.expenseNumber),
         field("Date", expense.expenseDate, "date"),
-        field("Expense type", expense.expenseGroup?.name),
+        field("Expense type", (expense.expenseGroup?.name || expense.customType)),
         field("Party", expense.party?.name),
         field("Items", itemLines(expense.items)),
         field("Amount", total, "money"),

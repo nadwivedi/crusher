@@ -45,8 +45,18 @@ const expenseSchema = new mongoose.Schema(
     expenseGroup: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "ExpenseType",
-      required: true,
+      // Not needed when the type is written by hand ("Other")
+      required() {
+        return !String(this.customType || "").trim();
+      },
+      default: null,
       alias: "expenseType",
+    },
+    // Expense type written by hand when "Other" is picked instead of one from the list
+    customType: {
+      type: String,
+      trim: true,
+      default: "",
     },
     expenseNumber: {
       type: String,

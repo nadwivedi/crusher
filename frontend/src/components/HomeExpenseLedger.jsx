@@ -18,7 +18,7 @@ const formatDate = (value) => {
 const getExpenseKind = (expense) => (Array.isArray(expense?.items) && expense.items.length > 0 ? 'purchase' : 'normal');
 
 const getExpenseItemSummary = (expense) => {
-  if (!Array.isArray(expense?.items) || expense.items.length === 0) return expense?.expenseGroup?.name || '-';
+  if (!Array.isArray(expense?.items) || expense.items.length === 0) return expense?.expenseGroup?.name || expense?.customType || '-';
 
   return expense.items
     .map((item) => item.expenseGroupName || item.expenseGroup?.name || 'Item')

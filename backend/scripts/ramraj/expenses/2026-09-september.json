@@ -1,0 +1,1520 @@
+{
+  "month": "September 2026",
+  "sheet": "SEPTEMBER EXPENSE",
+  "count": 167,
+  "total": 804540,
+  "totalByMode": {
+    "cash": 355000,
+    "phonepe": 444540,
+    "mixed": 5000
+  },
+  "sheetTotalLine": 804540,
+  "checkThese": [
+    "row 51: says 'cash & p2 bhai pay' (cash and phonepe, split not given) - 'sarpanch mistry plant boundary' 5000"
+  ],
+  "expenses": [
+    {
+      "date": "2026-09-01",
+      "voucherNo": null,
+      "expenseName": "2010 Gadi diesel tank full",
+      "sheetRow": 4,
+      "amount": 17670,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-01",
+      "voucherNo": null,
+      "expenseName": "chandu ko diye machis ke liye diye",
+      "sheetRow": 5,
+      "amount": 10,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-01",
+      "voucherNo": null,
+      "expenseName": "tomato bandhne ke liye sutly& rassi",
+      "sheetRow": 6,
+      "amount": 14650,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-01",
+      "voucherNo": null,
+      "expenseName": "sunil bade rawat salary advance",
+      "sheetRow": 7,
+      "amount": 350,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-02",
+      "voucherNo": 1323,
+      "expenseName": "mado labour tomato dawai dali",
+      "sheetRow": 9,
+      "amount": 3200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-02",
+      "voucherNo": null,
+      "expenseName": "deewan& monu nasta kharai",
+      "sheetRow": 10,
+      "amount": 20,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-02",
+      "voucherNo": null,
+      "expenseName": "tomato khuntha ke diye",
+      "sheetRow": 11,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-02",
+      "voucherNo": null,
+      "expenseName": "jasrath tomato labour",
+      "sheetRow": 12,
+      "amount": 3000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-02",
+      "voucherNo": null,
+      "expenseName": "mirchi tolne kanta laye rent pr",
+      "sheetRow": 13,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-03",
+      "voucherNo": 1324,
+      "expenseName": "shivraj adiwashi padoda labour",
+      "sheetRow": 15,
+      "amount": 1500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-03",
+      "voucherNo": null,
+      "expenseName": "mulayam parihar udadi dawai dali",
+      "sheetRow": 16,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-03",
+      "voucherNo": null,
+      "expenseName": "jasrath tomato labour",
+      "sheetRow": 17,
+      "amount": 5000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-04",
+      "voucherNo": null,
+      "expenseName": "tomato baans laye jeetendra baghel",
+      "sheetRow": 19,
+      "amount": 38500,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-06",
+      "voucherNo": 1235,
+      "expenseName": "sunil bade rawat salary advance",
+      "sheetRow": 21,
+      "amount": 2050,
+      "paymentMode": "cash",
+      "notes": "cash deewan"
+    },
+    {
+      "date": "2026-09-06",
+      "voucherNo": null,
+      "expenseName": "vikas pal salary advance",
+      "sheetRow": 22,
+      "amount": 450,
+      "paymentMode": "cash",
+      "notes": "cash deewan"
+    },
+    {
+      "date": "2026-09-06",
+      "voucherNo": null,
+      "expenseName": "deewan aug salary advance",
+      "sheetRow": 23,
+      "amount": 3400,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-06",
+      "voucherNo": null,
+      "expenseName": "lalit aug salary advance",
+      "sheetRow": 24,
+      "amount": 3300,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-06",
+      "voucherNo": null,
+      "expenseName": "sshishupal aug. salary advance",
+      "sheetRow": 25,
+      "amount": 3300,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-07",
+      "voucherNo": null,
+      "expenseName": "asha halke labour advance",
+      "sheetRow": 27,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-07",
+      "voucherNo": null,
+      "expenseName": "jasrath labour advance",
+      "sheetRow": 28,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-07",
+      "voucherNo": null,
+      "expenseName": "tomato khunta advance",
+      "sheetRow": 29,
+      "amount": 500,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-08",
+      "voucherNo": 1326,
+      "expenseName": "shivraj adiwashi padoda labour",
+      "sheetRow": 31,
+      "amount": 1500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-08",
+      "voucherNo": 1327,
+      "expenseName": "abhishek mado ko diye udadi dawai dali",
+      "sheetRow": 32,
+      "amount": 350,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-08",
+      "voucherNo": 1328,
+      "expenseName": "lalit bike petrol bhabhiji ne diye",
+      "sheetRow": 33,
+      "amount": 400,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-08",
+      "voucherNo": 1329,
+      "expenseName": "tanki wala starter thik karwaya",
+      "sheetRow": 34,
+      "amount": 300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": 1330,
+      "expenseName": "shivraj adiwashi padoda labour",
+      "sheetRow": 36,
+      "amount": 10000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": 1331,
+      "expenseName": "munni chilawad labour ko diye",
+      "sheetRow": 37,
+      "amount": 700,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": 1332,
+      "expenseName": "neeraj adiwashi advance",
+      "sheetRow": 38,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": 1333,
+      "expenseName": "govind adiwashi advance",
+      "sheetRow": 39,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": 1334,
+      "expenseName": "halke chilawad labour",
+      "sheetRow": 40,
+      "amount": 3500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": 1335,
+      "expenseName": "sarpanch mistry plant boundary",
+      "sheetRow": 41,
+      "amount": 5000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": null,
+      "expenseName": "chandu ko daaru & sulochan jointer ke liye",
+      "sheetRow": 42,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-09",
+      "voucherNo": null,
+      "expenseName": "tomato ghas dawai sempra/sipra",
+      "sheetRow": 43,
+      "amount": 5200,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-10",
+      "voucherNo": null,
+      "expenseName": "tomato farm khunta 150 pcs",
+      "sheetRow": 45,
+      "amount": 2850,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-10",
+      "voucherNo": null,
+      "expenseName": "tomato bad ghas dawai sipra",
+      "sheetRow": 46,
+      "amount": 18350,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-10",
+      "voucherNo": null,
+      "expenseName": "drip k saman lalit laya",
+      "sheetRow": 47,
+      "amount": 300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-10",
+      "voucherNo": null,
+      "expenseName": "camper diesel tongra pump pr",
+      "sheetRow": 48,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-10",
+      "voucherNo": null,
+      "expenseName": "2010 dhikwani overload charge",
+      "sheetRow": 49,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-11",
+      "voucherNo": 1336,
+      "expenseName": "sarpanch mistry plant boundary",
+      "sheetRow": 51,
+      "amount": 5000,
+      "paymentMode": "mixed",
+      "notes": "cash & p2 bhai pay"
+    },
+    {
+      "date": "2026-09-11",
+      "voucherNo": null,
+      "expenseName": "2010 Gadi diesel tank full",
+      "sheetRow": 52,
+      "amount": 19250,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-11",
+      "voucherNo": null,
+      "expenseName": "plant boundary pahra/chehli ki rassi",
+      "sheetRow": 53,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-11",
+      "voucherNo": null,
+      "expenseName": "2010 gadi tyre pancher old payment",
+      "sheetRow": 54,
+      "amount": 2000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-11",
+      "voucherNo": null,
+      "expenseName": "bhabhiji ko diye deewan ke dwara",
+      "sheetRow": 55,
+      "amount": 3000,
+      "paymentMode": "phonepe",
+      "notes": "bhabhiji ko diye"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": 1337,
+      "expenseName": "jasrath adiwashi tomato labour",
+      "sheetRow": 57,
+      "amount": 3000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "tendua police station pr jma kiye",
+      "sheetRow": 58,
+      "amount": 10000,
+      "paymentMode": "cash",
+      "notes": "cash deewan"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "devri police station pr jma kiye",
+      "sheetRow": 59,
+      "amount": 18000,
+      "paymentMode": "cash",
+      "notes": "cash deewan"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "lalit ko diye uske old sesh the",
+      "sheetRow": 60,
+      "amount": 1300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "lalit salary advance",
+      "sheetRow": 61,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "monu rajawat salary advance",
+      "sheetRow": 62,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "section pipe,footwal,clamp for tullu",
+      "sheetRow": 63,
+      "amount": 300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "tullu uthakar laye & bike petrol",
+      "sheetRow": 64,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "chandu ko diye dadi banwane ke liye",
+      "sheetRow": 65,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-12",
+      "voucherNo": null,
+      "expenseName": "3 battery charge & 2 battery khuti",
+      "sheetRow": 66,
+      "amount": 600,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": 1338,
+      "expenseName": "asha chilawad labour 31/8/26 to12/9/26",
+      "sheetRow": 68,
+      "amount": 9000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": 1339,
+      "expenseName": "shivraj adiwashi padoda labour",
+      "sheetRow": 69,
+      "amount": 26500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": 1340,
+      "expenseName": "saurav ojha salary advance",
+      "sheetRow": 70,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": null,
+      "expenseName": "naveen ko diye drip k gadda khoda",
+      "sheetRow": 71,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": null,
+      "expenseName": "padoda labour ko diye",
+      "sheetRow": 72,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": null,
+      "expenseName": "powertrac mein diesel bans laye",
+      "sheetRow": 73,
+      "amount": 500,
+      "paymentMode": "phonepe",
+      "notes": "deewan pay"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": null,
+      "expenseName": "2010 diesel tank full",
+      "sheetRow": 74,
+      "amount": 18100,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-13",
+      "voucherNo": null,
+      "expenseName": "gate wale ke liye baans laye sunil bade",
+      "sheetRow": 75,
+      "amount": 56000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-14",
+      "voucherNo": null,
+      "expenseName": "asha ko diye 12/9/26 tak hisab clear",
+      "sheetRow": 77,
+      "amount": 400,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1341,
+      "expenseName": "jasrath ko advance diye",
+      "sheetRow": 78,
+      "amount": 4000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1342,
+      "expenseName": "ajay adiwashi ko advance diye",
+      "sheetRow": 79,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1343,
+      "expenseName": "jagram adiwashi ko advance",
+      "sheetRow": 80,
+      "amount": 2500,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1344,
+      "expenseName": "govind adiwashi advance",
+      "sheetRow": 81,
+      "amount": 3000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1345,
+      "expenseName": "deshraj adiwashi advance",
+      "sheetRow": 82,
+      "amount": 5000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1341,
+      "expenseName": "neeraj adiwashi tomato labour",
+      "sheetRow": 83,
+      "amount": 2500,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1347,
+      "expenseName": "hakam singh labour hisab",
+      "sheetRow": 84,
+      "amount": 3000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": 1348,
+      "expenseName": "2010 gadi nikalwayi & tochan charge",
+      "sheetRow": 85,
+      "amount": 1000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": null,
+      "expenseName": "2010 dhikwani overload charge",
+      "sheetRow": 86,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": null,
+      "expenseName": "2010 fastag recharge",
+      "sheetRow": 87,
+      "amount": 1000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-15",
+      "voucherNo": null,
+      "expenseName": "2010 diesel tank full",
+      "sheetRow": 88,
+      "amount": 18900,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-16",
+      "voucherNo": null,
+      "expenseName": "shishupal aug.salary advance",
+      "sheetRow": 90,
+      "amount": 1500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-16",
+      "voucherNo": null,
+      "expenseName": "dargwan mein goth ke liye diye",
+      "sheetRow": 91,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-16",
+      "voucherNo": null,
+      "expenseName": "samera begam tata m/c gwl trailer rent",
+      "sheetRow": 92,
+      "amount": 18000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-16",
+      "voucherNo": null,
+      "expenseName": "mangal Ko diye tata m/c lekr gwl gya",
+      "sheetRow": 93,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-17",
+      "voucherNo": 1349,
+      "expenseName": "saurav ojha ki saalry se katenge diesel becha",
+      "sheetRow": 95,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": ""
+    },
+    {
+      "date": "2026-09-17",
+      "voucherNo": null,
+      "expenseName": "camper diesel tongra pump pr",
+      "sheetRow": 96,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-17",
+      "voucherNo": null,
+      "expenseName": "tomato dawai mein deewan ne diye",
+      "sheetRow": 97,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-17",
+      "voucherNo": null,
+      "expenseName": "sunil bade rawat salary advance",
+      "sheetRow": 98,
+      "amount": 850,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-17",
+      "voucherNo": null,
+      "expenseName": "deewan bade nasta shivpuri dawai lene gye",
+      "sheetRow": 99,
+      "amount": 50,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-18",
+      "voucherNo": null,
+      "expenseName": "bade bike petrol company uses",
+      "sheetRow": 101,
+      "amount": 70,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-18",
+      "voucherNo": null,
+      "expenseName": "company bike petrol",
+      "sheetRow": 102,
+      "amount": 130,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": 1350,
+      "expenseName": "shivraj adiwashi padoda labour",
+      "sheetRow": 104,
+      "amount": 6000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": 1351,
+      "expenseName": "jasrath adiwashi tomato labour",
+      "sheetRow": 105,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": 1352,
+      "expenseName": "asha chilawad labour 13/9/26 to 18/9/2026",
+      "sheetRow": 106,
+      "amount": 3000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "rohit sen driver august salary",
+      "sheetRow": 107,
+      "amount": 2532,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "shishupal aug.salary",
+      "sheetRow": 108,
+      "amount": 8200,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "deewan august salary",
+      "sheetRow": 109,
+      "amount": 8527,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "vikas driver august salary",
+      "sheetRow": 110,
+      "amount": 12210,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "akal/hakam singh august salary",
+      "sheetRow": 111,
+      "amount": 8862,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "monu jcb operator august salary",
+      "sheetRow": 112,
+      "amount": 10300,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "pawan cook august salary",
+      "sheetRow": 113,
+      "amount": 4500,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "jahidul seikh operation team july advance",
+      "sheetRow": 114,
+      "amount": 100000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-19",
+      "voucherNo": null,
+      "expenseName": "company mobile recharge",
+      "sheetRow": 115,
+      "amount": 349,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-20",
+      "voucherNo": 1353,
+      "expenseName": "avdesh pahadi ko diye udadi katwayi ke liye",
+      "sheetRow": 117,
+      "amount": 10000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1354,
+      "expenseName": "govind adiwashi advance",
+      "sheetRow": 119,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1355,
+      "expenseName": "neeraj kushwah swagil khana banaya dargwan mein",
+      "sheetRow": 120,
+      "amount": 800,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1356,
+      "expenseName": "shivkumar parihar tomato dawai dali 60 pump",
+      "sheetRow": 121,
+      "amount": 1200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1357,
+      "expenseName": "chilawad rai road maintenance mistry charge",
+      "sheetRow": 122,
+      "amount": 800,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1358,
+      "expenseName": "jagram adiwashi ko advance",
+      "sheetRow": 123,
+      "amount": 1500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1359,
+      "expenseName": "jasrath labour advasnce",
+      "sheetRow": 124,
+      "amount": 300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1360,
+      "expenseName": "ramo chilawad labour",
+      "sheetRow": 125,
+      "amount": 600,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1361,
+      "expenseName": "ravi mado mirchi dawai dali 80 pump",
+      "sheetRow": 126,
+      "amount": 1600,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1362,
+      "expenseName": "neeraj adiwashi labour advance",
+      "sheetRow": 127,
+      "amount": 2000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1363,
+      "expenseName": "2010 Gadi diesel tank full",
+      "sheetRow": 128,
+      "amount": 18000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": 1364,
+      "expenseName": "bhawar singh banjara",
+      "sheetRow": 129,
+      "amount": 5000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": null,
+      "expenseName": "sunil bade ke udhar diye bhabhiji ne liye the",
+      "sheetRow": 130,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": null,
+      "expenseName": "farm socket,pipe & other material",
+      "sheetRow": 131,
+      "amount": 300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-21",
+      "voucherNo": null,
+      "expenseName": "drip pipe 2 socket,onion,cow ke liye dawai",
+      "sheetRow": 132,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": 1365,
+      "expenseName": "shivkumar mado labour tomato& mirchi 115 pump dawai",
+      "sheetRow": 134,
+      "amount": 2300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "stock file 2 motor bearing vibrator wali NJ2311",
+      "sheetRow": 135,
+      "amount": 9400,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "BIKE PETROL SHIVPURI",
+      "sheetRow": 136,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "TATA m/c saman bus pr rakha gwl ke liye",
+      "sheetRow": 137,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "drip rubber & nasta deewan",
+      "sheetRow": 138,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "10 strait nut in advance",
+      "sheetRow": 139,
+      "amount": 1200,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "tillu bhai ko diye rai road pr maintenace kharche keliye",
+      "sheetRow": 140,
+      "amount": 800,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "deewan shishupal kharai night khana khaya c2 bhai ko bataya",
+      "sheetRow": 141,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-22",
+      "voucherNo": null,
+      "expenseName": "2010 gadi air check karwayi sabhi tyres mein",
+      "sheetRow": 142,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": 1366,
+      "expenseName": "rai road maintenace mistry charge 2 days",
+      "sheetRow": 144,
+      "amount": 1600,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": 1367,
+      "expenseName": "asha chilawad labour hisab 13/9/26 to 18/9/2026",
+      "sheetRow": 145,
+      "amount": 6750,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": 1368,
+      "expenseName": "jasrath adiwashi tomato labour",
+      "sheetRow": 146,
+      "amount": 5900,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": 1369,
+      "expenseName": "jagram adiwashi ko advance",
+      "sheetRow": 147,
+      "amount": 1600,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": 1370,
+      "expenseName": "govind adiwashi advance",
+      "sheetRow": 148,
+      "amount": 1200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": 1371,
+      "expenseName": "hakam singh adiwashi labour hisab",
+      "sheetRow": 149,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": null,
+      "expenseName": "hakam L&T OPERATOR 2DAYS salry advance",
+      "sheetRow": 150,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": null,
+      "expenseName": "2010 gadi tyre pancher & patch",
+      "sheetRow": 151,
+      "amount": 700,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": null,
+      "expenseName": "avdesh pahadi ko diye udadi katwayi ke liye",
+      "sheetRow": 152,
+      "amount": 20000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": null,
+      "expenseName": "2010 Gadi diesel tank full",
+      "sheetRow": 153,
+      "amount": 18070,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-23",
+      "voucherNo": null,
+      "expenseName": "deewan bike petrol",
+      "sheetRow": 154,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-24",
+      "voucherNo": null,
+      "expenseName": "tirpal uadai dhakne ke liye",
+      "sheetRow": 156,
+      "amount": 2600,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-24",
+      "voucherNo": null,
+      "expenseName": "bike petrol & drip tape",
+      "sheetRow": 157,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-24",
+      "voucherNo": null,
+      "expenseName": "rai road pr maintenaqce work mistry charge",
+      "sheetRow": 158,
+      "amount": 800,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-24",
+      "voucherNo": null,
+      "expenseName": "lokendra ko diye bhabhiji ne",
+      "sheetRow": 159,
+      "amount": 100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-25",
+      "voucherNo": null,
+      "expenseName": "avdesh pahadi ko diye diesel ke liye",
+      "sheetRow": 161,
+      "amount": 2000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-27",
+      "voucherNo": 1372,
+      "expenseName": "rahul shivhare rai road pr tree safai karya karwaya",
+      "sheetRow": 163,
+      "amount": 15000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-27",
+      "voucherNo": null,
+      "expenseName": "shivkumar,abhishek etc tomato dawai dali 120 pump 400rupee sesh",
+      "sheetRow": 164,
+      "amount": 2000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": null,
+      "expenseName": "abhishek & nikhil mirchi mein dawai dali",
+      "sheetRow": 165,
+      "amount": 1200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1375,
+      "expenseName": "2009,2010,340,341 gadi kam material advance",
+      "sheetRow": 166,
+      "amount": 25000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1376,
+      "expenseName": "2009,340,341 wiring mistri charge",
+      "sheetRow": 167,
+      "amount": 1200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1377,
+      "expenseName": "texi bhada mistri plant pr aaye",
+      "sheetRow": 168,
+      "amount": 1000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1378,
+      "expenseName": "banti & gablu mistri sethji ne diye apni eksha se",
+      "sheetRow": 169,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1379,
+      "expenseName": "camper ko start kiya mistri charge",
+      "sheetRow": 170,
+      "amount": 1100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1380,
+      "expenseName": "monu jcb operator salary advance",
+      "sheetRow": 171,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1381,
+      "expenseName": "vikas pal salary advance",
+      "sheetRow": 172,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": 1382,
+      "expenseName": "janved driver salary advance",
+      "sheetRow": 173,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": null,
+      "expenseName": "bossji personal uses",
+      "sheetRow": 174,
+      "amount": 1300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": null,
+      "expenseName": "chandu gujiya& samosa",
+      "sheetRow": 175,
+      "amount": 130,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": null,
+      "expenseName": "vegitables",
+      "sheetRow": 176,
+      "amount": 70,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-28",
+      "voucherNo": null,
+      "expenseName": "jagram adiwashi ko advance",
+      "sheetRow": 177,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-29",
+      "voucherNo": 1383,
+      "expenseName": "bhabhiji,c2 bhai,p2 bhai fertilizer share jma kiya",
+      "sheetRow": 179,
+      "amount": 9000,
+      "paymentMode": "cash",
+      "notes": "cash deewan"
+    },
+    {
+      "date": "2026-09-29",
+      "voucherNo": 1384,
+      "expenseName": "2010,2009,340,341 gearoil,croneoil,texi bhada etc charge",
+      "sheetRow": 180,
+      "amount": 1100,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-29",
+      "voucherNo": 1385,
+      "expenseName": "rathore enterprises vibrator 2 motor bharwayi charge",
+      "sheetRow": 181,
+      "amount": 8600,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-29",
+      "voucherNo": 1386,
+      "expenseName": "jahidul seikh operation team july advance",
+      "sheetRow": 182,
+      "amount": 10000,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-29",
+      "voucherNo": 1389,
+      "expenseName": "akal& hakam L&t salary advance",
+      "sheetRow": 183,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-29",
+      "voucherNo": null,
+      "expenseName": "2010 tyre pancher",
+      "sheetRow": 184,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": 1390,
+      "expenseName": "akal& hakam L&t salary advance",
+      "sheetRow": 186,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "sany turbo gwl rakha rent & bike petrol",
+      "sheetRow": 187,
+      "amount": 150,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "rakesh mehta se paise laye bike petrol",
+      "sheetRow": 188,
+      "amount": 200,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "jcb handle laye kharai se",
+      "sheetRow": 189,
+      "amount": 10500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "clamp meter,tester ,plas",
+      "sheetRow": 190,
+      "amount": 690,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "bike petrol",
+      "sheetRow": 191,
+      "amount": 200,
+      "paymentMode": "phonepe",
+      "notes": "p2 bhai pay"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "chainpulley charge motor niklwayi charge",
+      "sheetRow": 192,
+      "amount": 400,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "shishupal sep.salary advance",
+      "sheetRow": 193,
+      "amount": 500,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "Rajshree diesels tata m/c PUMP",
+      "sheetRow": 194,
+      "amount": 30000,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    },
+    {
+      "date": "2026-09-30",
+      "voucherNo": null,
+      "expenseName": "kolaras mandi urdi tulayi charge",
+      "sheetRow": 195,
+      "amount": 300,
+      "paymentMode": "cash",
+      "notes": "cash at plant"
+    }
+  ]
+}

@@ -425,14 +425,14 @@ const buildLedgerRowsForParty = ({ party, sales, purchases, receipts, payments, 
         return {
           type: "expense",
           displayType: paidAmount >= amount ? "Cash Expense" : paidAmount > 0 ? "Partial Expense" : "Credit Expense",
-          materialType: item.expenseGroup?.name || "Expense",
+          materialType: (item.expenseGroup?.name || item.customType) || "Expense",
           refId: item._id,
           partyId: party._id,
           partyName: party.name || "-",
           date: item.expenseDate || item.createdAt,
           entryCreatedAt: item.createdAt,
           refNumber: item.expenseNumber || "-",
-          itemSummary: item.expenseGroup?.name || "",
+          itemSummary: (item.expenseGroup?.name || item.customType) || "",
           note: String(item.notes || "").trim(),
           method: item.account?.name || "-",
           quantity: 0,
@@ -1207,7 +1207,7 @@ const getPartyLedgerEntryDetail = async (req, res) => {
         notes: String(expense.notes || "").trim(),
         fields: [
           { label: "Expense Date", value: expense.expenseDate || expense.createdAt },
-          { label: "Expense Type", value: expense.expenseGroup?.name || "-" },
+          { label: "Expense Type", value: (expense.expenseGroup?.name || expense.customType) || "-" },
           { label: "Paid Amount", value: formatAmount(paidAmount) },
           { label: "Pending Amount", value: formatAmount(Math.max(0, amount - paidAmount)) },
           { label: "Paid From", value: expense.account?.name || "-" },
@@ -1394,7 +1394,7 @@ const getDayBook = async (req, res) => {
           date: item.expenseDate || item.createdAt,
           entryCreatedAt: item.createdAt,
           voucherNumber: item.expenseNumber || "-",
-          partyName: item.party?.name || item.expenseGroup?.name || "-",
+          partyName: item.party?.name || (item.expenseGroup?.name || item.customType) || "-",
           method: item.method || "-",
           amount: Number(item.amount || 0),
           totalAmount: Number(item.amount || 0),
@@ -1521,7 +1521,7 @@ const getDashboardAnalytics = async (req, res) => {
 
     const [boulders, expenses, sales, parties, purchases, receipts, payments] = await Promise.all([
       Boulder.find(scopedFilter(req)).select("netWeight boulderDate createdAt partyId amount").lean(),
-      Expense.find(scopedFilter(req)).select("amount expenseDate createdAt expenseGroup").populate("expenseGroup", "name").lean(),
+      Expense.find(scopedFilter(req)).select("amount expenseDate createdAt expenseGroup customType").populate("expenseGroup", "name").lean(),
       Sales.find(scopedFilter(req)).select("stoneSize netWeight materialWeight totalAmount paidAmount saleDate createdAt partyId type").lean(),
       Party.find(scopedFilter(req)).select("name openingBalance openingBalanceType").lean(),
       Purchase.find(scopedFilter(req)).select("totalAmount purchaseDate createdAt party type").lean(),
@@ -1642,7 +1642,7 @@ const getDashboardAnalytics = async (req, res) => {
       const res = { '3d': new Map(), '7d': new Map(), '30d': new Map(), '90d': new Map(), 'thisYear': new Map(), 'lifetime': new Map(), 'custom': new Map() };
       
       for (const item of items) {
-         let category = item[categoryField];
+         let category = item[categoryField] || (categoryField === "expenseGroup" ? item.customType : undefined);
          if (category && typeof category === "object") category = category._id ? category.name : String(category);
          category = String(category || "Uncategorized").trim();
          if (category.toLowerCase() === "-") continue;
@@ -1870,7 +1870,7 @@ const getDashboardSummary = async (req, res) => {
     const [boulders, sales, expenses, purchases, receipts, payments] = await Promise.all([
       Boulder.find(scopedFilter(req, between("boulderDate", trendFrom))).select("netWeight amount entryMode tripCount boulderDate").lean(),
       Sales.find(scopedFilter(req, between("saleDate", trendFrom))).select("netWeight totalAmount paidAmount saleDate stoneSize pricingMode cubicMeterQty").lean(),
-      Expense.find(scopedFilter(req, between("expenseDate", trendFrom))).select("amount paidAmount expenseDate expenseGroup").populate("expenseGroup", "name").lean(),
+      Expense.find(scopedFilter(req, between("expenseDate", trendFrom))).select("amount paidAmount expenseDate expenseGroup customType").populate("expenseGroup", "name").lean(),
       Purchase.find(scopedFilter(req, between("purchaseDate", fromDate))).select("totalAmount paidAmount").lean(),
       Receipt.find(scopedFilter(req, between("receiptDate", fromDate))).select("amount").lean(),
       Payment.find(scopedFilter(req, between("paymentDate", fromDate))).select("amount").lean(),
@@ -1939,7 +1939,7 @@ const getDashboardSummary = async (req, res) => {
       if (date < fromDate) continue;
       expenseTotals.amount += amount;
       // Same grouping as Analytics' "Expenses by Type"
-      const typeName = String(item.expenseGroup?.name || "Uncategorized").trim() || "Uncategorized";
+      const typeName = String((item.expenseGroup?.name || item.customType) || "Uncategorized").trim() || "Uncategorized";
       const typeRow = expenseTypeMap.get(typeName) || { name: typeName, amount: 0, count: 0 };
       typeRow.amount += amount;
       typeRow.count += 1;
@@ -2451,18 +2451,18 @@ const getProfitLossReport = async (req, res) => {
     const expenseRows = expenses.map((expense) => {
       const items = Array.isArray(expense.items) ? expense.items : [];
       const itemNames = items
-        .map((item) => item.expenseGroup?.name || item.expenseGroupName)
+        .map((item) => (item.expenseGroup?.name || item.customType) || item.expenseGroupName)
         .filter(Boolean);
       return {
         _id: expense._id,
         kind: "expense",
         date: expense.expenseDate || expense.createdAt,
         number: expense.expenseNumber || "-",
-        category: expense.expenseGroup?.name || itemNames[0] || "Uncategorized",
+        category: (expense.expenseGroup?.name || expense.customType) || itemNames[0] || "Uncategorized",
         // Goods expenses can hold several groups; split them for the category breakdown
         splits: items.length > 0
           ? items.map((item) => ({
-            category: item.expenseGroup?.name || item.expenseGroupName || "Uncategorized",
+            category: (item.expenseGroup?.name || item.customType) || item.expenseGroupName || "Uncategorized",
             amount: toNumber(item.total),
           }))
           : null,
