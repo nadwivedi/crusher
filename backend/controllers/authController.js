@@ -418,6 +418,52 @@ module.exports = {
       return res.status(500).json({ success: false, message: "Failed to save the language" });
     }
   },
+  // Change the password of whoever is signed in (the owner, or the staff login itself).
+  // Wrong current password answers 400, not 401: the app sends any 401 back to the login page.
+  changePassword: async (req, res) => {
+    try {
+      if (req.adminAccess) {
+        return res.status(403).json({ success: false, message: "The password cannot be changed from admin access" });
+      }
+
+      const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
+      const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+      const confirmPassword = typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "";
+
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        return res.status(400).json({ success: false, message: "Fill in all the password fields", field: "required" });
+      }
+      if (newPassword.length < 6) {
+        return res.status(400).json({ success: false, message: "New password must be at least 6 characters", field: "newPassword" });
+      }
+      if (newPassword.length > 128) {
+        return res.status(400).json({ success: false, message: "New password is too long", field: "newPassword" });
+      }
+      if (newPassword !== confirmPassword) {
+        return res.status(400).json({ success: false, message: "New passwords do not match", field: "confirmPassword" });
+      }
+
+      const Model = req.employee ? Employee : User;
+      const account = await Model.findById(req.employee ? req.employee._id : req.userId).select("+password");
+      if (!account) {
+        return res.status(404).json({ success: false, message: "Account not found" });
+      }
+
+      if (!(await verifyPassword(currentPassword, account.password))) {
+        return res.status(400).json({ success: false, message: "Current password is incorrect", field: "currentPassword" });
+      }
+      if (await verifyPassword(newPassword, account.password)) {
+        return res.status(400).json({ success: false, message: "New password must be different from the current one", field: "newPassword" });
+      }
+
+      const hashed = await hashPassword(newPassword);
+      await Model.updateOne({ _id: account._id }, { $set: { password: hashed } });
+
+      return res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      return res.status(500).json({ success: false, message: "Failed to update the password" });
+    }
+  },
   updateCurrentUserSettings: async (req, res) => {
     try {
       const user = await User.findById(req.userId);

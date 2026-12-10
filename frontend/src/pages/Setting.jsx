@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarCheck, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, SlidersHorizontal, CloudSun, Crown, Download, Languages, LogOut, MessageCircle, Moon, Pencil, Scale, Sun } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, SlidersHorizontal, CloudSun, Crown, Download, Eye, EyeOff, Languages, LogOut, MessageCircle, Moon, Pencil, Scale, ShieldCheck, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EmployeeManagement from '../components/EmployeeManagement';
 import FormPopup from '../components/FormPopup';
@@ -10,6 +10,7 @@ import { LANGUAGES } from '../i18n/language';
 import { hasFeatureAccess } from '../utils/featureAccess';
 import usePwaInstall from '../hooks/usePwaInstall';
 import { isAppInstalled } from '../utils/pwaInstall';
+import apiClient from '../utils/api';
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light', hint: 'Bright white pages', Icon: Sun },
@@ -86,6 +87,89 @@ function RateInput({ name, value, onChange }) {
       placeholder="0"
       className="input text-right font-semibold"
     />
+  );
+}
+
+// Password box with an eye button to show / hide what was typed
+function PasswordInput({ id, label, value, onChange, autoComplete }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div>
+      <label className="label" htmlFor={id}>{label}</label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? 'text' : 'password'}
+          className="input pr-10"
+          value={value}
+          onChange={onChange}
+          autoComplete={autoComplete}
+          maxLength={128}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((shown) => !shown)}
+          className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+          aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+          tabIndex={-1}
+        >
+          {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const EMPTY_PASSWORD_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
+
+// Security: change the password of whoever is signed in (checked against the current one on the server)
+function SecuritySection() {
+  const [form, setForm] = useState(EMPTY_PASSWORD_FORM);
+  const [saving, setSaving] = useState(false);
+  const setField = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
+      toast.error('Fill in all the password fields');
+      return;
+    }
+    if (form.newPassword.length < 6) {
+      toast.error('New password must be at least 6 characters');
+      return;
+    }
+    if (form.newPassword !== form.confirmPassword) {
+      toast.error('New passwords do not match');
+      return;
+    }
+    setSaving(true);
+    try {
+      const response = await apiClient.patch('/users/current/password', form);
+      toast.success(response?.message || 'Password updated successfully');
+      setForm(EMPTY_PASSWORD_FORM);
+    } catch (error) {
+      toast.error(error?.message || 'Could not update the password');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="card">
+      <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900"><ShieldCheck size={16} /> Security</h2>
+      <p className="mt-0.5 text-xs text-slate-500">Change the password you sign in with.</p>
+      <form onSubmit={submit} className="mt-3 grid max-w-md gap-3">
+        <PasswordInput id="settings-current-password" label="Current Password" value={form.currentPassword} onChange={setField('currentPassword')} autoComplete="current-password" />
+        <PasswordInput id="settings-new-password" label="New Password" value={form.newPassword} onChange={setField('newPassword')} autoComplete="new-password" />
+        <PasswordInput id="settings-confirm-password" label="Confirm New Password" value={form.confirmPassword} onChange={setField('confirmPassword')} autoComplete="new-password" />
+        <p className="text-xs text-slate-500">Use at least 6 characters</p>
+        <div>
+          <button type="submit" className="btn-primary px-4" disabled={saving}>
+            {saving ? 'Updating...' : 'Update Password'}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -749,6 +833,9 @@ export default function Setting() {
       </section>
 
       {user?.role !== 'employee' && <EmployeeManagement />}
+
+      {/* Security: always the last section */}
+      {!user?.adminAccess && <SecuritySection />}
     </div>
   );
 }
