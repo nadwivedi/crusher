@@ -255,6 +255,46 @@ const describeStatementEntry = (row) => statementParticulars(row)
   .filter((text) => text && text !== '-')
   .join(' · ');
 
+// The material a party bought in a statement period: one row a material (20MM, 40MM ...) with the trips,
+// the tons of sales billed by weight, the cft of sales billed by volume and the amount. A sale return
+// takes its quantity and amount back off the same material. Sorted by size: 10MM, 20MM, 40MM, then by name.
+const buildMaterialAnalytics = (entries) => {
+  const byMaterial = new Map();
+  entries.forEach((row) => {
+    if (row?.type !== 'sale' && row?.type !== 'saleReturn') return;
+    const material = String(row.materialType || '').trim() || 'Material';
+    const key = material.toUpperCase();
+    if (!byMaterial.has(key)) byMaterial.set(key, { material, trips: 0, tons: 0, cft: 0, amount: 0 });
+    const item = byMaterial.get(key);
+    const sign = row.type === 'saleReturn' ? -1 : 1;
+    const quantity = Number(row.quantity || 0);
+    // Sale quantities come in kg when billed by ton, in cft when billed by volume
+    if (isPerCubicMeter(row.pricingMode)) item.cft += sign * quantity;
+    else item.tons += (sign * quantity) / 1000;
+    item.amount += sign * Number(row.amount || 0);
+    if (row.type === 'sale') item.trips += 1;
+  });
+  const sizeOf = (name) => {
+    const match = /^(\d+(?:\.\d+)?)\s*MM\b/i.exec(name);
+    return match ? Number(match[1]) : Infinity;
+  };
+  return [...byMaterial.values()]
+    .filter((item) => item.trips > 0 || Math.abs(item.amount) > 0.005)
+    .map((item) => ({ ...item, tons: Math.round(item.tons * 1000) / 1000, cft: Math.round(item.cft * 100) / 100 }))
+    .sort((a, b) => sizeOf(a.material) - sizeOf(b.material) || a.material.localeCompare(b.material));
+};
+
+// "20MM: 110 ton · 12 trips · Rs 55,000", for the Excel title lines
+const describeMaterialAnalytics = (item) => [
+  `${item.material}:`,
+  [
+    item.tons ? `${item.tons.toLocaleString('en-IN', { maximumFractionDigits: 3 })} ton` : '',
+    item.cft ? `${item.cft.toLocaleString('en-IN', { maximumFractionDigits: 2 })} cft` : '',
+    `${item.trips} trip${item.trips === 1 ? '' : 's'}`,
+    formatRs(item.amount)
+  ].filter(Boolean).join(' · ')
+].join(' ');
+
 // The lifetime statement asks the server for everything from a day before any entry
 const LIFETIME_FROM = '2000-01-01';
 
@@ -796,7 +836,7 @@ export default function PartyDetail() {
   // format: 'excel', 'pdf' (download), 'view' (open the PDF in a new tab) or 'share' (send the PDF file).
   // withOpening off leaves the opening balance out altogether: no brought-forward row, and every balance is
   // counted from zero, so the statement shows only the period's own sales, payments and their balance.
-  const handleExportStatement = async (format, fromDay, toDay, { lifetime = false, withNotes = false, withOpening = true } = {}) => {
+  const handleExportStatement = async (format, fromDay, toDay, { lifetime = false, withNotes = false, withOpening = true, withAnalytics = false } = {}) => {
     setExportingStatement(true);
     // The tab is opened now, while the click still counts, or the browser would block it
     const viewTab = format === 'view' ? window.open('', '_blank') : null;
@@ -927,6 +967,8 @@ export default function PartyDetail() {
           : `Balance of this period: ${describeBalance(closingBalance)}`,
         'Dr = receivable from the party, Cr = payable to the party'
       ].filter(Boolean);
+      // Off by default: when asked for, the material bought in the period (20MM 110 ton ...) goes on the statement
+      const analytics = withAnalytics ? buildMaterialAnalytics(entries) : null;
       const baseName = `${partyName.replace(/[\\/:*?"<>|]/g, '-')} ${lifetime ? 'Lifetime ' : ''}Statement`;
 
       if (format !== 'excel') {
@@ -942,7 +984,8 @@ export default function PartyDetail() {
           rows,
           totals,
           // The PDF turns landscape by itself when the columns need the room
-          summary: { opening: withOpening ? openingBalance : null, debit: totals.debit, credit: totals.credit, closing: closingBalance }
+          summary: { opening: withOpening ? openingBalance : null, debit: totals.debit, credit: totals.credit, closing: closingBalance },
+          analytics
         });
         const done = await deliverStatementPdf(doc, { format, fileName, viewTab, partyName, closingBalance, companyName });
         setShowStatement(false);
@@ -956,6 +999,10 @@ export default function PartyDetail() {
           fileName: getExportFileName(baseName, periodFrom, toDay),
           sheet: 'Statement',
           titleLines: companyName ? [companyName, ...titleLines] : titleLines,
+          // The material analytics go under the ledger
+          endLines: analytics
+            ? ['Material purchased in this period', ...(analytics.length ? analytics.map(describeMaterialAnalytics) : ['No material purchased'])]
+            : [],
           columns: columns.filter((column) => column.excel !== false),
           rows,
           totals

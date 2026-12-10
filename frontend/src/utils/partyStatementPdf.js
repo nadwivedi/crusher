@@ -516,6 +516,54 @@ const drawEntries = (doc, autoTable, { columns, rows, totals, widths, startY }) 
   return doc.lastAutoTable.finalY;
 };
 
+// The material the party bought in the period, one row a material: trips, tons, cft and amount.
+// analytics is [{ material, trips, tons, cft, amount }]; a Ton or Cft column is left out when no material has any.
+const qty = (value) => (value ? Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '-');
+
+const drawAnalytics = (doc, autoTable, { analytics, startY }) => {
+  const hasTons = analytics.some((item) => item.tons > 0);
+  const hasCft = analytics.some((item) => item.cft > 0);
+  const total = (key) => analytics.reduce((sum, item) => sum + Number(item[key] || 0), 0);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(...BRAND);
+  doc.text('MATERIAL PURCHASED IN THIS PERIOD', MARGIN, startY + 3);
+
+  const head = [['Material', 'Trips', ...(hasTons ? ['Quantity (Ton)'] : []), ...(hasCft ? ['Quantity (Cft)'] : []), 'Amount (Rs)']];
+  const body = analytics.map((item) => [
+    item.material,
+    String(item.trips),
+    ...(hasTons ? [qty(item.tons)] : []),
+    ...(hasCft ? [qty(item.cft)] : []),
+    money(item.amount)
+  ]);
+  const foot = analytics.length > 1
+    ? [['Total', String(total('trips')), ...(hasTons ? [qty(total('tons'))] : []), ...(hasCft ? [qty(total('cft'))] : []), money(total('amount'))]]
+    : undefined;
+  const last = head[0].length - 1;
+
+  autoTable(doc, {
+    startY: startY + 4.5,
+    head,
+    body,
+    foot,
+    showFoot: 'lastPage',
+    margin: { left: MARGIN, right: MARGIN },
+    theme: 'plain',
+    styles: { font: 'helvetica', fontSize: BODY_PT, textColor: INK, cellPadding: { top: 1.3, bottom: 1.3, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.2 },
+    headStyles: { fillColor: BRAND, textColor: 255, fontStyle: 'bold', fontSize: HEAD_PT },
+    footStyles: { fillColor: MONTH_TOTAL_FILL, textColor: INK, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: ZEBRA },
+    columnStyles: { 0: { fontStyle: 'bold' } },
+    didParseCell: (data) => {
+      if (data.column.index > 0) data.cell.styles.halign = 'right';
+      if (data.section === 'body' && data.column.index === last) data.cell.styles.fontStyle = 'bold';
+    }
+  });
+  return doc.lastAutoTable.finalY;
+};
+
 const drawClosing = (doc, tableEnd, { summary, pageWidth, pageHeight }) => {
   let y = tableEnd + 4;
   const height = 13;
@@ -572,10 +620,11 @@ const drawPageFooters = (doc, { business, party, pageWidth, pageHeight }) => {
  * Build a party statement and give back the jsPDF document, to save, open or share.
  * Rows come oldest first: the opening balance on top and the latest entry at the bottom. columns, rows and
  * totals are the ones the Excel export takes; rows carry a kind ('opening', 'month', 'entry', 'monthTotal').
- * summary is { opening, debit, credit, closing }; opening null leaves the opening balance out. Columns are as wide as their text, and the page turns
+ * summary is { opening, debit, credit, closing }; opening null leaves the opening balance out. analytics, when given,
+ * is the material bought in the period ([{ material, trips, tons, cft, amount }]), shown at the end after the closing balance. Columns are as wide as their text, and the page turns
  * landscape by itself when they leave the particulars too little room on a portrait page.
  */
-export const createStatementPdf = async ({ business = {}, party = {}, periodLabel, columns, rows, totals, summary }) => {
+export const createStatementPdf = async ({ business = {}, party = {}, periodLabel, columns, rows, totals, summary, analytics = null }) => {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const { pdfColumns, pdfRows } = shapeForPdf(columns.filter((column) => column.pdf !== false), rows);
 
@@ -594,7 +643,23 @@ export const createStatementPdf = async ({ business = {}, party = {}, periodLabe
   y = drawSummary(doc, { summary, startY: y + 2.5, pageWidth });
   const widths = fitWidths(pdfColumns, measured, pageWidth - MARGIN * 2);
   const tableEnd = drawEntries(doc, autoTable, { columns: pdfColumns, rows: pdfRows, totals, widths, startY: y + 3.5 });
-  drawClosing(doc, tableEnd, { summary, pageWidth, pageHeight });
+  const closingEnd = drawClosing(doc, tableEnd, { summary, pageWidth, pageHeight });
+  // The material analytics come last, after the whole ledger and the closing balance
+  if (Array.isArray(analytics)) {
+    let start = closingEnd + 5;
+    // The heading and at least a couple of rows together, or all of it on a new page
+    if (start + 22 > pageHeight - 15) {
+      doc.addPage();
+      start = 14;
+    }
+    if (analytics.length > 0) drawAnalytics(doc, autoTable, { analytics, startY: start });
+    else {
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(7.6);
+      doc.setTextColor(...MUTED);
+      doc.text('No material purchased in this period.', MARGIN, start + 3);
+    }
+  }
   drawPageFooters(doc, { business, party, pageWidth, pageHeight });
   return doc;
 };

@@ -25,7 +25,7 @@ const toCell = (column, value, style = {}) => {
 };
 
 // One sheet of the workbook; takes what downloadExcel takes
-const buildSheet = ({ sheet, columns, rows, totals, titleLines = [] }) => {
+const buildSheet = ({ sheet, columns, rows, totals, titleLines = [], endLines = [] }) => {
   const titleRows = titleLines.length > 0
     ? [...titleLines.map((line, index) => [{ value: line, type: String, ...(index === 0 ? { fontWeight: 'bold' } : {}) }]), [null]]
     : [];
@@ -41,6 +41,10 @@ const buildSheet = ({ sheet, columns, rows, totals, titleLines = [] }) => {
       if (index === 0 && value === undefined) return { value: 'Total', type: String, ...TOTAL_STYLE };
       return toCell(column, value, TOTAL_STYLE);
     }));
+  }
+  // Lines under the table, after a blank row (the first in bold)
+  if (endLines.length > 0) {
+    data.push([null], ...endLines.map((line, index) => [{ value: line, type: String, ...(index === 0 ? { fontWeight: 'bold' } : {}) }]));
   }
   return {
     data,
@@ -62,6 +66,7 @@ export const downloadExcelSheets = async ({ fileName, sheets }) => {
  * columns: [{ key, header, width, type: 'text' | 'number' | 'date', format, value: (row) => any }]
  * totals: { [column key]: value } for a bold last row; the first column reads "Total" unless given
  * titleLines: lines written above the table (the first in bold), e.g. the party and the period
+ * endLines: lines written under the table after a blank row (the first in bold)
  * A row with emphasis: true (a group heading or subtotal) is bold on a shaded background
  */
 export const downloadExcel = ({ fileName, ...table }) => downloadExcelSheets({ fileName, sheets: [table] });
