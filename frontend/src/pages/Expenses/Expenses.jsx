@@ -227,6 +227,8 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
   const [expenseGroupListIndex, setExpenseGroupListIndex] = useState(-1);
   const [partyListIndex, setPartyListIndex] = useState(-1);
   const [methodListIndex, setMethodListIndex] = useState(0);
+  // True only while the user types in Paid From; opening the list shows every account
+  const [isMethodTyping, setIsMethodTyping] = useState(false);
   const [isExpenseGroupSectionActive, setIsExpenseGroupSectionActive] = useState(false);
   const [isPartySectionActive, setIsPartySectionActive] = useState(false);
   const [isMethodSectionActive, setIsMethodSectionActive] = useState(false);
@@ -295,16 +297,6 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
     fetchExpenseGroups();
     fetchParties();
   }, []);
-
-  useEffect(() => {
-    if (!showForm) return;
-
-    const timer = setTimeout(() => {
-      expenseGroupInputRef.current?.focus();
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [showForm]);
 
   useEffect(() => {
     if (!showForm) return;
@@ -541,7 +533,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
       return accountOptions;
     }
 
-    if (!normalized) return accountOptions;
+    if (!normalized || !isMethodTyping) return accountOptions;
 
     const startsWith = accountOptions.filter((option) => normalizeText(option.label).startsWith(normalized));
     const includes = accountOptions.filter((option) => (
@@ -550,7 +542,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
     ));
 
     return [...startsWith, ...includes];
-  }, [accountOptions, isMethodSectionActive, methodQuery, selectedMethodLabel]);
+  }, [accountOptions, isMethodSectionActive, methodQuery, selectedMethodLabel, isMethodTyping]);
 
   const expenseGroupDropdownStyle = useFloatingDropdownPosition(
     expenseGroupSectionRef,
@@ -767,6 +759,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
 
   // Paid From behaves like a dropdown: focusing it shows every account, typing narrows the list
   const handleMethodFocus = (event) => {
+    setIsMethodTyping(false);
     setIsMethodSectionActive(true);
     event.target.select?.();
   };
@@ -774,6 +767,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
   const handleMethodInputChange = (event) => {
     const value = event.target.value;
     setMethodQuery(value);
+    setIsMethodTyping(true);
     setIsMethodSectionActive(true);
 
     const exactMatch = findExactMethod(value);
@@ -1453,7 +1447,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
                     className="input pr-10"
                     type="text"
                     value={expenseGroupQuery}
-                    onFocus={handleExpenseGroupFocus}
+                    onClick={() => (isExpenseGroupSectionActive ? setIsExpenseGroupSectionActive(false) : handleExpenseGroupFocus())}
                     onChange={handleExpenseGroupInputChange}
                     onKeyDown={handleExpenseGroupInputKeyDown}
                     placeholder="Type to search, e.g. Electricity"
@@ -1583,7 +1577,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
                     setIsMethodSectionActive(false);
                   }}
                 >
-                  <input id="expense-account-input" ref={methodInputRef} className="input pr-10" type="text" value={methodQuery} onFocus={handleMethodFocus} onClick={() => setIsMethodSectionActive(true)} onChange={handleMethodInputChange} onKeyDown={handleMethodInputKeyDown} placeholder="Cash or bank account" autoComplete="off" />
+                  <input id="expense-account-input" ref={methodInputRef} className="input pr-10" type="text" value={methodQuery} onFocus={handleMethodFocus} onClick={() => { if (!isMethodSectionActive) setIsMethodTyping(false); setIsMethodSectionActive(true); }} onChange={handleMethodInputChange} onKeyDown={handleMethodInputKeyDown} placeholder="Cash or bank account" autoComplete="off" />
                   <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-transform ${isMethodSectionActive ? 'rotate-180' : ''}`} />
 
                   {isMethodSectionActive && methodDropdownStyle && (
