@@ -3,3 +3,12 @@
 */dist-next/
 */dist-old/
 
+
+# Truck detector: local venv, downloaded models and saved alert photos
+vision/.venv/
+vision/detections/
+vision/*.pt
+# camera link (may hold the camera password)
+vision/config.json
+vision/dashboard/node_modules/
+vision/dashboard/dist/
