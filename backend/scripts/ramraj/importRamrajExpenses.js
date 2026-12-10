@@ -41,9 +41,20 @@ const onlyMonth = arg("month") ? String(arg("month")) : "";
 const commit = Boolean(arg("commit"));
 
 const money = (n) => `Rs ${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-// Same as the Expenses page: a "YYYY-MM-DD" date is saved as midnight UTC
-const toDate = (ymd) => new Date(ymd);
-const dupKey = (date, amount, type, notes) => [new Date(date).toISOString().slice(0, 10), Number(amount), String(type || "").trim().toLowerCase(), String(notes || "").trim().toLowerCase()].join("|");
+// The JSON dates are dd-mm-yyyy (yyyy-mm-dd also read). Saved as midnight UTC, like the Expenses page.
+const toDate = (value) => {
+  const text = String(value || "").trim();
+  let m = text.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  if (m) {
+    const [, d, mo, y] = m.map(Number);
+    const date = new Date(Date.UTC(y, mo - 1, d));
+    return date.getUTCDate() === d && date.getUTCMonth() === mo - 1 ? date : new Date(NaN);
+  }
+  m = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return new Date(NaN);
+};
+const dupKey = (date, amount, type, notes) => [(date instanceof Date ? date : toDate(date)).toISOString().slice(0, 10), Number(amount), String(type || "").trim().toLowerCase(), String(notes || "").trim().toLowerCase()].join("|");
 
 const loadRows = () => {
   if (!fs.existsSync(dir)) throw new Error(`Folder not found: ${dir}`);
@@ -138,7 +149,7 @@ const main = async () => {
   // Expense numbers: same counter as the Expenses page (EXP-<year>-NN), taken in one go per year
   const byYear = new Map();
   toAdd.forEach((r) => {
-    const y = toDate(r.date).getFullYear();
+    const y = toDate(r.date).getUTCFullYear();
     byYear.set(y, (byYear.get(y) || 0) + 1);
   });
   const nextNumber = new Map();
@@ -151,10 +162,10 @@ const main = async () => {
     nextNumber.set(year, counter.seq - count + 1);
   }
 
-  const sorted = [...toAdd].sort((a, b) => a.date.localeCompare(b.date) || a.file.localeCompare(b.file) || a.sheetRow - b.sheetRow);
+  const sorted = [...toAdd].sort((a, b) => toDate(a.date) - toDate(b.date) || a.file.localeCompare(b.file) || a.sheetRow - b.sheetRow);
   const docs = sorted.map((r) => {
     const date = toDate(r.date);
-    const year = date.getFullYear();
+    const year = date.getUTCFullYear();
     const seq = nextNumber.get(year);
     nextNumber.set(year, seq + 1);
     return {

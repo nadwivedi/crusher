@@ -1,7 +1,17 @@
 import sys, json, re, datetime, os
 import openpyxl
 
-src, outdir = sys.argv[1], sys.argv[2]
+# python parse_ramraj_expenses.py "<excel file>" <out folder> [--excel-dates=mm-dd|dd-mm]
+#   --excel-dates: how Excel holds the date cells. Default mm-dd: Excel saved 1 April as month 01,
+#   day 04 (it shows 01-04-2026 as mm-dd-yyyy), so day and month are swapped back. Use dd-mm when
+#   the Excel's date cells are already right. Text dates like 13/4/2026 are always day first.
+#   The JSON always holds the date as dd-mm-yyyy.
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+src, outdir = args[0], args[1]
+EXCEL_DATES = opts.get("excel-dates", "mm-dd")
+if EXCEL_DATES not in ("mm-dd", "dd-mm"):
+    sys.exit("--excel-dates must be mm-dd or dd-mm")
 os.makedirs(outdir, exist_ok=True)
 wb = openpyxl.load_workbook(src, data_only=True)
 
@@ -22,14 +32,15 @@ def num(v):
 
 
 def parse_date(v, month):
+    """A date cell from the Excel. Cells Excel saved as dates follow --excel-dates; text dates
+    like '13/4/2026' (which Excel could not read as a date) are day first."""
     if isinstance(v, datetime.datetime):
-        # Excel read these as m/d: 2026-01-04 is really 1 April
-        d, m = v.month, v.day
-        if m != month and v.month == month:
-            d, m = v.day, v.month
-        return datetime.date(v.year, m, d)
-    if isinstance(v, str) and re.match(r"^\s*\d{1,2}/\d{1,2}/\d{4}\s*$", v):
-        d, m, y = map(int, v.strip().split("/"))
+        if EXCEL_DATES == "mm-dd":
+            # Excel read "01-04-2026" (1 April, written day first) as month 01, day 04
+            return datetime.date(v.year, v.day, v.month) if v.day <= 12 else None
+        return datetime.date(v.year, v.month, v.day)
+    if isinstance(v, str) and re.match(r"^\s*\d{1,2}[/-]\d{1,2}[/-]\d{4}\s*$", v):
+        d, m, y = map(int, re.split(r"[/-]", v.strip()))
         return datetime.date(y, m, d)
     return None
 
@@ -67,7 +78,7 @@ for ws in wb:
             continue
         amount = t
         ptxt = re.sub(r"\s+", " ", str(pp).strip()) if pp is not None and str(pp).strip() else ""
-        base = {"date": cur.isoformat() if cur else None, "voucherNo": vno,
+        base = {"date": cur.strftime("%d-%m-%Y") if cur else None, "voucherNo": vno,
                 "expenseName": name, "sheetRow": rownum}
         if amount is None:
             flags.append(f"row {rownum}: no amount - '{name}'")

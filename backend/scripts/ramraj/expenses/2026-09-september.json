@@ -14,7 +14,7 @@
   ],
   "expenses": [
     {
-      "date": "2026-09-01",
+      "date": "01-09-2026",
       "voucherNo": null,
       "expenseName": "2010 Gadi diesel tank full",
       "sheetRow": 4,
@@ -23,7 +23,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-01",
+      "date": "01-09-2026",
       "voucherNo": null,
       "expenseName": "chandu ko diye machis ke liye diye",
       "sheetRow": 5,
@@ -32,7 +32,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-01",
+      "date": "01-09-2026",
       "voucherNo": null,
       "expenseName": "tomato bandhne ke liye sutly& rassi",
       "sheetRow": 6,
@@ -41,7 +41,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-01",
+      "date": "01-09-2026",
       "voucherNo": null,
       "expenseName": "sunil bade rawat salary advance",
       "sheetRow": 7,
@@ -50,7 +50,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-02",
+      "date": "02-09-2026",
       "voucherNo": 1323,
       "expenseName": "mado labour tomato dawai dali",
       "sheetRow": 9,
@@ -59,7 +59,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-02",
+      "date": "02-09-2026",
       "voucherNo": null,
       "expenseName": "deewan& monu nasta kharai",
       "sheetRow": 10,
@@ -68,7 +68,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-02",
+      "date": "02-09-2026",
       "voucherNo": null,
       "expenseName": "tomato khuntha ke diye",
       "sheetRow": 11,
@@ -77,7 +77,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-02",
+      "date": "02-09-2026",
       "voucherNo": null,
       "expenseName": "jasrath tomato labour",
       "sheetRow": 12,
@@ -86,7 +86,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-02",
+      "date": "02-09-2026",
       "voucherNo": null,
       "expenseName": "mirchi tolne kanta laye rent pr",
       "sheetRow": 13,
@@ -95,7 +95,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-03",
+      "date": "03-09-2026",
       "voucherNo": 1324,
       "expenseName": "shivraj adiwashi padoda labour",
       "sheetRow": 15,
@@ -104,7 +104,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-03",
+      "date": "03-09-2026",
       "voucherNo": null,
       "expenseName": "mulayam parihar udadi dawai dali",
       "sheetRow": 16,
@@ -113,7 +113,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-03",
+      "date": "03-09-2026",
       "voucherNo": null,
       "expenseName": "jasrath tomato labour",
       "sheetRow": 17,
@@ -122,7 +122,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-04",
+      "date": "04-09-2026",
       "voucherNo": null,
       "expenseName": "tomato baans laye jeetendra baghel",
       "sheetRow": 19,
@@ -131,7 +131,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-06",
+      "date": "06-09-2026",
       "voucherNo": 1235,
       "expenseName": "sunil bade rawat salary advance",
       "sheetRow": 21,
@@ -140,7 +140,7 @@
       "notes": "cash deewan"
     },
     {
-      "date": "2026-09-06",
+      "date": "06-09-2026",
       "voucherNo": null,
       "expenseName": "vikas pal salary advance",
       "sheetRow": 22,
@@ -149,7 +149,7 @@
       "notes": "cash deewan"
     },
     {
-      "date": "2026-09-06",
+      "date": "06-09-2026",
       "voucherNo": null,
       "expenseName": "deewan aug salary advance",
       "sheetRow": 23,
@@ -158,7 +158,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-06",
+      "date": "06-09-2026",
       "voucherNo": null,
       "expenseName": "lalit aug salary advance",
       "sheetRow": 24,
@@ -167,7 +167,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-06",
+      "date": "06-09-2026",
       "voucherNo": null,
       "expenseName": "sshishupal aug. salary advance",
       "sheetRow": 25,
@@ -176,7 +176,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-07",
+      "date": "07-09-2026",
       "voucherNo": null,
       "expenseName": "asha halke labour advance",
       "sheetRow": 27,
@@ -185,7 +185,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-07",
+      "date": "07-09-2026",
       "voucherNo": null,
       "expenseName": "jasrath labour advance",
       "sheetRow": 28,
@@ -194,7 +194,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-07",
+      "date": "07-09-2026",
       "voucherNo": null,
       "expenseName": "tomato khunta advance",
       "sheetRow": 29,
@@ -203,7 +203,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-08",
+      "date": "08-09-2026",
       "voucherNo": 1326,
       "expenseName": "shivraj adiwashi padoda labour",
       "sheetRow": 31,
@@ -212,7 +212,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-08",
+      "date": "08-09-2026",
       "voucherNo": 1327,
       "expenseName": "abhishek mado ko diye udadi dawai dali",
       "sheetRow": 32,
@@ -221,7 +221,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-08",
+      "date": "08-09-2026",
       "voucherNo": 1328,
       "expenseName": "lalit bike petrol bhabhiji ne diye",
       "sheetRow": 33,
@@ -230,7 +230,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-08",
+      "date": "08-09-2026",
       "voucherNo": 1329,
       "expenseName": "tanki wala starter thik karwaya",
       "sheetRow": 34,
@@ -239,7 +239,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": 1330,
       "expenseName": "shivraj adiwashi padoda labour",
       "sheetRow": 36,
@@ -248,7 +248,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": 1331,
       "expenseName": "munni chilawad labour ko diye",
       "sheetRow": 37,
@@ -257,7 +257,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": 1332,
       "expenseName": "neeraj adiwashi advance",
       "sheetRow": 38,
@@ -266,7 +266,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": 1333,
       "expenseName": "govind adiwashi advance",
       "sheetRow": 39,
@@ -275,7 +275,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": 1334,
       "expenseName": "halke chilawad labour",
       "sheetRow": 40,
@@ -284,7 +284,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": 1335,
       "expenseName": "sarpanch mistry plant boundary",
       "sheetRow": 41,
@@ -293,7 +293,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": null,
       "expenseName": "chandu ko daaru & sulochan jointer ke liye",
       "sheetRow": 42,
@@ -302,7 +302,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-09",
+      "date": "09-09-2026",
       "voucherNo": null,
       "expenseName": "tomato ghas dawai sempra/sipra",
       "sheetRow": 43,
@@ -311,7 +311,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-10",
+      "date": "10-09-2026",
       "voucherNo": null,
       "expenseName": "tomato farm khunta 150 pcs",
       "sheetRow": 45,
@@ -320,7 +320,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-10",
+      "date": "10-09-2026",
       "voucherNo": null,
       "expenseName": "tomato bad ghas dawai sipra",
       "sheetRow": 46,
@@ -329,7 +329,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-10",
+      "date": "10-09-2026",
       "voucherNo": null,
       "expenseName": "drip k saman lalit laya",
       "sheetRow": 47,
@@ -338,7 +338,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-10",
+      "date": "10-09-2026",
       "voucherNo": null,
       "expenseName": "camper diesel tongra pump pr",
       "sheetRow": 48,
@@ -347,7 +347,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-10",
+      "date": "10-09-2026",
       "voucherNo": null,
       "expenseName": "2010 dhikwani overload charge",
       "sheetRow": 49,
@@ -356,7 +356,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-11",
+      "date": "11-09-2026",
       "voucherNo": 1336,
       "expenseName": "sarpanch mistry plant boundary",
       "sheetRow": 51,
@@ -365,7 +365,7 @@
       "notes": "cash & p2 bhai pay"
     },
     {
-      "date": "2026-09-11",
+      "date": "11-09-2026",
       "voucherNo": null,
       "expenseName": "2010 Gadi diesel tank full",
       "sheetRow": 52,
@@ -374,7 +374,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-11",
+      "date": "11-09-2026",
       "voucherNo": null,
       "expenseName": "plant boundary pahra/chehli ki rassi",
       "sheetRow": 53,
@@ -383,7 +383,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-11",
+      "date": "11-09-2026",
       "voucherNo": null,
       "expenseName": "2010 gadi tyre pancher old payment",
       "sheetRow": 54,
@@ -392,7 +392,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-11",
+      "date": "11-09-2026",
       "voucherNo": null,
       "expenseName": "bhabhiji ko diye deewan ke dwara",
       "sheetRow": 55,
@@ -401,7 +401,7 @@
       "notes": "bhabhiji ko diye"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": 1337,
       "expenseName": "jasrath adiwashi tomato labour",
       "sheetRow": 57,
@@ -410,7 +410,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "tendua police station pr jma kiye",
       "sheetRow": 58,
@@ -419,7 +419,7 @@
       "notes": "cash deewan"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "devri police station pr jma kiye",
       "sheetRow": 59,
@@ -428,7 +428,7 @@
       "notes": "cash deewan"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "lalit ko diye uske old sesh the",
       "sheetRow": 60,
@@ -437,7 +437,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "lalit salary advance",
       "sheetRow": 61,
@@ -446,7 +446,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "monu rajawat salary advance",
       "sheetRow": 62,
@@ -455,7 +455,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "section pipe,footwal,clamp for tullu",
       "sheetRow": 63,
@@ -464,7 +464,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "tullu uthakar laye & bike petrol",
       "sheetRow": 64,
@@ -473,7 +473,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "chandu ko diye dadi banwane ke liye",
       "sheetRow": 65,
@@ -482,7 +482,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-12",
+      "date": "12-09-2026",
       "voucherNo": null,
       "expenseName": "3 battery charge & 2 battery khuti",
       "sheetRow": 66,
@@ -491,7 +491,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": 1338,
       "expenseName": "asha chilawad labour 31/8/26 to12/9/26",
       "sheetRow": 68,
@@ -500,7 +500,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": 1339,
       "expenseName": "shivraj adiwashi padoda labour",
       "sheetRow": 69,
@@ -509,7 +509,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": 1340,
       "expenseName": "saurav ojha salary advance",
       "sheetRow": 70,
@@ -518,7 +518,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": null,
       "expenseName": "naveen ko diye drip k gadda khoda",
       "sheetRow": 71,
@@ -527,7 +527,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": null,
       "expenseName": "padoda labour ko diye",
       "sheetRow": 72,
@@ -536,7 +536,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": null,
       "expenseName": "powertrac mein diesel bans laye",
       "sheetRow": 73,
@@ -545,7 +545,7 @@
       "notes": "deewan pay"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": null,
       "expenseName": "2010 diesel tank full",
       "sheetRow": 74,
@@ -554,7 +554,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-13",
+      "date": "13-09-2026",
       "voucherNo": null,
       "expenseName": "gate wale ke liye baans laye sunil bade",
       "sheetRow": 75,
@@ -563,7 +563,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-14",
+      "date": "14-09-2026",
       "voucherNo": null,
       "expenseName": "asha ko diye 12/9/26 tak hisab clear",
       "sheetRow": 77,
@@ -572,7 +572,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1341,
       "expenseName": "jasrath ko advance diye",
       "sheetRow": 78,
@@ -581,7 +581,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1342,
       "expenseName": "ajay adiwashi ko advance diye",
       "sheetRow": 79,
@@ -590,7 +590,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1343,
       "expenseName": "jagram adiwashi ko advance",
       "sheetRow": 80,
@@ -599,7 +599,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1344,
       "expenseName": "govind adiwashi advance",
       "sheetRow": 81,
@@ -608,7 +608,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1345,
       "expenseName": "deshraj adiwashi advance",
       "sheetRow": 82,
@@ -617,7 +617,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1341,
       "expenseName": "neeraj adiwashi tomato labour",
       "sheetRow": 83,
@@ -626,7 +626,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1347,
       "expenseName": "hakam singh labour hisab",
       "sheetRow": 84,
@@ -635,7 +635,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": 1348,
       "expenseName": "2010 gadi nikalwayi & tochan charge",
       "sheetRow": 85,
@@ -644,7 +644,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": null,
       "expenseName": "2010 dhikwani overload charge",
       "sheetRow": 86,
@@ -653,7 +653,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": null,
       "expenseName": "2010 fastag recharge",
       "sheetRow": 87,
@@ -662,7 +662,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-15",
+      "date": "15-09-2026",
       "voucherNo": null,
       "expenseName": "2010 diesel tank full",
       "sheetRow": 88,
@@ -671,7 +671,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-16",
+      "date": "16-09-2026",
       "voucherNo": null,
       "expenseName": "shishupal aug.salary advance",
       "sheetRow": 90,
@@ -680,7 +680,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-16",
+      "date": "16-09-2026",
       "voucherNo": null,
       "expenseName": "dargwan mein goth ke liye diye",
       "sheetRow": 91,
@@ -689,7 +689,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-16",
+      "date": "16-09-2026",
       "voucherNo": null,
       "expenseName": "samera begam tata m/c gwl trailer rent",
       "sheetRow": 92,
@@ -698,7 +698,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-16",
+      "date": "16-09-2026",
       "voucherNo": null,
       "expenseName": "mangal Ko diye tata m/c lekr gwl gya",
       "sheetRow": 93,
@@ -707,7 +707,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-17",
+      "date": "17-09-2026",
       "voucherNo": 1349,
       "expenseName": "saurav ojha ki saalry se katenge diesel becha",
       "sheetRow": 95,
@@ -716,7 +716,7 @@
       "notes": ""
     },
     {
-      "date": "2026-09-17",
+      "date": "17-09-2026",
       "voucherNo": null,
       "expenseName": "camper diesel tongra pump pr",
       "sheetRow": 96,
@@ -725,7 +725,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-17",
+      "date": "17-09-2026",
       "voucherNo": null,
       "expenseName": "tomato dawai mein deewan ne diye",
       "sheetRow": 97,
@@ -734,7 +734,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-17",
+      "date": "17-09-2026",
       "voucherNo": null,
       "expenseName": "sunil bade rawat salary advance",
       "sheetRow": 98,
@@ -743,7 +743,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-17",
+      "date": "17-09-2026",
       "voucherNo": null,
       "expenseName": "deewan bade nasta shivpuri dawai lene gye",
       "sheetRow": 99,
@@ -752,7 +752,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-18",
+      "date": "18-09-2026",
       "voucherNo": null,
       "expenseName": "bade bike petrol company uses",
       "sheetRow": 101,
@@ -761,7 +761,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-18",
+      "date": "18-09-2026",
       "voucherNo": null,
       "expenseName": "company bike petrol",
       "sheetRow": 102,
@@ -770,7 +770,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": 1350,
       "expenseName": "shivraj adiwashi padoda labour",
       "sheetRow": 104,
@@ -779,7 +779,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": 1351,
       "expenseName": "jasrath adiwashi tomato labour",
       "sheetRow": 105,
@@ -788,7 +788,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": 1352,
       "expenseName": "asha chilawad labour 13/9/26 to 18/9/2026",
       "sheetRow": 106,
@@ -797,7 +797,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "rohit sen driver august salary",
       "sheetRow": 107,
@@ -806,7 +806,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "shishupal aug.salary",
       "sheetRow": 108,
@@ -815,7 +815,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "deewan august salary",
       "sheetRow": 109,
@@ -824,7 +824,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "vikas driver august salary",
       "sheetRow": 110,
@@ -833,7 +833,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "akal/hakam singh august salary",
       "sheetRow": 111,
@@ -842,7 +842,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "monu jcb operator august salary",
       "sheetRow": 112,
@@ -851,7 +851,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "pawan cook august salary",
       "sheetRow": 113,
@@ -860,7 +860,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "jahidul seikh operation team july advance",
       "sheetRow": 114,
@@ -869,7 +869,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-19",
+      "date": "19-09-2026",
       "voucherNo": null,
       "expenseName": "company mobile recharge",
       "sheetRow": 115,
@@ -878,7 +878,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-20",
+      "date": "20-09-2026",
       "voucherNo": 1353,
       "expenseName": "avdesh pahadi ko diye udadi katwayi ke liye",
       "sheetRow": 117,
@@ -887,7 +887,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1354,
       "expenseName": "govind adiwashi advance",
       "sheetRow": 119,
@@ -896,7 +896,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1355,
       "expenseName": "neeraj kushwah swagil khana banaya dargwan mein",
       "sheetRow": 120,
@@ -905,7 +905,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1356,
       "expenseName": "shivkumar parihar tomato dawai dali 60 pump",
       "sheetRow": 121,
@@ -914,7 +914,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1357,
       "expenseName": "chilawad rai road maintenance mistry charge",
       "sheetRow": 122,
@@ -923,7 +923,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1358,
       "expenseName": "jagram adiwashi ko advance",
       "sheetRow": 123,
@@ -932,7 +932,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1359,
       "expenseName": "jasrath labour advasnce",
       "sheetRow": 124,
@@ -941,7 +941,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1360,
       "expenseName": "ramo chilawad labour",
       "sheetRow": 125,
@@ -950,7 +950,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1361,
       "expenseName": "ravi mado mirchi dawai dali 80 pump",
       "sheetRow": 126,
@@ -959,7 +959,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1362,
       "expenseName": "neeraj adiwashi labour advance",
       "sheetRow": 127,
@@ -968,7 +968,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1363,
       "expenseName": "2010 Gadi diesel tank full",
       "sheetRow": 128,
@@ -977,7 +977,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": 1364,
       "expenseName": "bhawar singh banjara",
       "sheetRow": 129,
@@ -986,7 +986,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": null,
       "expenseName": "sunil bade ke udhar diye bhabhiji ne liye the",
       "sheetRow": 130,
@@ -995,7 +995,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": null,
       "expenseName": "farm socket,pipe & other material",
       "sheetRow": 131,
@@ -1004,7 +1004,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-21",
+      "date": "21-09-2026",
       "voucherNo": null,
       "expenseName": "drip pipe 2 socket,onion,cow ke liye dawai",
       "sheetRow": 132,
@@ -1013,7 +1013,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": 1365,
       "expenseName": "shivkumar mado labour tomato& mirchi 115 pump dawai",
       "sheetRow": 134,
@@ -1022,7 +1022,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "stock file 2 motor bearing vibrator wali NJ2311",
       "sheetRow": 135,
@@ -1031,7 +1031,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "BIKE PETROL SHIVPURI",
       "sheetRow": 136,
@@ -1040,7 +1040,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "TATA m/c saman bus pr rakha gwl ke liye",
       "sheetRow": 137,
@@ -1049,7 +1049,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "drip rubber & nasta deewan",
       "sheetRow": 138,
@@ -1058,7 +1058,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "10 strait nut in advance",
       "sheetRow": 139,
@@ -1067,7 +1067,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "tillu bhai ko diye rai road pr maintenace kharche keliye",
       "sheetRow": 140,
@@ -1076,7 +1076,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "deewan shishupal kharai night khana khaya c2 bhai ko bataya",
       "sheetRow": 141,
@@ -1085,7 +1085,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-22",
+      "date": "22-09-2026",
       "voucherNo": null,
       "expenseName": "2010 gadi air check karwayi sabhi tyres mein",
       "sheetRow": 142,
@@ -1094,7 +1094,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": 1366,
       "expenseName": "rai road maintenace mistry charge 2 days",
       "sheetRow": 144,
@@ -1103,7 +1103,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": 1367,
       "expenseName": "asha chilawad labour hisab 13/9/26 to 18/9/2026",
       "sheetRow": 145,
@@ -1112,7 +1112,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": 1368,
       "expenseName": "jasrath adiwashi tomato labour",
       "sheetRow": 146,
@@ -1121,7 +1121,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": 1369,
       "expenseName": "jagram adiwashi ko advance",
       "sheetRow": 147,
@@ -1130,7 +1130,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": 1370,
       "expenseName": "govind adiwashi advance",
       "sheetRow": 148,
@@ -1139,7 +1139,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": 1371,
       "expenseName": "hakam singh adiwashi labour hisab",
       "sheetRow": 149,
@@ -1148,7 +1148,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": null,
       "expenseName": "hakam L&T OPERATOR 2DAYS salry advance",
       "sheetRow": 150,
@@ -1157,7 +1157,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": null,
       "expenseName": "2010 gadi tyre pancher & patch",
       "sheetRow": 151,
@@ -1166,7 +1166,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": null,
       "expenseName": "avdesh pahadi ko diye udadi katwayi ke liye",
       "sheetRow": 152,
@@ -1175,7 +1175,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": null,
       "expenseName": "2010 Gadi diesel tank full",
       "sheetRow": 153,
@@ -1184,7 +1184,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-23",
+      "date": "23-09-2026",
       "voucherNo": null,
       "expenseName": "deewan bike petrol",
       "sheetRow": 154,
@@ -1193,7 +1193,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-24",
+      "date": "24-09-2026",
       "voucherNo": null,
       "expenseName": "tirpal uadai dhakne ke liye",
       "sheetRow": 156,
@@ -1202,7 +1202,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-24",
+      "date": "24-09-2026",
       "voucherNo": null,
       "expenseName": "bike petrol & drip tape",
       "sheetRow": 157,
@@ -1211,7 +1211,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-24",
+      "date": "24-09-2026",
       "voucherNo": null,
       "expenseName": "rai road pr maintenaqce work mistry charge",
       "sheetRow": 158,
@@ -1220,7 +1220,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-24",
+      "date": "24-09-2026",
       "voucherNo": null,
       "expenseName": "lokendra ko diye bhabhiji ne",
       "sheetRow": 159,
@@ -1229,7 +1229,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-25",
+      "date": "25-09-2026",
       "voucherNo": null,
       "expenseName": "avdesh pahadi ko diye diesel ke liye",
       "sheetRow": 161,
@@ -1238,7 +1238,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-27",
+      "date": "27-09-2026",
       "voucherNo": 1372,
       "expenseName": "rahul shivhare rai road pr tree safai karya karwaya",
       "sheetRow": 163,
@@ -1247,7 +1247,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-27",
+      "date": "27-09-2026",
       "voucherNo": null,
       "expenseName": "shivkumar,abhishek etc tomato dawai dali 120 pump 400rupee sesh",
       "sheetRow": 164,
@@ -1256,7 +1256,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": null,
       "expenseName": "abhishek & nikhil mirchi mein dawai dali",
       "sheetRow": 165,
@@ -1265,7 +1265,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1375,
       "expenseName": "2009,2010,340,341 gadi kam material advance",
       "sheetRow": 166,
@@ -1274,7 +1274,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1376,
       "expenseName": "2009,340,341 wiring mistri charge",
       "sheetRow": 167,
@@ -1283,7 +1283,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1377,
       "expenseName": "texi bhada mistri plant pr aaye",
       "sheetRow": 168,
@@ -1292,7 +1292,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1378,
       "expenseName": "banti & gablu mistri sethji ne diye apni eksha se",
       "sheetRow": 169,
@@ -1301,7 +1301,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1379,
       "expenseName": "camper ko start kiya mistri charge",
       "sheetRow": 170,
@@ -1310,7 +1310,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1380,
       "expenseName": "monu jcb operator salary advance",
       "sheetRow": 171,
@@ -1319,7 +1319,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1381,
       "expenseName": "vikas pal salary advance",
       "sheetRow": 172,
@@ -1328,7 +1328,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": 1382,
       "expenseName": "janved driver salary advance",
       "sheetRow": 173,
@@ -1337,7 +1337,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": null,
       "expenseName": "bossji personal uses",
       "sheetRow": 174,
@@ -1346,7 +1346,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": null,
       "expenseName": "chandu gujiya& samosa",
       "sheetRow": 175,
@@ -1355,7 +1355,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": null,
       "expenseName": "vegitables",
       "sheetRow": 176,
@@ -1364,7 +1364,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-28",
+      "date": "28-09-2026",
       "voucherNo": null,
       "expenseName": "jagram adiwashi ko advance",
       "sheetRow": 177,
@@ -1373,7 +1373,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-29",
+      "date": "29-09-2026",
       "voucherNo": 1383,
       "expenseName": "bhabhiji,c2 bhai,p2 bhai fertilizer share jma kiya",
       "sheetRow": 179,
@@ -1382,7 +1382,7 @@
       "notes": "cash deewan"
     },
     {
-      "date": "2026-09-29",
+      "date": "29-09-2026",
       "voucherNo": 1384,
       "expenseName": "2010,2009,340,341 gearoil,croneoil,texi bhada etc charge",
       "sheetRow": 180,
@@ -1391,7 +1391,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-29",
+      "date": "29-09-2026",
       "voucherNo": 1385,
       "expenseName": "rathore enterprises vibrator 2 motor bharwayi charge",
       "sheetRow": 181,
@@ -1400,7 +1400,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-29",
+      "date": "29-09-2026",
       "voucherNo": 1386,
       "expenseName": "jahidul seikh operation team july advance",
       "sheetRow": 182,
@@ -1409,7 +1409,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-29",
+      "date": "29-09-2026",
       "voucherNo": 1389,
       "expenseName": "akal& hakam L&t salary advance",
       "sheetRow": 183,
@@ -1418,7 +1418,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-29",
+      "date": "29-09-2026",
       "voucherNo": null,
       "expenseName": "2010 tyre pancher",
       "sheetRow": 184,
@@ -1427,7 +1427,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": 1390,
       "expenseName": "akal& hakam L&t salary advance",
       "sheetRow": 186,
@@ -1436,7 +1436,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "sany turbo gwl rakha rent & bike petrol",
       "sheetRow": 187,
@@ -1445,7 +1445,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "rakesh mehta se paise laye bike petrol",
       "sheetRow": 188,
@@ -1454,7 +1454,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "jcb handle laye kharai se",
       "sheetRow": 189,
@@ -1463,7 +1463,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "clamp meter,tester ,plas",
       "sheetRow": 190,
@@ -1472,7 +1472,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "bike petrol",
       "sheetRow": 191,
@@ -1481,7 +1481,7 @@
       "notes": "p2 bhai pay"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "chainpulley charge motor niklwayi charge",
       "sheetRow": 192,
@@ -1490,7 +1490,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "shishupal sep.salary advance",
       "sheetRow": 193,
@@ -1499,7 +1499,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "Rajshree diesels tata m/c PUMP",
       "sheetRow": 194,
@@ -1508,7 +1508,7 @@
       "notes": "cash at plant"
     },
     {
-      "date": "2026-09-30",
+      "date": "30-09-2026",
       "voucherNo": null,
       "expenseName": "kolaras mandi urdi tulayi charge",
       "sheetRow": 195,
