@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard, Activity, ChartNoAxesCombined, Mountain, FileText, Wallet,
   IdCard, ChartColumn, Users, Boxes, Truck, Landmark, Tags,
-  Settings, X, ShoppingCart, Warehouse, Package, Scale, FolderOpen, Gem
+  Settings, X, ShoppingCart, Warehouse, Package, Scale, FolderOpen, Gem, FileSignature
 } from 'lucide-react';
 import Logo from './Logo';
 import { canUseSection, isStaff } from '../utils/staffAccess';
@@ -54,9 +54,15 @@ const navGroups = [
       { to: '/stock', icon: Boxes, label: 'Stock Items', section: 'masters' },
       { to: '/material-types', icon: Gem, label: 'Material Types', section: 'masters' },
       { to: '/vehicle', icon: Truck, label: 'Vehicles', section: 'masters' },
-      { to: '/documents', icon: FolderOpen, label: 'Documents', section: 'masters' },
       { to: '/accounts', icon: Landmark, label: 'Cash & Bank', ownerOnly: true },
       { to: '/expense-types', icon: Tags, label: 'Expense Types', section: 'masters' },
+    ]
+  },
+  {
+    label: 'Quotation & Documents',
+    items: [
+      { to: '/quotation', icon: FileSignature, label: 'Quotation', section: 'sales' },
+      { to: '/documents', icon: FolderOpen, label: 'Documents', section: 'masters' },
     ]
   }
 ];

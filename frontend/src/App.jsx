@@ -12,6 +12,7 @@ import Documents from './pages/Documents/Documents';
 import VehicleDocuments from './pages/Documents/VehicleDocuments';
 import Sales from './pages/Sales/Sales';
 import SaleInvoice from './pages/Sales/SaleInvoice';
+import Quotation from './pages/Quotation';
 import Purchases from './pages/Purchases/Purchases';
 import Payments from './pages/Payments/Payments';
 import Receipts from './pages/Receipts/Receipts';
@@ -203,6 +204,9 @@ function App() {
 
         {/* A sale's invoice: a plain page, without the sidebar, ready to print */}
         <Route path="/sales/:id/invoice" element={<ProtectedRoute><StaffRoute section="sales"><SaleInvoice /></StaffRoute></ProtectedRoute>} />
+
+        {/* A rate quotation for a party: a plain page, without the sidebar, ready to print */}
+        <Route path="/quotation" element={<ProtectedRoute><StaffRoute section="sales"><Quotation /></StaffRoute></ProtectedRoute>} />
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
