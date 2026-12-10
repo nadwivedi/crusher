@@ -789,10 +789,10 @@ export default function PartyDetail() {
     return 'whatsapp';
   };
 
-  // The statement of one period, newest first like the ledger: the latest entry on top, the balance
-  // brought forward at the bottom and the closing balance under the table. The lifetime statement (and any
-  // period longer than a month) is split month by month, latest month first: a heading, the month's total
-  // with the balance at the month end, then its entries.
+  // The statement of one period, oldest first like a bank statement: the balance brought forward on top,
+  // the oldest entry under it, the latest entry at the bottom and the closing balance under the table. The
+  // lifetime statement (and any period longer than a month) is split month by month, oldest month first:
+  // a heading, its entries, then the month's total with the balance at the month end.
   // format: 'excel', 'pdf' (download), 'view' (open the PDF in a new tab) or 'share' (send the PDF file).
   // withOpening off leaves the opening balance out altogether: no brought-forward row, and every balance is
   // counted from zero, so the statement shows only the period's own sales, payments and their balance.
@@ -849,17 +849,6 @@ export default function PartyDetail() {
         rows.push(entry);
       });
       closeMonth();
-
-      // Newest first: months latest first, each with its heading and total above its entries
-      const opening = withOpening ? rows.shift() : null;
-      const blocks = [];
-      rows.forEach((row) => {
-        if (row.kind === 'month') blocks.push({ head: row, total: null, entries: [] });
-        else if (row.kind === 'monthTotal') blocks[blocks.length - 1].total = row;
-        else if (blocks.length > 0) blocks[blocks.length - 1].entries.push(row);
-        else blocks.push({ head: null, total: null, entries: [row] });
-      });
-      rows.splice(0, rows.length, ...blocks.reverse().flatMap((block) => [block.head, block.total, ...block.entries.reverse()].filter(Boolean)), ...(opening ? [opening] : []));
 
       const entryRows = rows.filter((row) => row.kind === 'entry');
       const sum = (key) => entryRows.reduce((total, row) => total + Number(row[key] || 0), 0);

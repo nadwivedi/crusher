@@ -570,7 +570,7 @@ const drawPageFooters = (doc, { business, party, pageWidth, pageHeight }) => {
 
 /**
  * Build a party statement and give back the jsPDF document, to save, open or share.
- * Rows come newest first: the latest entry on top and the opening balance at the bottom. columns, rows and
+ * Rows come oldest first: the opening balance on top and the latest entry at the bottom. columns, rows and
  * totals are the ones the Excel export takes; rows carry a kind ('opening', 'month', 'entry', 'monthTotal').
  * summary is { opening, debit, credit, closing }; opening null leaves the opening balance out. Columns are as wide as their text, and the page turns
  * landscape by itself when they leave the particulars too little room on a portrait page.
