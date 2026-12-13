@@ -756,18 +756,29 @@ const getRateEntries = async (req, res) => {
   }
 };
 
+const GST_MODES = ["keep", "none", "extra", "inclusive"];
+
 /**
- * POST /sales/bulk-rate { ids, rate, pricingMode } (owner): sets one rate on the picked sales and works out each total again.
+ * POST /sales/bulk-rate { ids, rate, pricingMode, gstMode, gstRate } (owner): sets one rate on the picked sales and works out each total again.
  * pricingMode per_ton / per_cubic_meter: what the rate is per; each sale is billed that way from now on (a sale with
  * no weight for per ton, or no cft for per cft, is skipped). Without it, the picked sales must all be priced the same way.
+ * gstMode: keep (each sale stays GST / non-GST as it is), none (no GST on any), extra (GST sale, GST added on top of the rate),
+ * inclusive (GST sale, the rate entered already has GST in it: the sale's rate becomes rate / (1 + GST%)).
  * Money already received on a sale stays; it becomes cash / part paid / credit by the new total.
  */
 const bulkUpdateRate = async (req, res) => {
   const ids = [...new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(String))].filter((id) => mongoose.Types.ObjectId.isValid(id));
   const rate = Number(req.body?.rate);
+  const gstMode = GST_MODES.includes(req.body?.gstMode) ? req.body.gstMode : "keep";
+  const gstRate = Number(req.body?.gstRate);
   if (!ids.length) return res.status(400).json({ message: "Pick the sales to change" });
   if (ids.length > 1000) return res.status(400).json({ message: "Pick up to 1000 sales at a time" });
   if (!Number.isFinite(rate) || rate < 0) return res.status(400).json({ message: "Enter a valid rate" });
+  if ((gstMode === "extra" || gstMode === "inclusive") && !(Number.isFinite(gstRate) && gstRate > 0 && gstRate <= 100)) {
+    return res.status(400).json({ message: "Enter the GST %" });
+  }
+  // The rate put on each sale: without GST, when the rate entered includes it
+  const saleRate = gstMode === "inclusive" ? round2(rate / (1 + gstRate / 100)) : rate;
 
   try {
     const sales = await Sales.find({ _id: { $in: ids }, userId: req.userId });
@@ -791,7 +802,14 @@ const bulkUpdateRate = async (req, res) => {
         skipped.push({ id: sale._id, invoiceNumber: sale.invoiceNumber, reason: mode === "per_cubic_meter" ? "No cft on the sale" : "No weight on the sale" });
         continue;
       }
-      const next = amountsAtRate(sale, rate, mode);
+      if (gstMode === "none") {
+        sale.isGst = false;
+        sale.gstRate = 0;
+      } else if (gstMode === "extra" || gstMode === "inclusive") {
+        sale.isGst = true;
+        sale.gstRate = gstRate;
+      }
+      const next = amountsAtRate(sale, saleRate, mode);
       const breakdown = getSalePaymentBreakdown(next.totalAmount, sale.paidAmount);
       Object.assign(sale, next, { paidAmount: breakdown.paidAmount, type: breakdown.type });
       await sale.save();
