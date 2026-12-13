@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Mountain, FileText, Wallet, HandCoins, Send, ShoppingCart, PackageMinus, Layers,
+  PackageMinus, Layers,
   ArrowDownLeft, ArrowUpRight, ArrowUpFromLine, ArrowDownToLine, Undo2, RotateCcw, SlidersHorizontal,
   LayoutGrid, Gauge
 } from 'lucide-react';
@@ -14,6 +14,8 @@ import StatCard from '../components/StatCard';
 import Segmented from '../components/Segmented';
 import MoreEntriesPopup from '../components/MoreEntriesPopup';
 import HomeDocumentAlerts from '../components/HomeDocumentAlerts';
+import { BoulderIcon, ExpenseIcon, PaidIcon, PurchaseIcon, ReceivedIcon, RoundImage, SalesIcon } from '../components/TopicIcons';
+import { TOPIC_IMAGES } from '../utils/topicImages';
 
 const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 const fmtNum = (n) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(n || 0);
@@ -56,12 +58,12 @@ const rangeLabel = (from, to) => from === to
 
 // Entry popups are opened by App.jsx from these router-state flags while on "/".
 const QUICK_ENTRIES = [
-  { label: 'Boulder Entry', stateKey: 'homeQuickBoulder', icon: Mountain, tone: 'bg-blue-50 text-blue-700 ring-blue-100' },
-  { label: 'New Sale', stateKey: 'homeQuickSale', icon: FileText, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
-  { label: 'New Purchase', stateKey: 'homeQuickPurchase', icon: ShoppingCart, tone: 'bg-violet-50 text-violet-700 ring-violet-100' },
-  { label: 'New Expense', stateKey: 'homeQuickExpense', icon: Wallet, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
-  { label: 'Money Received', stateKey: 'homeQuickReceipt', icon: HandCoins, tone: 'bg-teal-50 text-teal-700 ring-teal-100' },
-  { label: 'Money Paid', stateKey: 'homeQuickPayment', icon: Send, tone: 'bg-rose-50 text-rose-700 ring-rose-100' },
+  { label: 'Boulder Entry', stateKey: 'homeQuickBoulder', icon: BoulderIcon, tone: 'bg-blue-50 text-blue-700 ring-blue-100' },
+  { label: 'New Sale', stateKey: 'homeQuickSale', icon: SalesIcon, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
+  { label: 'New Purchase', stateKey: 'homeQuickPurchase', icon: PurchaseIcon, tone: 'bg-violet-50 text-violet-700 ring-violet-100' },
+  { label: 'New Expense', stateKey: 'homeQuickExpense', icon: ExpenseIcon, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
+  { label: 'Money Received', stateKey: 'homeQuickReceipt', icon: ReceivedIcon, tone: 'bg-teal-50 text-teal-700 ring-teal-100' },
+  { label: 'Money Paid', stateKey: 'homeQuickPayment', icon: PaidIcon, tone: 'bg-rose-50 text-rose-700 ring-rose-100' },
   { label: 'Material Issued', stateKey: 'homeQuickMaterialUsed', icon: PackageMinus, tone: 'bg-indigo-50 text-indigo-700 ring-indigo-100' },
   // Phones only: tiles here instead of items in More Entries (larger screens keep them in More Entries)
   { label: 'Stock Adjustment', stateKey: 'homeQuickStockAdjustment', icon: SlidersHorizontal, tone: 'bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-100', phoneOnly: true },
@@ -143,7 +145,7 @@ function ExpenseTypesPanel({ rows, total, periodText }) {
       ) : (
         <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-            <Wallet size={20} />
+            <ExpenseIcon size={20} />
           </span>
           <p className="text-sm font-semibold text-slate-800">No expenses in this period</p>
           <p className="text-xs text-slate-500">Expense types appear here once an expense is added.</p>
@@ -154,12 +156,14 @@ function ExpenseTypesPanel({ rows, total, periodText }) {
 }
 
 /** Heading of a cash flow column: round icon, small label and the column's total. */
-function FlowHead({ icon: Icon, iconClass, label, value, valueClass = 'text-slate-900' }) {
+function FlowHead({ icon: Icon, iconClass, image, label, value, valueClass = 'text-slate-900' }) {
   return (
     <div className="flex items-center gap-3">
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${iconClass}`}>
-        <Icon size={18} />
-      </span>
+      {image ? <RoundImage image={image} className="h-9 w-9" /> : (
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${iconClass}`}>
+          <Icon size={18} />
+        </span>
+      )}
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
         <p className={`truncate text-[22px] font-bold leading-tight ${valueClass}`}>{value}</p>
@@ -308,32 +312,32 @@ export default function Dashboard() {
 
   const kpis = [
     {
-      icon: Mountain, label: 'Boulder Crushed', tone: 'blue',
+      label: 'Boulder Crushed', tone: 'blue', ...TOPIC_IMAGES.boulder,
       value: `${fmtNum(toTons(data?.boulder?.netWeight))} tons`,
       hint: `${fmtNum(data?.boulder?.trips)} trips · ${periodText}`
     },
     {
-      icon: FileText, label: 'Sales', tone: 'emerald',
+      label: 'Sales', tone: 'emerald', ...TOPIC_IMAGES.sales,
       value: fmt(data?.sales?.amount),
       hint: `${fmtNum(toTons(data?.sales?.netWeight))} tons in ${fmtNum(data?.sales?.count)} sales · ${periodText}`
     },
     {
-      icon: Wallet, label: 'Expenses', tone: 'amber',
+      label: 'Expenses', tone: 'amber', ...TOPIC_IMAGES.expense,
       value: fmt(data?.expenses?.amount),
       hint: `${fmtNum(data?.expenses?.count)} entries · ${periodText}`
     },
     {
-      icon: HandCoins, label: 'Money Received', tone: 'teal',
+      label: 'Money Received', tone: 'teal', ...TOPIC_IMAGES.received,
       value: fmt(data?.receipts?.amount),
       hint: `${fmtNum(data?.receipts?.count)} receipts · ${periodText}`
     },
     {
-      icon: Send, label: 'Money Paid', tone: 'rose',
+      label: 'Money Paid', tone: 'rose', ...TOPIC_IMAGES.paid,
       value: fmt(data?.payments?.amount),
       hint: `${fmtNum(data?.payments?.count)} payments · ${periodText}`
     },
     {
-      icon: ShoppingCart, label: 'Purchases', tone: 'indigo',
+      label: 'Purchases', tone: 'indigo', ...TOPIC_IMAGES.purchase,
       value: fmt(data?.purchases?.amount),
       hint: `${fmtNum(data?.purchases?.count)} bills · ${periodText}`
     },
@@ -400,8 +404,8 @@ export default function Dashboard() {
         {kpis.map((kpi) => <StatCard key={kpi.label} compact {...kpi} />)}
       </section>
 
-      {/* Quick entry: the app's blue as a band of colour, with white tiles on it */}
-      <section className="panel @container bg-gradient-to-r from-primary-700 to-primary-600 ring-primary-700">
+      {/* Quick entry: a deep navy to royal blue band, with white tiles on it */}
+      <section className="panel @container bg-gradient-to-r from-[#0b1d4a] via-[#132f7a] to-[#1d4ed8] ring-[#0b1d4a]">
         <div className="panel-header py-3 flex flex-wrap items-center justify-between gap-2 border-white/15">
           <div>
             <h3 className="text-sm font-bold text-white">Quick Entry</h3>
@@ -441,61 +445,54 @@ export default function Dashboard() {
 
       </section>
 
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-3.5 md:gap-4 lg:grid-cols-2">
+        <section className="panel">
+          <div className="panel-header py-3">
+            <h3 className="text-sm font-bold text-slate-900">Boulder Crushed</h3>
+            <p className="text-xs text-slate-500">Tons {trendText}</p>
+          </div>
+          <div className="p-2.5 md:p-3">
+            <ResponsiveContainer width="100%" height={176}>
+              <BarChart data={trend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
+                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} interval={0} />
+                <Tooltip
+                  cursor={{ fill: '#f1f5f9' }}
+                  contentStyle={TOOLTIP_STYLE}
+                  formatter={(v) => [`${fmtNum(v)} tons`, 'Boulder']}
+                  labelFormatter={labelFormat}
+                />
+                <Bar dataKey="boulderTons" fill={CHART_BLUE} radius={[4, 4, 0, 0]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-header py-3">
+            <h3 className="text-sm font-bold text-slate-900">Sales vs Expenses</h3>
+            <p className="text-xs text-slate-500">Amount {trendText}</p>
+          </div>
+          <div className="p-2.5 md:p-3">
+            <ResponsiveContainer width="100%" height={176}>
+              <LineChart data={trend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
+                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={52} interval={0} tickFormatter={fmtShortAmount} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n) => [fmt(v), n]} labelFormatter={labelFormat} />
+                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                <Line type="monotone" dataKey="sales" stroke={CHART_GREEN} strokeWidth={2} dot={{ r: 3 }} name="Sales" />
+                <Line type="monotone" dataKey="expenses" stroke={CHART_AMBER} strokeWidth={2} dot={{ r: 3 }} name="Expenses" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      </div>
+
       {/* Alerts: vehicle papers expired or ending soon (hidden when no documents are recorded) */}
       <HomeDocumentAlerts />
-
-      {/* Cash flow */}
-      <section className="panel">
-        <div className="panel-header py-3">
-          <h3 className="text-sm font-bold text-slate-900">Cash Flow</h3>
-          <p className="text-xs text-slate-500">Money that actually came in and went out · {periodText}</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3">
-          {/* Money in, money out and what is left of the two */}
-          <div className="flex flex-col lg:col-span-2">
-            <div className="grid flex-1 grid-cols-1 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-              <div className="px-4 py-3.5 md:px-5 md:py-4">
-                <FlowHead icon={ArrowDownLeft} iconClass="bg-emerald-600" label="Money In" value={fmt(moneyIn.total)} valueClass="text-emerald-700" />
-                <div className="mt-2.5 divide-y divide-slate-100 border-t border-slate-100">
-                  <FlowRow label="Cash from sales" value={fmt(moneyIn.sales)} />
-                  <FlowRow label="Received from parties" value={fmt(moneyIn.receipts)} />
-                </div>
-              </div>
-
-              <div className="px-4 py-3.5 md:px-5 md:py-4">
-                <FlowHead icon={ArrowUpRight} iconClass="bg-rose-600" label="Money Out" value={fmt(moneyOut.total)} valueClass="text-rose-700" />
-                <div className="mt-2.5 divide-y divide-slate-100 border-t border-slate-100">
-                  <FlowRow label="Expenses paid" note={expensesUnpaid ? `of ${fmt(expensesAmount)}` : undefined} value={fmt(moneyOut.expenses)} />
-                  <FlowRow label="Paid to parties" value={fmt(moneyOut.payments)} />
-                  <FlowRow label="Purchases paid" note={purchasesUnpaid ? `of ${fmt(purchasesAmount)}` : undefined} value={fmt(moneyOut.purchases)} />
-                </div>
-              </div>
-            </div>
-
-            <div className={`flex items-center justify-between gap-3 border-t px-4 py-2.5 md:px-5 ${netCash >= 0 ? 'border-emerald-100 bg-emerald-50' : 'border-rose-100 bg-rose-50'}`}>
-              <div>
-                <p className="text-sm font-bold text-slate-900">Net Cash Flow</p>
-                <p className="text-[11px] text-slate-500">Money in − money out</p>
-              </div>
-              <p className={`whitespace-nowrap text-xl font-bold ${netTone}`}>{netText}</p>
-            </div>
-          </div>
-
-          {/* Sales: how much was cash, how much is still credit */}
-          <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 md:px-5 md:py-4 lg:border-l lg:border-t-0">
-            <FlowHead icon={FileText} iconClass="bg-slate-700" label="Total Sales" value={fmt(salesAmount)} />
-            <div className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-slate-200">
-              <div className="rounded-full bg-emerald-500" style={{ width: `${cashShare}%` }} />
-              <div className="rounded-full bg-amber-400" style={{ width: `${creditShare}%` }} />
-            </div>
-            <div className="mt-1.5 divide-y divide-slate-200/70">
-              <FlowRow dot="bg-emerald-500" label="Cash sales" note={`${fmtNum(Math.round(cashShare))}%`} value={fmt(cashSales)} valueClass="text-emerald-700" />
-              <FlowRow dot="bg-amber-400" label="Credit, to collect" note={`${fmtNum(Math.round(creditShare))}%`} value={fmt(creditSales)} valueClass="text-amber-700" />
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Material-wise sales: soft blue title strip, echoing the quick entry band */}
       <section className="panel">
@@ -581,51 +578,58 @@ export default function Dashboard() {
 
       <ExpenseTypesPanel rows={data?.expenses?.byType || []} total={data?.expenses?.amount || 0} periodText={periodText} />
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 gap-3.5 md:gap-4 lg:grid-cols-2">
-        <section className="panel">
-          <div className="panel-header py-3">
-            <h3 className="text-sm font-bold text-slate-900">Boulder Crushed</h3>
-            <p className="text-xs text-slate-500">Tons {trendText}</p>
-          </div>
-          <div className="p-2.5 md:p-3">
-            <ResponsiveContainer width="100%" height={216}>
-              <BarChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} />
-                <Tooltip
-                  cursor={{ fill: '#f1f5f9' }}
-                  contentStyle={TOOLTIP_STYLE}
-                  formatter={(v) => [`${fmtNum(v)} tons`, 'Boulder']}
-                  labelFormatter={labelFormat}
-                />
-                <Bar dataKey="boulderTons" fill={CHART_BLUE} radius={[4, 4, 0, 0]} maxBarSize={36} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
+      {/* Cash flow */}
+      <section className="panel">
+        <div className="panel-header py-3">
+          <h3 className="text-sm font-bold text-slate-900">Cash Flow</h3>
+          <p className="text-xs text-slate-500">Money that actually came in and went out · {periodText}</p>
+        </div>
 
-        <section className="panel">
-          <div className="panel-header py-3">
-            <h3 className="text-sm font-bold text-slate-900">Sales vs Expenses</h3>
-            <p className="text-xs text-slate-500">Amount {trendText}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-3">
+          {/* Money in, money out and what is left of the two */}
+          <div className="flex flex-col lg:col-span-2">
+            <div className="grid flex-1 grid-cols-1 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              <div className="px-4 py-3.5 md:px-5 md:py-4">
+                <FlowHead icon={ArrowDownLeft} iconClass="bg-emerald-600" label="Money In" value={fmt(moneyIn.total)} valueClass="text-emerald-700" />
+                <div className="mt-2.5 divide-y divide-slate-100 border-t border-slate-100">
+                  <FlowRow label="Cash from sales" value={fmt(moneyIn.sales)} />
+                  <FlowRow label="Received from parties" value={fmt(moneyIn.receipts)} />
+                </div>
+              </div>
+
+              <div className="px-4 py-3.5 md:px-5 md:py-4">
+                <FlowHead icon={ArrowUpRight} iconClass="bg-rose-600" label="Money Out" value={fmt(moneyOut.total)} valueClass="text-rose-700" />
+                <div className="mt-2.5 divide-y divide-slate-100 border-t border-slate-100">
+                  <FlowRow label="Expenses paid" note={expensesUnpaid ? `of ${fmt(expensesAmount)}` : undefined} value={fmt(moneyOut.expenses)} />
+                  <FlowRow label="Paid to parties" value={fmt(moneyOut.payments)} />
+                  <FlowRow label="Purchases paid" note={purchasesUnpaid ? `of ${fmt(purchasesAmount)}` : undefined} value={fmt(moneyOut.purchases)} />
+                </div>
+              </div>
+            </div>
+
+            <div className={`flex items-center justify-between gap-3 border-t px-4 py-2.5 md:px-5 ${netCash >= 0 ? 'border-emerald-100 bg-emerald-50' : 'border-rose-100 bg-rose-50'}`}>
+              <div>
+                <p className="text-sm font-bold text-slate-900">Net Cash Flow</p>
+                <p className="text-[11px] text-slate-500">Money in − money out</p>
+              </div>
+              <p className={`whitespace-nowrap text-xl font-bold ${netTone}`}>{netText}</p>
+            </div>
           </div>
-          <div className="p-2.5 md:p-3">
-            <ResponsiveContainer width="100%" height={216}>
-              <LineChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={52} tickFormatter={fmtShortAmount} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n) => [fmt(v), n]} labelFormatter={labelFormat} />
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="sales" stroke={CHART_GREEN} strokeWidth={2} dot={{ r: 3 }} name="Sales" />
-                <Line type="monotone" dataKey="expenses" stroke={CHART_AMBER} strokeWidth={2} dot={{ r: 3 }} name="Expenses" />
-              </LineChart>
-            </ResponsiveContainer>
+
+          {/* Sales: how much was cash, how much is still credit */}
+          <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 md:px-5 md:py-4 lg:border-l lg:border-t-0">
+            <FlowHead image={TOPIC_IMAGES.sales.image} label="Total Sales" value={fmt(salesAmount)} />
+            <div className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-slate-200">
+              <div className="rounded-full bg-emerald-500" style={{ width: `${cashShare}%` }} />
+              <div className="rounded-full bg-amber-400" style={{ width: `${creditShare}%` }} />
+            </div>
+            <div className="mt-1.5 divide-y divide-slate-200/70">
+              <FlowRow dot="bg-emerald-500" label="Cash sales" note={`${fmtNum(Math.round(cashShare))}%`} value={fmt(cashSales)} valueClass="text-emerald-700" />
+              <FlowRow dot="bg-amber-400" label="Credit, to collect" note={`${fmtNum(Math.round(creditShare))}%`} value={fmt(creditSales)} valueClass="text-amber-700" />
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
       </div>
       )}
     </div>

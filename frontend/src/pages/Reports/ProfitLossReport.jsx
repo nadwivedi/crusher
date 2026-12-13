@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  TrendingUp,
+  
   TrendingDown,
-  Wallet,
-  ReceiptText,
+  
+  
   Search,
   CalendarDays,
   Scale,
-  ShoppingCart,
+  
   RefreshCw,
   Inbox
 } from 'lucide-react';
+import { ExpenseIcon, PurchaseIcon, RoundImage, SideImage } from '../../components/TopicIcons';
+import { TOPIC_IMAGES } from '../../utils/topicImages';
 import apiClient from '../../utils/api';
 
 // ─── Formatting helpers ──────────────────────────────────────────────────────
@@ -84,19 +86,22 @@ const STAT_TONES = {
 
 // ─── Small building blocks ───────────────────────────────────────────────────
 
-function StatCard({ label, value, hint, icon: Icon, tone, loading }) {
+function StatCard({ label, value, hint, icon: Icon, tone, loading, image, sideImage }) {
   const t = STAT_TONES[tone];
   return (
-    <div className={`rounded-xl border-2 bg-gradient-to-r p-3 md:px-4 md:py-4 ${t.card}`}>
+    <div className={`${sideImage ? 'relative @container' : ''} rounded-xl border-2 bg-gradient-to-r p-3 md:px-4 md:py-4 ${t.card}`}>
       <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white md:h-11 md:w-11 ${t.icon}`}>
-          <Icon className="h-5 w-5 md:h-6 md:w-6" />
-        </span>
+        {image ? <RoundImage image={image} className="h-9 w-9 md:h-11 md:w-11" /> : (
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white md:h-11 md:w-11 ${t.icon}`}>
+            <Icon className="h-5 w-5 md:h-6 md:w-6" />
+          </span>
+        )}
         <div className="min-w-0">
-          <p className={`truncate text-lg font-bold leading-none md:text-2xl ${t.value}`}>{loading ? '…' : value}</p>
+          <p className={`truncate text-lg font-bold leading-none md:text-2xl ${sideImage ? 'md:@[17rem]:pr-14' : ''} ${t.value}`}>{loading ? '…' : value}</p>
           <p className="mt-1 text-xs font-semibold text-slate-700 md:text-sm">{label}</p>
           <p className="hidden truncate text-xs text-slate-500 md:block">{hint}</p>
         </div>
+        {sideImage && <SideImage image={sideImage} />}
       </div>
     </div>
   );
@@ -316,7 +321,7 @@ export default function ProfitLossReport() {
             label="Total Sales"
             value={formatCurrency(totalSales)}
             hint={`${data.sales.count} sales · ${formatTons(data.sales.quantity)}`}
-            icon={TrendingUp}
+            {...TOPIC_IMAGES.sales}
             tone="emerald"
             loading={loading}
           />
@@ -324,7 +329,7 @@ export default function ProfitLossReport() {
             label="Total Expenses"
             value={formatCurrency(totalExpenses)}
             hint={`${costEntries.length} entries`}
-            icon={Wallet}
+            {...TOPIC_IMAGES.expense}
             tone="rose"
             loading={loading}
           />
@@ -491,7 +496,7 @@ export default function ProfitLossReport() {
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${entry.kind === 'purchase' ? 'bg-amber-50 text-amber-600 ring-amber-200' : 'bg-rose-50 text-rose-600 ring-rose-200'}`}>
-                            {entry.kind === 'purchase' ? <ShoppingCart className="h-4 w-4" /> : <ReceiptText className="h-4 w-4" />}
+                            {entry.kind === 'purchase' ? <PurchaseIcon className="h-4 w-4" /> : <ExpenseIcon className="h-4 w-4" />}
                           </span>
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-slate-800">{entry.category}</p>
@@ -522,7 +527,7 @@ export default function ProfitLossReport() {
                 {visibleExpenses.map((entry) => (
                   <li key={`${entry.kind}-${entry._id}`} className="flex items-center gap-3 px-4 py-3">
                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${entry.kind === 'purchase' ? 'bg-amber-50 text-amber-600 ring-amber-200' : 'bg-rose-50 text-rose-600 ring-rose-200'}`}>
-                      {entry.kind === 'purchase' ? <ShoppingCart className="h-4 w-4" /> : <ReceiptText className="h-4 w-4" />}
+                      {entry.kind === 'purchase' ? <PurchaseIcon className="h-4 w-4" /> : <ExpenseIcon className="h-4 w-4" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-800">{entry.category}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Wallet, IndianRupee } from 'lucide-react';
+import { TOPIC_IMAGES } from '../../utils/topicImages';
 import MoneyVoucherList from '../../components/MoneyVoucherList';
 import { toast } from 'react-toastify';
 import apiClient from '../../utils/api';
@@ -855,7 +856,7 @@ export default function Payments({ modalOnly = false, onModalFinish = null, edit
       error={error}
       stats={[
         { icon: Wallet, label: 'Payments', tone: 'blue', value: String(payments.length), hint: 'Entries in this list' },
-        { icon: IndianRupee, label: 'Amount Paid', tone: 'rose', amount: totalPayments, hint: 'Total of this list' },
+        { ...TOPIC_IMAGES.paid, label: 'Amount Paid', tone: 'rose', amount: totalPayments, hint: 'Total of this list' },
         { icon: IndianRupee, label: 'Total Payable', tone: 'amber', amount: totalPayable, hint: 'Purchases minus payments' }
       ]}
       listTitle="Payments"

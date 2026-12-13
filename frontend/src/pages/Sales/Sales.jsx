@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Banknote, ClipboardList, CreditCard, Eye, FileSpreadsheet, FileText, Filter, Inbox, IndianRupee, Layers, MoreVertical, Pencil, Plus, RefreshCw, Scale, Search, Trash2, X } from 'lucide-react';
+import { Banknote, ClipboardList, CreditCard, Eye, FileSpreadsheet, FileText, Filter, Inbox, Layers, MoreVertical, Pencil, Plus, RefreshCw, Scale, Search, Trash2, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -19,6 +19,7 @@ import AddSalePopup from './component/AddSalePopup';
 import SaleDetailsPopup from './component/SaleDetailsPopup';
 import SaleActionSheet from './component/SaleActionSheet';
 import StatCard from '../../components/StatCard';
+import { TOPIC_IMAGES } from '../../utils/topicImages';
 import Segmented from '../../components/Segmented';
 import CustomRangePopup, { formatRangeLabel, toLocalDateInput } from '../../components/CustomRangePopup';
 import { downloadExcel, getExportFileName } from '../../utils/excelExport';
@@ -2980,7 +2981,7 @@ export default function Sales({ modalOnly = false, onModalFinish = null, weighme
   );
 
   const stats = [
-    { icon: IndianRupee, label: 'Total Sales', tone: 'emerald', value: formatRupees(summary.totalAmount), hint: [
+    { ...TOPIC_IMAGES.sales, label: 'Total Sales', tone: 'emerald', value: formatRupees(summary.totalAmount), hint: [
       entryCount(summary.count),
       Number(summary.gstAmount || 0) > 0 ? `GST ${formatRupees(summary.gstAmount)}` : '',
       Number(summary.royaltyAmount || 0) > 0 ? `Royalty ${formatRupees(summary.royaltyAmount)}` : ''

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarDays, ClipboardList, Download, Eye, Filter, Gauge, Inbox, IndianRupee, Mountain, Pencil, Plus, RefreshCw, Repeat,
+  CalendarDays, ClipboardList, Download, Eye, Filter, Gauge, Inbox, IndianRupee, Pencil, Plus, RefreshCw, Repeat,
   Search, Trash2, Truck, X
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { canDeleteEntries, canEditEntry, isStaff } from '../utils/staffAccess';
 import BoulderStockPanel from '../components/BoulderStockPanel';
 import StatCard from '../components/StatCard';
+import { TOPIC_IMAGES } from '../utils/topicImages';
 import Segmented from '../components/Segmented';
 import BoulderEntry from './BoulderEntry/BoulderEntry';
 import BoulderExportPopup from '../components/BoulderExportPopup';
@@ -410,7 +411,7 @@ export default function BoulderLedger() {
   }, null);
 
   const stats = [
-    { icon: Mountain, label: 'Boulder Crushed', tone: 'emerald', value: `${formatTon(totals.netWeight)} T`, hint: `${formatNumber(totals.netWeight)} kg` },
+    { ...TOPIC_IMAGES.boulder, label: 'Boulder Crushed', tone: 'emerald', value: `${formatTon(totals.netWeight)} T`, hint: `${formatNumber(totals.netWeight)} kg` },
     { icon: Repeat, label: 'Trips', tone: 'blue', value: formatNumber(totals.trips), hint: entryCount(totals.count) },
     { icon: Gauge, label: 'Avg per Trip', tone: 'teal', value: `${totals.trips > 0 ? formatNumber(tons / totals.trips) : 0} T`, hint: 'Net weight ÷ trips' },
     { icon: CalendarDays, label: 'Working Days', tone: 'amber', value: formatNumber(dayCount), hint: dayCount > 0 ? `${formatNumber(tons / dayCount)} T per day` : 'No boulder' },

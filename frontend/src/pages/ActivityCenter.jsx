@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, Eye, FileText, HandCoins, Mountain, Pencil, RefreshCw, Search, Send, Wallet } from 'lucide-react';
+import { Activity, Eye, Pencil, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../utils/api';
 import ActivityEntryPopup from '../components/ActivityEntryPopup';
@@ -10,6 +10,7 @@ import {
 } from '../utils/activityTypes';
 import { describePerson } from '../utils/staffAccess';
 import StatCard from '../components/StatCard';
+import { TOPIC_IMAGES } from '../utils/topicImages';
 import Segmented from '../components/Segmented';
 
 const RANGES = [
@@ -191,11 +192,11 @@ export default function ActivityCenter() {
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</div>}
 
       <section className="grid grid-cols-3 gap-2 md:gap-3 xl:grid-cols-5">
-        <StatCard compact icon={FileText} tone="emerald" label="Sales" value={fmtMoney(totals.sales)} hint={totals.salesKg ? fmtTons(totals.salesKg) : undefined} />
-        <StatCard compact icon={Mountain} tone="blue" label="Boulder In" value={fmtTons(totals.boulderKg)} />
-        <StatCard compact icon={HandCoins} tone="teal" label="Money Received" value={fmtMoney(totals.received)} />
-        <StatCard compact icon={Send} tone="rose" label="Money Paid" value={fmtMoney(totals.paid)} hint={totals.purchases ? `Purchases ${fmtMoney(totals.purchases)}` : undefined} />
-        <StatCard compact icon={Wallet} tone="amber" label="Expenses" value={fmtMoney(totals.expenses)} />
+        <StatCard compact {...TOPIC_IMAGES.sales} tone="emerald" label="Sales" value={fmtMoney(totals.sales)} hint={totals.salesKg ? fmtTons(totals.salesKg) : undefined} />
+        <StatCard compact {...TOPIC_IMAGES.boulder} tone="blue" label="Boulder In" value={fmtTons(totals.boulderKg)} />
+        <StatCard compact {...TOPIC_IMAGES.received} tone="teal" label="Money Received" value={fmtMoney(totals.received)} />
+        <StatCard compact {...TOPIC_IMAGES.paid} tone="rose" label="Money Paid" value={fmtMoney(totals.paid)} hint={totals.purchases ? `Purchases ${fmtMoney(totals.purchases)}` : undefined} />
+        <StatCard compact {...TOPIC_IMAGES.expense} tone="amber" label="Expenses" value={fmtMoney(totals.expenses)} />
       </section>
 
       <section className="panel">

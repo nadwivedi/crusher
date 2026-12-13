@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Receipt, IndianRupee } from 'lucide-react';
+import { TOPIC_IMAGES } from '../../utils/topicImages';
 import MoneyVoucherList from '../../components/MoneyVoucherList';
 import { toast } from 'react-toastify';
 import apiClient from '../../utils/api';
@@ -822,7 +823,7 @@ export default function Receipts({ modalOnly = false, onModalFinish = null, edit
       error={error}
       stats={[
         { icon: Receipt, label: 'Receipts', tone: 'blue', value: String(receipts.length), hint: 'Entries in this list' },
-        { icon: IndianRupee, label: 'Amount Received', tone: 'emerald', amount: totalReceipts, hint: 'Total of this list' },
+        { ...TOPIC_IMAGES.received, label: 'Amount Received', tone: 'emerald', amount: totalReceipts, hint: 'Total of this list' },
         { icon: IndianRupee, label: 'Total Receivable', tone: 'amber', amount: totalReceivable, hint: 'Sales minus receipts' }
       ]}
       listTitle="Receipts"

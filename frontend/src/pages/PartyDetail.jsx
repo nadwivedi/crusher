@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, FileDown, IndianRupee, Inbox, Scale, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, FileDown, IndianRupee, Inbox, Scale } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import StatCard from '../components/StatCard';
+import { TOPIC_IMAGES } from '../utils/topicImages';
 import Segmented from '../components/Segmented';
 import PartyStatementPopup from '../components/PartyStatementPopup';
 import BulkRatePopup from '../components/BulkRatePopup';
@@ -1036,7 +1037,7 @@ export default function PartyDetail() {
       hint: closingBalance === 0 ? 'Settled' : `${getBalanceHint(closingBalance)} as of today`
     },
     {
-      icon: ArrowUpRight,
+      ...TOPIC_IMAGES.sales,
       label: 'Sales',
       tone: 'amber',
       value: formatCurrency(summary.totalSales - summary.totalSaleReturns),
@@ -1046,14 +1047,14 @@ export default function PartyDetail() {
       ].filter((part) => part && part !== '-').join(' · ') || '-'
     },
     {
-      icon: ShoppingCart,
+      image: TOPIC_IMAGES.purchase.image,
       label: onlyBlasting ? 'Blasting' : summary.totalBlasting > 0 ? 'Purchases & Blasting' : 'Purchases & Boulder',
       tone: 'blue',
       value: formatCurrency(boughtTotal),
       hint: boughtHint || 'Bought from this party'
     },
     {
-      icon: ArrowDownLeft,
+      ...TOPIC_IMAGES.received,
       label: 'Received',
       tone: 'indigo',
       value: formatCurrency(summary.totalReceipts),

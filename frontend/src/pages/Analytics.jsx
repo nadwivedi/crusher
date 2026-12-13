@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mountain, FileText, Wallet, TrendingUp, TrendingDown, Layers, HandCoins, Send } from 'lucide-react';
+import { TrendingUp, TrendingDown, Layers } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import apiClient from '../utils/api';
 import StatCard from '../components/StatCard';
+import { ExpenseIcon, PaidIcon, ReceivedIcon } from '../components/TopicIcons';
+import { TOPIC_IMAGES } from '../utils/topicImages';
 import Segmented from '../components/Segmented';
 
 const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
@@ -248,17 +250,17 @@ export default function Analytics() {
 
   const kpis = [
     {
-      icon: Mountain, label: 'Boulder Crushed', tone: 'blue',
+      label: 'Boulder Crushed', tone: 'blue', ...TOPIC_IMAGES.boulder,
       value: `${fmtNum(toTons(data?.boulders?.[period.stat]))} tons`,
       hint: period.label
     },
     {
-      icon: FileText, label: 'Sales', tone: 'emerald',
+      label: 'Sales', tone: 'emerald', ...TOPIC_IMAGES.sales,
       value: fmt(salesAmount),
       hint: `${fmtNum(toTons(data?.sales?.totals?.[period.stat]))} tons sold · ${period.label}`
     },
     {
-      icon: Wallet, label: 'Expenses', tone: 'amber',
+      label: 'Expenses', tone: 'amber', ...TOPIC_IMAGES.expense,
       value: fmt(expenseAmount),
       hint: period.label
     },
@@ -430,7 +432,7 @@ export default function Analytics() {
               total={fmt(expenseAmount)}
               rows={expenseRows}
               barClass="bg-amber-500"
-              icon={Wallet}
+              icon={ExpenseIcon}
               emptyTitle="No expenses in this period"
               emptyText="Expense types appear here once an expense is added."
             />
@@ -444,7 +446,7 @@ export default function Analytics() {
               total={fmt(outstanding.totalReceivables)}
               rows={partyRows(outstanding.topDebtors, outstanding.totalReceivables, 'receivables')}
               barClass="bg-teal-500"
-              icon={HandCoins}
+              icon={ReceivedIcon}
               emptyTitle="Nothing to receive"
               emptyText="No party owes you money right now."
             />
@@ -454,7 +456,7 @@ export default function Analytics() {
               total={fmt(outstanding.totalPayables)}
               rows={partyRows(outstanding.topCreditors, outstanding.totalPayables, 'payables')}
               barClass="bg-rose-500"
-              icon={Send}
+              icon={PaidIcon}
               emptyTitle="Nothing to pay"
               emptyText="You do not owe any party right now."
             />

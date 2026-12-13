@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Banknote, CreditCard, Eye, Fuel, Inbox, IndianRupee, Pencil, Plus, RefreshCw, Search, ShoppingCart, Trash2 } from 'lucide-react';
+import { Banknote, CreditCard, Eye, Fuel, Inbox, IndianRupee, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -9,6 +9,7 @@ import useAccounts from '../../utils/useAccounts';
 import AddPartyPopup from '../Party/component/AddPartyPopup';
 import AddProductPopup from '../Products/component/AddProductPopup';
 import StatCard from '../../components/StatCard';
+import { TOPIC_IMAGES } from '../../utils/topicImages';
 import Segmented from '../../components/Segmented';
 import AddPurchasePopup from './component/AddPurchasePopup';
 import PumpFillPopup from '../../components/PumpFillPopup';
@@ -1236,7 +1237,7 @@ export default function Purchases({ modalOnly = false, onModalFinish = null, edi
   );
 
   const stats = [
-    { icon: ShoppingCart, label: 'Purchases', tone: 'blue', value: purchases.length.toLocaleString('en-IN'), hint: `${totals.unpaid.toLocaleString('en-IN')} with balance due` },
+    { ...TOPIC_IMAGES.purchase, label: 'Purchases', tone: 'blue', value: purchases.length.toLocaleString('en-IN'), hint: `${totals.unpaid.toLocaleString('en-IN')} with balance due` },
     { icon: IndianRupee, label: 'Total Amount', tone: 'indigo', value: formatRupees(totals.total), hint: periodLabel },
     { icon: Banknote, label: 'Paid', tone: 'emerald', value: formatRupees(totals.paid), hint: shareOfTotal(totals.paid) },
     { icon: CreditCard, label: 'Balance Due', tone: 'rose', value: formatRupees(totals.balance), hint: shareOfTotal(totals.balance) }

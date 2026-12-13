@@ -1,7 +1,8 @@
 import {
-  ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, FileText, Gauge, HandCoins, Mountain,
-  PackageMinus, RotateCcw, Send, ShoppingCart, SlidersHorizontal, Truck, Undo2, Wallet
+  ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Gauge,
+  PackageMinus, RotateCcw, SlidersHorizontal, Truck, Undo2
 } from 'lucide-react';
+import { BoulderIcon, ExpenseIcon, PaidIcon, PurchaseIcon, ReceivedIcon, SalesIcon } from '../components/TopicIcons';
 
 // How the entries of the Activity Center and the staff home look and read
 
@@ -11,12 +12,12 @@ export const fmtTons = (kg) => `${fmtNum(Number(kg || 0) / 1000)} ton`;
 
 // How each kind of entry is shown in the list. sign: '+' money in, '-' money out, '' neither.
 export const TYPES = {
-  sale: { label: 'Sale', icon: FileText, tile: 'bg-emerald-50 text-emerald-700 ring-emerald-100', value: 'text-slate-800', sign: '' },
-  boulder: { label: 'Boulder', icon: Mountain, tile: 'bg-blue-50 text-blue-700 ring-blue-100', value: 'text-slate-800', sign: '' },
-  purchase: { label: 'Purchase', icon: ShoppingCart, tile: 'bg-violet-50 text-violet-700 ring-violet-100', value: 'text-slate-800', sign: '' },
-  receipt: { label: 'Money Received', icon: HandCoins, tile: 'bg-teal-50 text-teal-700 ring-teal-100', value: 'text-emerald-700', sign: '+' },
-  payment: { label: 'Money Paid', icon: Send, tile: 'bg-rose-50 text-rose-700 ring-rose-100', value: 'text-rose-600', sign: '-' },
-  expense: { label: 'Expense', icon: Wallet, tile: 'bg-amber-50 text-amber-700 ring-amber-100', value: 'text-rose-600', sign: '-' },
+  sale: { label: 'Sale', icon: SalesIcon, tile: 'bg-emerald-50 text-emerald-700 ring-emerald-100', value: 'text-slate-800', sign: '' },
+  boulder: { label: 'Boulder', icon: BoulderIcon, tile: 'bg-blue-50 text-blue-700 ring-blue-100', value: 'text-slate-800', sign: '' },
+  purchase: { label: 'Purchase', icon: PurchaseIcon, tile: 'bg-violet-50 text-violet-700 ring-violet-100', value: 'text-slate-800', sign: '' },
+  receipt: { label: 'Money Received', icon: ReceivedIcon, tile: 'bg-teal-50 text-teal-700 ring-teal-100', value: 'text-emerald-700', sign: '+' },
+  payment: { label: 'Money Paid', icon: PaidIcon, tile: 'bg-rose-50 text-rose-700 ring-rose-100', value: 'text-rose-600', sign: '-' },
+  expense: { label: 'Expense', icon: ExpenseIcon, tile: 'bg-amber-50 text-amber-700 ring-amber-100', value: 'text-rose-600', sign: '-' },
   materialUsed: { label: 'Material Issued', icon: PackageMinus, tile: 'bg-indigo-50 text-indigo-700 ring-indigo-100', value: 'text-indigo-700', sign: '' },
   meterReading: { label: 'Meter Reading', icon: Gauge, tile: 'bg-slate-100 text-slate-700 ring-slate-200', value: 'text-slate-800', sign: '' },
   dumpIn: { label: 'To Dump', icon: ArrowUpFromLine, tile: 'bg-orange-50 text-orange-700 ring-orange-100', value: 'text-slate-800', sign: '' },

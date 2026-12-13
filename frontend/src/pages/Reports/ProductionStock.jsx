@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Factory, FileDown, Layers, Mountain, Package, Percent, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Factory, FileDown, Layers, Package, Percent } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import StatCard from '../../components/StatCard';
+import { TOPIC_IMAGES } from '../../utils/topicImages';
 import FormPopup from '../../components/FormPopup';
 import { getMaterialOptions, toMaterialValue } from '../../utils/materials';
 import { downloadExcel, getExportFileName } from '../../utils/excelExport';
@@ -217,11 +218,11 @@ export default function ProductionStock() {
           )}
 
           <section className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
-            <StatCard compact icon={Mountain} tone="slate" label="Boulder In (lifetime)" value={formatTons(report.boulderIn)}
+            <StatCard compact image={TOPIC_IMAGES.boulder.image} tone="slate" label="Boulder In (lifetime)" value={formatTons(report.boulderIn)}
               hint={`Opening ${formatTons(data.opening?.weight)} + crushed ${formatTons(Number(data.crushedFromBoulder || 0) + Number(data.crushedFromDump || 0))}`} />
             <StatCard compact icon={Factory} tone="indigo" label="Est. Produced" value={hasShares ? formatTons(report.produced) : '—'}
               hint={hasShares ? `${formatPercent(report.totalPercent)} of boulder in` : 'Set the production %'} />
-            <StatCard compact icon={ShoppingCart} tone="blue" label="Total Sold" value={formatTons(report.sold)}
+            <StatCard compact {...TOPIC_IMAGES.sales} tone="blue" label="Total Sold" value={formatTons(report.sold)}
               hint={report.unweighedCount ? `${report.unweighedCount} cft sales not weighed` : 'All materials'} />
             <StatCard compact icon={Package} tone={report.stock < 0 ? 'rose' : 'emerald'} label="Est. Stock" value={hasShares ? formatTons(report.stock) : '—'}
               hint="Produced − sold" />

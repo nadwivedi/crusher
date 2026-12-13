@@ -1,3 +1,5 @@
+import { RoundImage, SideImage } from './TopicIcons';
+
 const TONES = {
   blue: { card: 'from-blue-50 to-sky-50 border-blue-200', icon: 'bg-blue-600', value: 'text-blue-700' },
   emerald: { card: 'from-emerald-50 to-teal-50 border-emerald-200', icon: 'bg-emerald-600', value: 'text-emerald-700' },
@@ -11,22 +13,26 @@ const TONES = {
 /**
  * Tinted summary tile: round icon, big value, label and an optional hint.
  * compact: smaller on phones so three tiles fit in one row (no hint there); slightly tighter than normal from md up.
+ * image / sideImage: pictures from TOPIC_IMAGES, as the round icon on the left / on the right of the card.
  */
-export default function StatCard({ icon: Icon, label, value, hint, tone = 'blue', compact = false }) {
+export default function StatCard({ icon: Icon, label, value, hint, tone = 'blue', compact = false, image, sideImage }) {
   const t = TONES[tone] || TONES.blue;
   return (
-    <div className={`rounded-xl border-2 bg-gradient-to-r ${compact ? 'p-2 md:px-3.5 md:py-3' : 'p-3 md:px-4 md:py-4'} ${t.card}`}>
+    <div className={`${sideImage ? 'relative @container' : ''} rounded-xl border-2 bg-gradient-to-r ${compact ? 'p-2 md:px-3.5 md:py-3' : 'p-3 md:px-4 md:py-4'} ${t.card}`}>
       <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
-        {Icon && (
+        {image ? (
+          <RoundImage image={image} className={compact ? 'h-7 w-7 md:h-10 md:w-10' : 'h-9 w-9 md:h-11 md:w-11'} />
+        ) : Icon && (
           <span className={`flex shrink-0 items-center justify-center rounded-full text-white ${compact ? 'h-7 w-7 md:h-10 md:w-10' : 'h-9 w-9 md:h-11 md:w-11'} ${t.icon}`}>
             <Icon className={compact ? 'h-4 w-4 md:h-5 md:w-5' : 'h-5 w-5'} />
           </span>
         )}
         <div className="min-w-0">
-          <p className={`truncate font-bold leading-tight ${compact ? 'text-sm md:text-[22px]' : 'text-xl md:text-2xl'} ${t.value}`} title={typeof value === 'string' ? value : undefined}>{value}</p>
+          <p className={`truncate font-bold leading-tight ${compact ? 'text-sm md:text-[22px]' : 'text-xl md:text-2xl'} ${sideImage ? 'md:@[17rem]:pr-14' : ''} ${t.value}`} title={typeof value === 'string' ? value : undefined}>{value}</p>
           <p className={`mt-0.5 font-semibold text-slate-700 md:text-sm ${compact ? 'text-[11px] leading-tight' : 'text-xs'}`}>{label}</p>
           {hint && <p className={`truncate text-[11px] text-slate-500 md:text-xs ${compact ? 'hidden md:block' : ''}`}>{hint}</p>}
         </div>
+        {sideImage && <SideImage image={sideImage} />}
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity, ArrowDownToLine, ArrowUpFromLine, CalendarClock, ChevronRight, Eye, FileText, Gauge, HandCoins, Mountain,
-  PackageMinus, Pencil, RefreshCw, RotateCcw, Scale, Send, ShoppingCart, SlidersHorizontal, Undo2, Wallet, Warehouse, Package
+  Activity, ArrowDownToLine, ArrowUpFromLine, CalendarClock, ChevronRight, Eye, Gauge,
+  PackageMinus, Pencil, RefreshCw, RotateCcw, Scale, SlidersHorizontal, Undo2, Warehouse, Package
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import apiClient from '../utils/api';
@@ -13,19 +13,20 @@ import { EDITABLE_TYPES, TYPES, dayHeading, daysAgo, formatTime, subjectOf, toDa
 import ActivityEntryPopup from '../components/ActivityEntryPopup';
 import EntryEditor from '../components/EntryEditor';
 import Segmented from '../components/Segmented';
+import { BoulderIcon, ExpenseIcon, PaidIcon, PurchaseIcon, ReceivedIcon, SalesIcon } from '../components/TopicIcons';
 
 // Home screen for staff logins: entry buttons and their lists, no totals or analytics
 const ENTRIES = [
-  { label: 'Boulder Entry', stateKey: 'homeQuickBoulder', section: 'boulder', icon: Mountain, tone: 'bg-blue-50 text-blue-700 ring-blue-100' },
+  { label: 'Boulder Entry', stateKey: 'homeQuickBoulder', section: 'boulder', icon: BoulderIcon, tone: 'bg-blue-50 text-blue-700 ring-blue-100' },
   { label: 'Dump Boulder Entry', stateKey: 'homeQuickDumpIn', section: 'boulder', icon: ArrowUpFromLine, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
   { label: 'Dump to Hopper', stateKey: 'homeQuickDumpOut', section: 'boulder', icon: ArrowDownToLine, tone: 'bg-sky-50 text-sky-700 ring-sky-100' },
-  { label: 'New Sale', stateKey: 'homeQuickSale', section: 'sales', icon: FileText, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
+  { label: 'New Sale', stateKey: 'homeQuickSale', section: 'sales', icon: SalesIcon, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
   { label: 'Sale Return', stateKey: 'homeQuickSaleReturn', section: 'sales', feature: 'saleReturn', icon: RotateCcw, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
-  { label: 'New Purchase', stateKey: 'homeQuickPurchase', section: 'purchases', icon: ShoppingCart, tone: 'bg-violet-50 text-violet-700 ring-violet-100' },
+  { label: 'New Purchase', stateKey: 'homeQuickPurchase', section: 'purchases', icon: PurchaseIcon, tone: 'bg-violet-50 text-violet-700 ring-violet-100' },
   { label: 'Purchase Return', stateKey: 'homeQuickPurchaseReturn', section: 'purchases', icon: Undo2, tone: 'bg-rose-50 text-rose-700 ring-rose-100' },
-  { label: 'Money Received', stateKey: 'homeQuickReceipt', section: 'receipts', icon: HandCoins, tone: 'bg-teal-50 text-teal-700 ring-teal-100' },
-  { label: 'Money Paid', stateKey: 'homeQuickPayment', section: 'payments', icon: Send, tone: 'bg-rose-50 text-rose-700 ring-rose-100' },
-  { label: 'New Expense', stateKey: 'homeQuickExpense', section: 'expenses', icon: Wallet, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
+  { label: 'Money Received', stateKey: 'homeQuickReceipt', section: 'receipts', icon: ReceivedIcon, tone: 'bg-teal-50 text-teal-700 ring-teal-100' },
+  { label: 'Money Paid', stateKey: 'homeQuickPayment', section: 'payments', icon: PaidIcon, tone: 'bg-rose-50 text-rose-700 ring-rose-100' },
+  { label: 'New Expense', stateKey: 'homeQuickExpense', section: 'expenses', icon: ExpenseIcon, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
   { label: 'Material Issued', stateKey: 'homeQuickMaterialUsed', section: 'materialUsed', icon: PackageMinus, tone: 'bg-indigo-50 text-indigo-700 ring-indigo-100' },
   { label: 'Stock Adjustment', stateKey: 'homeQuickStockAdjustment', section: 'materialUsed', feature: 'stockAdjustment', icon: SlidersHorizontal, tone: 'bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-100' },
   { label: 'Meter Reading', stateKey: 'homeQuickMeterReading', section: 'meterReadings', icon: Gauge, tone: 'bg-slate-100 text-slate-700 ring-slate-200' }
@@ -33,13 +34,13 @@ const ENTRIES = [
 
 const LISTS = [
   { label: 'Weighbridge', to: '/weighbridge', anySection: ['sales', 'boulder'], feature: 'weighbridge', icon: Scale },
-  { label: 'Boulder', to: '/reports/boulder-ledger', section: 'boulder', icon: Mountain },
+  { label: 'Boulder', to: '/reports/boulder-ledger', section: 'boulder', icon: BoulderIcon },
   { label: 'Dump Boulder', to: '/dump-boulder', section: 'boulder', icon: Warehouse },
-  { label: 'Sales', to: '/reports/sales-report', section: 'sales', icon: FileText },
-  { label: 'Purchases', to: '/reports/purchase-report', section: 'purchases', icon: ShoppingCart },
-  { label: 'Money Received', to: '/reports/receipt-report', section: 'receipts', icon: HandCoins },
-  { label: 'Money Paid', to: '/reports/payment-report', section: 'payments', icon: Send },
-  { label: 'Expenses', to: '/reports/expense-report', section: 'expenses', icon: Wallet },
+  { label: 'Sales', to: '/reports/sales-report', section: 'sales', icon: SalesIcon },
+  { label: 'Purchases', to: '/reports/purchase-report', section: 'purchases', icon: PurchaseIcon },
+  { label: 'Money Received', to: '/reports/receipt-report', section: 'receipts', icon: ReceivedIcon },
+  { label: 'Money Paid', to: '/reports/payment-report', section: 'payments', icon: PaidIcon },
+  { label: 'Expenses', to: '/reports/expense-report', section: 'expenses', icon: ExpenseIcon },
   { label: 'Material Issued', to: '/reports/material-used-ledger', section: 'materialUsed', icon: PackageMinus },
   { label: 'Inventory', to: '/inventory', section: 'materialUsed', icon: Package },
   { label: 'Meter Reading', to: '/meter-readings', section: 'meterReadings', icon: Gauge }

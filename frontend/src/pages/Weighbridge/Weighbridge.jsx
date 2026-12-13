@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
-  AlertTriangle, Cable, CheckCircle2, ChevronDown, FileText, FlaskConical, Monitor, Mountain, Plug, PlugZap,
+  AlertTriangle, Cable, CheckCircle2, ChevronDown, FlaskConical, Monitor, Plug, PlugZap,
   Plus, Printer, RefreshCw, Save, Scale, Settings2, Truck, Unplug, Wifi, WifiOff, X
 } from 'lucide-react';
+import { BoulderIcon, SalesIcon } from '../../components/TopicIcons';
 import apiClient from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import { hasFeatureAccess } from '../../utils/featureAccess';
@@ -736,10 +737,10 @@ export default function Weighbridge() {
         renderActions={(t) => (
           <>
             {t.direction === 'sale' && canSale && (
-              <button type="button" className="btn-primary btn-sm" onClick={() => setEntryFor(t)}><FileText size={14} /> Make sale</button>
+              <button type="button" className="btn-primary btn-sm" onClick={() => setEntryFor(t)}><SalesIcon size={14} /> Make sale</button>
             )}
             {t.direction === 'boulder' && canBoulder && (
-              <button type="button" className="btn-primary btn-sm" onClick={() => setEntryFor(t)}><Mountain size={14} /> Make boulder entry</button>
+              <button type="button" className="btn-primary btn-sm" onClick={() => setEntryFor(t)}><BoulderIcon size={14} /> Make boulder entry</button>
             )}
             <button type="button" className="icon-btn" title="Print slip" aria-label="Print slip" onClick={() => printSlip(t)}><Printer size={16} /></button>
             {owner && <button type="button" className="icon-btn" title="Cancel ticket" aria-label="Cancel ticket" onClick={() => cancelTicket(t)}><X size={16} /></button>}
