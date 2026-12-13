@@ -17,6 +17,7 @@ const REPORT_ITEMS = [
   { name: 'Money Paid', hint: 'Payments', path: '/reports/payment-report', Icon: Send, section: 'payments' },
   { name: 'Material Issued', path: '/reports/material-used-ledger', Icon: PackageMinus, section: 'materialUsed' },
   { name: 'Meter Reading', path: '/meter-readings', Icon: Gauge, section: 'meterReadings' },
+  { name: 'Plant Operations', hint: 'Shift hours, downtime, TPH, production', path: '/plant-operations', Icon: Factory, section: 'plantOps' },
   { name: 'Stock Ledger', path: '/reports/stock-ledger', Icon: Boxes, section: 'materialUsed' },
   { name: 'Sale Return Report', path: '/reports/sale-return-report', Icon: RefreshCw, section: 'sales' },
   { name: 'Stock Adjustment Report', path: '/reports/stock-adjustment-report', Icon: Boxes, section: 'materialUsed' },

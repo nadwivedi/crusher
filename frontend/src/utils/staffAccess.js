@@ -10,6 +10,7 @@ export const STAFF_SECTIONS = [
   { key: 'expenses', label: 'Expenses', hint: 'Expense entries' },
   { key: 'materialUsed', label: 'Material Issued & Inventory', hint: 'Diesel, oil and store items given out' },
   { key: 'meterReadings', label: 'Meter Reading', hint: 'DG set and vehicle meters' },
+  { key: 'plantOps', label: 'Plant Operations', hint: 'Shift hours, downtime, crusher TPH and production' },
   { key: 'masters', label: 'Masters', hint: 'Add parties, vehicles, stock items, expense types' }
 ];
 

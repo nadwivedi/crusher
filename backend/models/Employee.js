@@ -42,6 +42,7 @@ const employeeSchema = new mongoose.Schema(
       expenses: { type: Boolean, default: true },
       materialUsed: { type: Boolean, default: true },
       meterReadings: { type: Boolean, default: true },
+      plantOps: { type: Boolean, default: true },
       masters: { type: Boolean, default: true },
     },
     // Language the app shows for this login: "en" (default), "hi", or "both" (English with Hindi under it);

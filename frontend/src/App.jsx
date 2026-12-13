@@ -40,6 +40,7 @@ import DieselAverage from './pages/Reports/DieselAverage';
 import Inventory from './pages/Inventory';
 import ActivityCenter from './pages/ActivityCenter';
 import MeterReadings from './pages/MeterReadings';
+import PlantOperations from './pages/PlantOperations';
 import MeterReadingPopup from './components/MeterReadingPopup';
 import ProfitLossReport from './pages/Reports/ProfitLossReport';
 import ProductionStock from './pages/Reports/ProductionStock';
@@ -173,6 +174,7 @@ function App() {
           <Route path="/inventory" element={<StaffRoute section="materialUsed"><Inventory /></StaffRoute>} />
           <Route path="/inventory/:id" element={<StaffRoute section="materialUsed"><ItemUsageReport /></StaffRoute>} />
           <Route path="/meter-readings" element={<StaffRoute section="meterReadings"><MeterReadings /></StaffRoute>} />
+          <Route path="/plant-operations" element={<StaffRoute section="plantOps"><PlantOperations /></StaffRoute>} />
           <Route path="/reports/sales-report" element={<StaffRoute section="sales"><Sales /></StaffRoute>} />
           <Route path="/reports/purchase-report" element={<StaffRoute section="purchases"><Purchases /></StaffRoute>} />
           <Route
