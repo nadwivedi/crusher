@@ -1,15 +1,16 @@
-import blueMountainIcon from '../assets/Blue Mountain Icon Duo.png';
-import mountainIcon from '../assets/mountain.png';
-import greenWalletIcon from '../assets/Minimal Green Wallet and Growth Icons.png';
-import salesIcon from '../assets/sales.png';
-import coinsIcon from '../assets/Coins and Wallet Icons.png';
-import expenseIcon from '../assets/expense.png';
-import rupeeHandIcon from '../assets/Rupee Hand and Check Icons.png';
-import moneyReceivedIcon from '../assets/money recevied.png';
-import pinkSendIcon from '../assets/Pink Send and Payment Icons (1).png';
-import moneyPaidIcon from '../assets/money paid.png';
-import purchaseIcon from '../assets/purchase.png';
-import deliveryIcon from '../assets/Delivery and Shopping Icons.png';
+// Pictures served from the public folder.
+const blueMountainIcon = '/Blue Mountain Icon Duo.png';
+const mountainIcon = '/mountain.png';
+const greenWalletIcon = '/Minimal Green Wallet and Growth Icons.png';
+const salesIcon = '/sales.png';
+const coinsIcon = '/Coins and Wallet Icons.png';
+const expenseIcon = '/expense.png';
+const rupeeHandIcon = '/Rupee Hand and Check Icons.png';
+const moneyReceivedIcon = '/money recevied.png';
+const pinkSendIcon = '/Pink Send and Payment Icons (1).png';
+const moneyPaidIcon = '/money paid.png';
+const purchaseIcon = '/purchase.png';
+const deliveryIcon = '/Delivery and Shopping Icons.png';
 
 /**
  * The pictures of the six main kinds of entry, used across the app (the sidebar keeps its own line icons).
