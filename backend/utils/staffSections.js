@@ -8,6 +8,7 @@ const STAFF_SECTIONS = [
   "expenses",      // Expenses
   "materialUsed",  // Material used, inventory and stock adjustment
   "meterReadings", // Meter readings
+  "plantOps",      // Plant operations: daily shift hours, downtime, TPH and production
   "masters",       // Adding and changing parties, vehicles, stock items, expense types, transport and monthly hire
 ];
 

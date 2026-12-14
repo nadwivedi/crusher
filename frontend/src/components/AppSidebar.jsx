@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard, Activity, ChartNoAxesCombined, Mountain, FileText, Wallet,
   IdCard, ChartColumn, Users, Boxes, Truck, Landmark, Tags,
-  Settings, X, ShoppingCart, Warehouse, Package, Scale, FolderOpen, Gem, FileSignature
+  Settings, X, ShoppingCart, Warehouse, Package, Scale, FolderOpen, Gem, FileSignature, Factory
 } from 'lucide-react';
 import Logo from './Logo';
 import { canUseSection, isStaff } from '../utils/staffAccess';
@@ -30,6 +30,7 @@ const navGroups = [
       { to: '/reports/expense-report', icon: Wallet, label: 'Expenses', section: 'expenses' },
       { to: '/inventory', icon: Package, label: 'Inventory', section: 'materialUsed' },
       { to: '/payroll', icon: IdCard, label: 'Payroll', ownerOnly: true },
+      { to: '/plant-operations', icon: Factory, label: 'Plant Operations', section: 'plantOps' },
     ]
   },
   {
@@ -42,7 +43,7 @@ const navGroups = [
         to: '/reports',
         icon: ChartColumn,
         label: 'Reports',
-        anySection: ['boulder', 'sales', 'purchases', 'receipts', 'payments', 'expenses', 'materialUsed', 'meterReadings'],
+        anySection: ['boulder', 'sales', 'purchases', 'receipts', 'payments', 'expenses', 'materialUsed', 'meterReadings', 'plantOps'],
         alsoActiveOn: ['/meter-readings'],
       },
     ]

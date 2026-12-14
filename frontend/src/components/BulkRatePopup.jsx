@@ -29,13 +29,31 @@ const basisOf = (row) => row.pricingMode || 'per_ton';
 // What a sale is billed on in a basis: its tons (net weight) per ton, its cubic feet per cft
 const qtyIn = (row, basis) => Number((basis === 'per_cubic_meter' ? row.cft : row.tons) || 0);
 
+const GST_MODES = [
+  { key: 'keep', label: 'Keep as is' },
+  { key: 'none', label: 'No GST' },
+  { key: 'extra', label: 'GST Extra' },
+  { key: 'inclusive', label: 'Rate incl. GST' }
+];
+
+// The GST a sale ends up with: as it is now, none, or the chosen GST % (extra or inclusive)
+const gstOf = (row, gst) => {
+  if (gst.mode === 'none') return { isGst: false, gstRate: 0 };
+  if (gst.mode === 'extra' || gst.mode === 'inclusive') return { isGst: true, gstRate: gst.rate };
+  return { isGst: Boolean(row.isGst), gstRate: Number(row.gstRate || 0) };
+};
+
+// The rate put on the sale: when the rate entered includes GST, the rate without it (as the server rounds it)
+const saleRateOf = (rate, gst) => (gst.mode === 'inclusive' ? round2(rate / (1 + gst.rate / 100)) : rate);
+
 // A sale's total at a new rate and basis, the way the server works it out: material + royalty, GST on those two, plus transport charged
-const totalAtRate = (row, rate, basis) => {
-  const material = qtyIn(row, basis) * rate;
+const totalAtRate = (row, rate, basis, gst = { mode: 'keep' }) => {
+  const material = qtyIn(row, basis) * saleRateOf(rate, gst);
   const royalty = row.isRoyalty ? Number(row.royaltyAmount || 0) : 0;
-  const gst = row.isGst ? round2((material + royalty) * Number(row.gstRate || 0) / 100) : 0;
+  const { isGst, gstRate } = gstOf(row, gst);
+  const gstAmount = isGst ? round2((material + royalty) * gstRate / 100) : 0;
   const transport = row.transportMode && row.transportMode !== 'party' ? Number(row.transportCharge || 0) : 0;
-  return round2(material + royalty + gst + transport);
+  return round2(material + royalty + gstAmount + transport);
 };
 
 const BILLED_FILTERS = [
@@ -63,6 +81,8 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [selected, setSelected] = useState(() => new Set());
   const [rate, setRate] = useState('');
+  const [gstMode, setGstMode] = useState('keep');
+  const [gstPct, setGstPct] = useState(String(user?.gstRate ?? 5));
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -103,13 +123,19 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
   const basisInfo = modeOf(basis);
   const numericRate = rate === '' ? null : Number(rate);
   const rateValid = numericRate !== null && Number.isFinite(numericRate) && numericRate >= 0;
+  const gstAsked = gstMode === 'extra' || gstMode === 'inclusive';
+  const numericGst = Number(gstPct);
+  const gstValid = !gstAsked || (gstPct !== '' && Number.isFinite(numericGst) && numericGst > 0 && numericGst <= 100);
+  const gst = { mode: gstMode, rate: gstAsked ? numericGst : 0 };
   // Picked sales that have a quantity for the chosen basis; the others are skipped
   const usable = picked.filter((row) => qtyIn(row, basis) > 0);
   const missing = picked.length - usable.length;
   const switching = usable.filter((row) => basisOf(row) !== basis).length;
   const pickedQty = usable.reduce((sum, row) => sum + qtyIn(row, basis), 0);
   const oldTotal = usable.reduce((sum, row) => sum + Number(row.totalAmount || 0), 0);
-  const newTotal = rateValid ? usable.reduce((sum, row) => sum + totalAtRate(row, numericRate, basis), 0) : null;
+  const newTotal = rateValid && gstValid ? usable.reduce((sum, row) => sum + totalAtRate(row, numericRate, basis, gst), 0) : null;
+  // Picked sales whose GST changes: non-GST ones becoming GST, or the other way
+  const gstChanging = gstMode === 'keep' ? 0 : usable.filter((row) => Boolean(row.isGst) !== gstOf(row, gst).isGst || (gstAsked && row.isGst && Number(row.gstRate || 0) !== numericGst)).length;
 
   // The party's own rate for the material in the chosen basis, as a start
   const partyRate = activeMaterial ? getPartyMaterialRate(party, activeMaterial, basis) : 0;
@@ -146,8 +172,20 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
       toast.error('Enter the rate');
       return;
     }
+    if (!gstValid) {
+      toast.error('Enter the GST %');
+      return;
+    }
+    const gstLine = gstMode === 'none'
+      ? 'No GST on these sales.'
+      : gstMode === 'extra'
+        ? `GST ${numericGst}% added on top.`
+        : gstMode === 'inclusive'
+          ? `Rate includes GST ${numericGst}%: rate without GST ₹${saleRateOf(numericRate, gst)} per ${basisInfo.unit}.`
+          : '';
     const lines = [
       `Set rate ₹${numericRate} per ${basisInfo.unit} on ${usable.length} sale${usable.length === 1 ? '' : 's'}?`,
+      gstLine,
       `New total ${fmtMoney(newTotal)}.`,
       switching ? `${switching} will be billed ${basisInfo.label.toLowerCase()} from now on.` : '',
       missing ? `${missing} skipped: ${basisInfo.missing.toLowerCase()}.` : ''
@@ -155,7 +193,7 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
     if (!window.confirm(lines.join('\n'))) return;
     setSaving(true);
     try {
-      const response = await apiClient.post('/sales/bulk-rate', { ids: usable.map((row) => row._id), rate: numericRate, pricingMode: basis });
+      const response = await apiClient.post('/sales/bulk-rate', { ids: usable.map((row) => row._id), rate: numericRate, pricingMode: basis, gstMode, gstRate: gstAsked ? numericGst : undefined });
       const skipped = (response?.skipped?.length || 0) + missing;
       toast.success(`Rate set on ${response?.updated || 0} sale${response?.updated === 1 ? '' : 's'}${skipped ? `, ${skipped} skipped` : ''}`);
       clearPicks();
@@ -175,7 +213,7 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
       subtitle="Tick the sales your staff entered, choose per ton or per cft and put the rate on all of them at once."
       maxWidth="max-w-5xl"
       submitLabel={saving ? 'Saving…' : usable.length ? `Set Rate on ${usable.length}` : 'Set Rate'}
-      submitDisabled={saving || !usable.length || !rateValid}
+      submitDisabled={saving || !usable.length || !rateValid || !gstValid}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
@@ -270,10 +308,13 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
                           ? <span>{fmtMoney(row.rate)}<span className="text-[11px] text-slate-400"> /{rowBasis.qtyUnit}</span></span>
                           : <span className="badge-orange">No rate</span>}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-2 text-right text-slate-700">{fmtMoney(row.totalAmount)}</td>
+                      <td className="whitespace-nowrap px-2 py-2 text-right text-slate-700">
+                        {fmtMoney(row.totalAmount)}
+                        <span className={`block text-[10px] ${row.isGst ? 'text-emerald-700' : 'text-slate-400'}`}>{row.isGst ? `GST ${Number(row.gstRate || 0)}%` : 'No GST'}</span>
+                      </td>
                       <td className="whitespace-nowrap px-3 py-2 text-right font-semibold">
                         {isPicked && !hasQty && <span className="text-xs text-rose-600">{basisInfo.missing}</span>}
-                        {isPicked && hasQty && rateValid && <span className="text-slate-900">{fmtMoney(totalAtRate(row, numericRate, basis))}</span>}
+                        {isPicked && hasQty && rateValid && gstValid && <span className="text-slate-900">{fmtMoney(totalAtRate(row, numericRate, basis, gst))}</span>}
                       </td>
                     </tr>
                   );
@@ -284,7 +325,7 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
         )}
       </FormSection>
 
-      <FormSection number={3} title="Sale Basis & Rate" tone="amber" hint="The picked sales are billed on this basis from now on. GST, royalty and the transport charged stay as they are; the total is worked out again. Money already received stays.">
+      <FormSection number={3} title="Sale Basis & Rate" tone="amber" hint="The picked sales are billed on this basis from now on. Royalty and the transport charged stay as they are; GST as you choose below. The total is worked out again. Money already received stays.">
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <span className="label">Bill these sales</span>
@@ -298,6 +339,21 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
             <button type="button" className="btn-secondary btn-sm" onClick={() => setRate(String(partyRate))}>Use party rate ₹{partyRate}/{basisInfo.qtyUnit}</button>
           )}
         </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <span className="label">GST on these sales</span>
+            <Segmented options={GST_MODES} value={gstMode} onChange={setGstMode} />
+          </div>
+          {gstAsked && (
+            <div className="w-28">
+              <label className="label" htmlFor="bulk-gst">GST %</label>
+              <input id="bulk-gst" type="number" inputMode="decimal" min="0" max="100" step="any" className="input" value={gstPct} onChange={(event) => setGstPct(event.target.value)} />
+            </div>
+          )}
+        </div>
+        {gstMode === 'inclusive' && rateValid && gstValid && numericRate > 0 && (
+          <p className="text-xs text-slate-600">₹{numericRate} includes GST {numericGst}%: the sales get rate <b>₹{saleRateOf(numericRate, gst)}</b> per {basisInfo.unit} + GST.</p>
+        )}
         <div className="text-sm text-slate-600">
           {picked.length ? (
             <>
@@ -306,6 +362,7 @@ export default function BulkRatePopup({ party, onClose, onSaved }) {
                 {newTotal !== null && <> → <b className="text-slate-900">{fmtMoney(newTotal)}</b></>}
               </p>
               {switching > 0 && <p className="text-xs text-amber-700">{switching} sale{switching === 1 ? ' is' : 's are'} billed the other way now and will change to {basisInfo.label.toLowerCase()}.</p>}
+              {gstChanging > 0 && <p className="text-xs text-amber-700">GST changes on {gstChanging} sale{gstChanging === 1 ? '' : 's'}.</p>}
               {missing > 0 && <p className="text-xs text-rose-600">{missing} picked sale{missing === 1 ? ' has' : 's have'} {basis === 'per_cubic_meter' ? 'no cft' : 'no weight'} and will be skipped.</p>}
             </>
           ) : <p className="text-slate-400">Tick the sales above.</p>}
