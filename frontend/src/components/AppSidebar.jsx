@@ -23,7 +23,6 @@ const navGroups = [
     label: 'Operations',
     items: [
       { to: '/weighbridge', icon: Scale, label: 'Weighbridge', anySection: ['sales', 'boulder'], feature: 'weighbridge' },
-      { to: '/plant-operations', icon: Factory, label: 'Plant Operations', section: 'plantOps' },
       { to: '/reports/boulder-ledger', icon: Mountain, label: 'Boulder', section: 'boulder' },
       { to: '/dump-boulder', icon: Warehouse, label: 'Dump Boulder', section: 'boulder' },
       { to: '/reports/sales-report', icon: FileText, label: 'Sales', section: 'sales' },
@@ -31,6 +30,7 @@ const navGroups = [
       { to: '/reports/expense-report', icon: Wallet, label: 'Expenses', section: 'expenses' },
       { to: '/inventory', icon: Package, label: 'Inventory', section: 'materialUsed' },
       { to: '/payroll', icon: IdCard, label: 'Payroll', ownerOnly: true },
+      { to: '/plant-operations', icon: Factory, label: 'Plant Operations', section: 'plantOps' },
     ]
   },
   {
