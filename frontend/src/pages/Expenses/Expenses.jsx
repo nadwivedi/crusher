@@ -1696,7 +1696,7 @@ export default function Expenses({ modalOnly = false, onModalFinish = null, edit
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">{error}</div>}
 
       <section className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
-        <StatCard compact {...TOPIC_IMAGES.expense} tone="rose" label="Total Expense" value={formatCurrency(expenseSummary.total)} hint="In the selected period" />
+        <StatCard compact image={TOPIC_IMAGES.expense.image} tone="rose" label="Total Expense" value={formatCurrency(expenseSummary.total)} hint="In the selected period" />
         <StatCard compact icon={Wallet} tone="emerald" label="Paid" value={formatCurrency(expenseSummary.cash)} hint="Cash or bank" />
         <StatCard compact icon={Wallet} tone="amber" label="On Credit" value={formatCurrency(expenseSummary.credit)} hint="Still to pay" />
         <StatCard compact icon={Receipt} tone="indigo" label="Entries" value={String(visibleExpenses.length)} hint={categoryFilter ? 'In the picked category' : 'All categories'} />

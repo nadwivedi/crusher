@@ -2981,7 +2981,7 @@ export default function Sales({ modalOnly = false, onModalFinish = null, weighme
   );
 
   const stats = [
-    { ...TOPIC_IMAGES.sales, label: 'Total Sales', tone: 'emerald', value: formatRupees(summary.totalAmount), hint: [
+    { image: TOPIC_IMAGES.sales.image, label: 'Total Sales', tone: 'emerald', value: formatRupees(summary.totalAmount), hint: [
       entryCount(summary.count),
       Number(summary.gstAmount || 0) > 0 ? `GST ${formatRupees(summary.gstAmount)}` : '',
       Number(summary.royaltyAmount || 0) > 0 ? `Royalty ${formatRupees(summary.royaltyAmount)}` : ''
