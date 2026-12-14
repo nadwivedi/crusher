@@ -54,6 +54,8 @@ export default function VehicleDocuments() {
   const [error, setError] = useState('');
   // { document } to edit, { preset } to add
   const [popup, setPopup] = useState(null);
+  // Old copies replaced by a newer one (a renewed insurance, PUC...) stay hidden until asked for
+  const [showOld, setShowOld] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -89,7 +91,9 @@ export default function VehicleDocuments() {
   const groups = useMemo(() => {
     const list = documents || [];
     const renewedIds = getRenewedIds(list);
-    const rows = list.map((doc) => ({ ...doc, status: getExpiryStatus(doc, { renewed: renewedIds.has(doc._id) }) }));
+    const rows = list
+      .map((doc) => ({ ...doc, status: getExpiryStatus(doc, { renewed: renewedIds.has(doc._id) }) }))
+      .filter((doc) => showOld || doc.status.key !== 'renewed');
     const byType = new Map();
     rows.forEach((row) => {
       const key = row.docType === 'other' ? `other|${String(row.title || '').toLowerCase()}` : row.docType;
@@ -107,9 +111,10 @@ export default function VehicleDocuments() {
           || new Date(b.createdAt) - new Date(a.createdAt))
       }))
       .sort((a, b) => rank(a.docType) - rank(b.docType) || a.label.localeCompare(b.label));
-  }, [documents]);
+  }, [documents, showOld]);
 
-  const recordCount = documents?.length || 0;
+  const oldCount = useMemo(() => getRenewedIds(documents || []).size, [documents]);
+  const recordCount = (documents?.length || 0) - (showOld ? 0 : oldCount);
 
   const handleDelete = async (doc) => {
     if (!window.confirm(`Delete this ${getDocumentName(doc)} record of ${vehicleNo}?`)) return;
@@ -244,9 +249,18 @@ export default function VehicleDocuments() {
 
       {/* Every record, old copies too */}
       <section className="panel">
-        <div className="panel-header py-2.5">
-          <h2 className="text-sm font-bold text-slate-900">All Records <span className="ml-1 font-medium text-slate-400">{recordCount}</span></h2>
-          <p className="text-xs text-slate-500">Every copy of each paper, the newest first</p>
+        <div className="panel-header flex flex-wrap items-center justify-between gap-2 py-2.5">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">All Records <span className="ml-1 font-medium text-slate-400">{recordCount}</span></h2>
+            <p className="text-xs text-slate-500">
+              {showOld ? 'Every copy of each paper, the newest first' : 'The latest copy of each paper; old copies replaced by a renewal are hidden'}
+            </p>
+          </div>
+          {oldCount > 0 && (
+            <button type="button" className="btn-secondary btn-sm" onClick={() => setShowOld((value) => !value)}>
+              {showOld ? 'Hide old copies' : `Show old copies (${oldCount})`}
+            </button>
+          )}
         </div>
 
         {groups.length === 0 ? (
